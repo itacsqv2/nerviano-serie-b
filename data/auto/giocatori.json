@@ -2007,6 +2007,15 @@
     "allenatore": false
   },
   {
+    "id": 214791,
+    "cognome": "giocatore",
+    "nome": "#10 guardia'08",
+    "ruolo": "Guardia",
+    "eta": 18,
+    "eta_fascia": null,
+    "allenatore": false
+  },
+  {
     "id": 215149,
     "cognome": "Sarr",
     "nome": "Elhadji Babacar",
@@ -2184,6 +2193,15 @@
     "ruolo": null,
     "eta": null,
     "eta_fascia": "U19",
+    "allenatore": false
+  },
+  {
+    "id": 233835,
+    "cognome": "giocatore",
+    "nome": "#10 ala forte'00",
+    "ruolo": "Ala forte",
+    "eta": 26,
+    "eta_fascia": null,
     "allenatore": false
   }
 ]

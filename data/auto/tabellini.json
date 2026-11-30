@@ -7312,5 +7312,1505 @@
     "giocatore": 195591,
     "squadra": "sennori",
     "punti": 0
+  },
+  {
+    "partita": "000573",
+    "giocatore": 45050,
+    "squadra": "campus",
+    "punti": 0
+  },
+  {
+    "partita": "000573",
+    "giocatore": 145099,
+    "squadra": "campus",
+    "punti": 18
+  },
+  {
+    "partita": "000573",
+    "giocatore": 150443,
+    "squadra": "campus",
+    "punti": 1
+  },
+  {
+    "partita": "000573",
+    "giocatore": 178673,
+    "squadra": "campus",
+    "punti": 7
+  },
+  {
+    "partita": "000573",
+    "giocatore": 190099,
+    "squadra": "campus",
+    "punti": 5
+  },
+  {
+    "partita": "000573",
+    "giocatore": 191416,
+    "squadra": "campus",
+    "punti": 15
+  },
+  {
+    "partita": "000573",
+    "giocatore": 191417,
+    "squadra": "campus",
+    "punti": 2
+  },
+  {
+    "partita": "000573",
+    "giocatore": 192748,
+    "squadra": "campus",
+    "punti": 13
+  },
+  {
+    "partita": "000573",
+    "giocatore": 194023,
+    "squadra": "campus",
+    "punti": 4
+  },
+  {
+    "partita": "000573",
+    "giocatore": 208025,
+    "squadra": "campus",
+    "punti": 20
+  },
+  {
+    "partita": "000573",
+    "giocatore": 212321,
+    "squadra": "campus",
+    "punti": 8
+  },
+  {
+    "partita": "000573",
+    "giocatore": 42656,
+    "squadra": "oleggio",
+    "punti": 11
+  },
+  {
+    "partita": "000573",
+    "giocatore": 45474,
+    "squadra": "oleggio",
+    "punti": 6
+  },
+  {
+    "partita": "000573",
+    "giocatore": 153941,
+    "squadra": "oleggio",
+    "punti": 11
+  },
+  {
+    "partita": "000573",
+    "giocatore": 178855,
+    "squadra": "oleggio",
+    "punti": 0
+  },
+  {
+    "partita": "000573",
+    "giocatore": 185766,
+    "squadra": "oleggio",
+    "punti": 12
+  },
+  {
+    "partita": "000573",
+    "giocatore": 191286,
+    "squadra": "oleggio",
+    "punti": 10
+  },
+  {
+    "partita": "000573",
+    "giocatore": 194083,
+    "squadra": "oleggio",
+    "punti": 0
+  },
+  {
+    "partita": "000573",
+    "giocatore": 194084,
+    "squadra": "oleggio",
+    "punti": 0
+  },
+  {
+    "partita": "000573",
+    "giocatore": 194085,
+    "squadra": "oleggio",
+    "punti": 11
+  },
+  {
+    "partita": "000573",
+    "giocatore": 194172,
+    "squadra": "oleggio",
+    "punti": 8
+  },
+  {
+    "partita": "000573",
+    "giocatore": 214741,
+    "squadra": "oleggio",
+    "punti": 16
+  },
+  {
+    "partita": "000573",
+    "giocatore": 214742,
+    "squadra": "oleggio",
+    "punti": 2
+  },
+  {
+    "partita": "000574",
+    "giocatore": 24913,
+    "squadra": "monferrato",
+    "punti": 23
+  },
+  {
+    "partita": "000574",
+    "giocatore": 98403,
+    "squadra": "monferrato",
+    "punti": 15
+  },
+  {
+    "partita": "000574",
+    "giocatore": 98405,
+    "squadra": "monferrato",
+    "punti": 8
+  },
+  {
+    "partita": "000574",
+    "giocatore": 98748,
+    "squadra": "monferrato",
+    "punti": 7
+  },
+  {
+    "partita": "000574",
+    "giocatore": 115867,
+    "squadra": "monferrato",
+    "punti": 8
+  },
+  {
+    "partita": "000574",
+    "giocatore": 143937,
+    "squadra": "monferrato",
+    "punti": 5
+  },
+  {
+    "partita": "000574",
+    "giocatore": 146697,
+    "squadra": "monferrato",
+    "punti": 8
+  },
+  {
+    "partita": "000574",
+    "giocatore": 150411,
+    "squadra": "monferrato",
+    "punti": 0
+  },
+  {
+    "partita": "000574",
+    "giocatore": 153408,
+    "squadra": "monferrato",
+    "punti": 2
+  },
+  {
+    "partita": "000574",
+    "giocatore": 163062,
+    "squadra": "monferrato",
+    "punti": 0
+  },
+  {
+    "partita": "000574",
+    "giocatore": 164981,
+    "squadra": "monferrato",
+    "punti": 0
+  },
+  {
+    "partita": "000574",
+    "giocatore": 170964,
+    "squadra": "monferrato",
+    "punti": 3
+  },
+  {
+    "partita": "000574",
+    "giocatore": 98388,
+    "squadra": "saronno",
+    "punti": 27
+  },
+  {
+    "partita": "000574",
+    "giocatore": 153104,
+    "squadra": "saronno",
+    "punti": 0
+  },
+  {
+    "partita": "000574",
+    "giocatore": 153107,
+    "squadra": "saronno",
+    "punti": 9
+  },
+  {
+    "partita": "000574",
+    "giocatore": 153116,
+    "squadra": "saronno",
+    "punti": 3
+  },
+  {
+    "partita": "000574",
+    "giocatore": 163063,
+    "squadra": "saronno",
+    "punti": 7
+  },
+  {
+    "partita": "000574",
+    "giocatore": 175388,
+    "squadra": "saronno",
+    "punti": 11
+  },
+  {
+    "partita": "000574",
+    "giocatore": 181332,
+    "squadra": "saronno",
+    "punti": 2
+  },
+  {
+    "partita": "000574",
+    "giocatore": 184249,
+    "squadra": "saronno",
+    "punti": 10
+  },
+  {
+    "partita": "000574",
+    "giocatore": 191504,
+    "squadra": "saronno",
+    "punti": 9
+  },
+  {
+    "partita": "000574",
+    "giocatore": 194063,
+    "squadra": "saronno",
+    "punti": 0
+  },
+  {
+    "partita": "000574",
+    "giocatore": 212633,
+    "squadra": "saronno",
+    "punti": 0
+  },
+  {
+    "partita": "000574",
+    "giocatore": 216908,
+    "squadra": "saronno",
+    "punti": 6
+  },
+  {
+    "partita": "000575",
+    "giocatore": 22313,
+    "squadra": "7laghi",
+    "punti": 9
+  },
+  {
+    "partita": "000575",
+    "giocatore": 30873,
+    "squadra": "7laghi",
+    "punti": 16
+  },
+  {
+    "partita": "000575",
+    "giocatore": 74431,
+    "squadra": "7laghi",
+    "punti": 4
+  },
+  {
+    "partita": "000575",
+    "giocatore": 80854,
+    "squadra": "7laghi",
+    "punti": 2
+  },
+  {
+    "partita": "000575",
+    "giocatore": 98021,
+    "squadra": "7laghi",
+    "punti": 2
+  },
+  {
+    "partita": "000575",
+    "giocatore": 114718,
+    "squadra": "7laghi",
+    "punti": 3
+  },
+  {
+    "partita": "000575",
+    "giocatore": 115869,
+    "squadra": "7laghi",
+    "punti": 14
+  },
+  {
+    "partita": "000575",
+    "giocatore": 119867,
+    "squadra": "7laghi",
+    "punti": 3
+  },
+  {
+    "partita": "000575",
+    "giocatore": 153674,
+    "squadra": "7laghi",
+    "punti": 3
+  },
+  {
+    "partita": "000575",
+    "giocatore": 174319,
+    "squadra": "7laghi",
+    "punti": 21
+  },
+  {
+    "partita": "000575",
+    "giocatore": 18719,
+    "squadra": "cagliari",
+    "punti": 0
+  },
+  {
+    "partita": "000575",
+    "giocatore": 22445,
+    "squadra": "cagliari",
+    "punti": 17
+  },
+  {
+    "partita": "000575",
+    "giocatore": 52324,
+    "squadra": "cagliari",
+    "punti": 7
+  },
+  {
+    "partita": "000575",
+    "giocatore": 67177,
+    "squadra": "cagliari",
+    "punti": 6
+  },
+  {
+    "partita": "000575",
+    "giocatore": 69187,
+    "squadra": "cagliari",
+    "punti": 7
+  },
+  {
+    "partita": "000575",
+    "giocatore": 82425,
+    "squadra": "cagliari",
+    "punti": 3
+  },
+  {
+    "partita": "000575",
+    "giocatore": 114507,
+    "squadra": "cagliari",
+    "punti": 3
+  },
+  {
+    "partita": "000575",
+    "giocatore": 146973,
+    "squadra": "cagliari",
+    "punti": 0
+  },
+  {
+    "partita": "000575",
+    "giocatore": 146974,
+    "squadra": "cagliari",
+    "punti": 3
+  },
+  {
+    "partita": "000575",
+    "giocatore": 171402,
+    "squadra": "cagliari",
+    "punti": 0
+  },
+  {
+    "partita": "000575",
+    "giocatore": 192931,
+    "squadra": "cagliari",
+    "punti": 14
+  },
+  {
+    "partita": "000575",
+    "giocatore": 215380,
+    "squadra": "cagliari",
+    "punti": 0
+  },
+  {
+    "partita": "000576",
+    "giocatore": 41531,
+    "squadra": "bocconi",
+    "punti": 5
+  },
+  {
+    "partita": "000576",
+    "giocatore": 59584,
+    "squadra": "bocconi",
+    "punti": 10
+  },
+  {
+    "partita": "000576",
+    "giocatore": 68302,
+    "squadra": "bocconi",
+    "punti": 7
+  },
+  {
+    "partita": "000576",
+    "giocatore": 98379,
+    "squadra": "bocconi",
+    "punti": 21
+  },
+  {
+    "partita": "000576",
+    "giocatore": 100039,
+    "squadra": "bocconi",
+    "punti": 5
+  },
+  {
+    "partita": "000576",
+    "giocatore": 120532,
+    "squadra": "bocconi",
+    "punti": 6
+  },
+  {
+    "partita": "000576",
+    "giocatore": 147271,
+    "squadra": "bocconi",
+    "punti": 0
+  },
+  {
+    "partita": "000576",
+    "giocatore": 149897,
+    "squadra": "bocconi",
+    "punti": 0
+  },
+  {
+    "partita": "000576",
+    "giocatore": 150037,
+    "squadra": "bocconi",
+    "punti": 2
+  },
+  {
+    "partita": "000576",
+    "giocatore": 153062,
+    "squadra": "bocconi",
+    "punti": 0
+  },
+  {
+    "partita": "000576",
+    "giocatore": 191257,
+    "squadra": "bocconi",
+    "punti": 10
+  },
+  {
+    "partita": "000576",
+    "giocatore": 202552,
+    "squadra": "bocconi",
+    "punti": 13
+  },
+  {
+    "partita": "000576",
+    "giocatore": 54933,
+    "squadra": "gallarate",
+    "punti": 2
+  },
+  {
+    "partita": "000576",
+    "giocatore": 91147,
+    "squadra": "gallarate",
+    "punti": 0
+  },
+  {
+    "partita": "000576",
+    "giocatore": 98191,
+    "squadra": "gallarate",
+    "punti": 15
+  },
+  {
+    "partita": "000576",
+    "giocatore": 137132,
+    "squadra": "gallarate",
+    "punti": 10
+  },
+  {
+    "partita": "000576",
+    "giocatore": 144058,
+    "squadra": "gallarate",
+    "punti": 5
+  },
+  {
+    "partita": "000576",
+    "giocatore": 149167,
+    "squadra": "gallarate",
+    "punti": 3
+  },
+  {
+    "partita": "000576",
+    "giocatore": 153130,
+    "squadra": "gallarate",
+    "punti": 5
+  },
+  {
+    "partita": "000576",
+    "giocatore": 155880,
+    "squadra": "gallarate",
+    "punti": 2
+  },
+  {
+    "partita": "000576",
+    "giocatore": 191094,
+    "squadra": "gallarate",
+    "punti": 6
+  },
+  {
+    "partita": "000576",
+    "giocatore": 209191,
+    "squadra": "gallarate",
+    "punti": 2
+  },
+  {
+    "partita": "000576",
+    "giocatore": 233835,
+    "squadra": "gallarate",
+    "punti": 4
+  },
+  {
+    "partita": "000577",
+    "giocatore": 51615,
+    "squadra": "cermenate",
+    "punti": 11
+  },
+  {
+    "partita": "000577",
+    "giocatore": 67882,
+    "squadra": "cermenate",
+    "punti": 9
+  },
+  {
+    "partita": "000577",
+    "giocatore": 88896,
+    "squadra": "cermenate",
+    "punti": 11
+  },
+  {
+    "partita": "000577",
+    "giocatore": 102222,
+    "squadra": "cermenate",
+    "punti": 0
+  },
+  {
+    "partita": "000577",
+    "giocatore": 120523,
+    "squadra": "cermenate",
+    "punti": 23
+  },
+  {
+    "partita": "000577",
+    "giocatore": 132525,
+    "squadra": "cermenate",
+    "punti": 10
+  },
+  {
+    "partita": "000577",
+    "giocatore": 132976,
+    "squadra": "cermenate",
+    "punti": 9
+  },
+  {
+    "partita": "000577",
+    "giocatore": 144482,
+    "squadra": "cermenate",
+    "punti": 2
+  },
+  {
+    "partita": "000577",
+    "giocatore": 151878,
+    "squadra": "cermenate",
+    "punti": 0
+  },
+  {
+    "partita": "000577",
+    "giocatore": 153934,
+    "squadra": "cermenate",
+    "punti": 0
+  },
+  {
+    "partita": "000577",
+    "giocatore": 165362,
+    "squadra": "cermenate",
+    "punti": 6
+  },
+  {
+    "partita": "000577",
+    "giocatore": 172846,
+    "squadra": "cermenate",
+    "punti": 6
+  },
+  {
+    "partita": "000577",
+    "giocatore": 14509,
+    "squadra": "pavia",
+    "punti": 8
+  },
+  {
+    "partita": "000577",
+    "giocatore": 83321,
+    "squadra": "pavia",
+    "punti": 10
+  },
+  {
+    "partita": "000577",
+    "giocatore": 90211,
+    "squadra": "pavia",
+    "punti": 7
+  },
+  {
+    "partita": "000577",
+    "giocatore": 97696,
+    "squadra": "pavia",
+    "punti": 8
+  },
+  {
+    "partita": "000577",
+    "giocatore": 108238,
+    "squadra": "pavia",
+    "punti": 33
+  },
+  {
+    "partita": "000577",
+    "giocatore": 113105,
+    "squadra": "pavia",
+    "punti": 3
+  },
+  {
+    "partita": "000577",
+    "giocatore": 114682,
+    "squadra": "pavia",
+    "punti": 3
+  },
+  {
+    "partita": "000577",
+    "giocatore": 127345,
+    "squadra": "pavia",
+    "punti": 5
+  },
+  {
+    "partita": "000577",
+    "giocatore": 155392,
+    "squadra": "pavia",
+    "punti": 0
+  },
+  {
+    "partita": "000577",
+    "giocatore": 170363,
+    "squadra": "pavia",
+    "punti": 8
+  },
+  {
+    "partita": "000578",
+    "giocatore": 116017,
+    "squadra": "academy",
+    "punti": 6
+  },
+  {
+    "partita": "000578",
+    "giocatore": 152888,
+    "squadra": "academy",
+    "punti": 3
+  },
+  {
+    "partita": "000578",
+    "giocatore": 153146,
+    "squadra": "academy",
+    "punti": 0
+  },
+  {
+    "partita": "000578",
+    "giocatore": 158911,
+    "squadra": "academy",
+    "punti": 10
+  },
+  {
+    "partita": "000578",
+    "giocatore": 162139,
+    "squadra": "academy",
+    "punti": 0
+  },
+  {
+    "partita": "000578",
+    "giocatore": 182043,
+    "squadra": "academy",
+    "punti": 2
+  },
+  {
+    "partita": "000578",
+    "giocatore": 187328,
+    "squadra": "academy",
+    "punti": 18
+  },
+  {
+    "partita": "000578",
+    "giocatore": 196737,
+    "squadra": "academy",
+    "punti": 12
+  },
+  {
+    "partita": "000578",
+    "giocatore": 209385,
+    "squadra": "academy",
+    "punti": 5
+  },
+  {
+    "partita": "000578",
+    "giocatore": 212324,
+    "squadra": "academy",
+    "punti": 5
+  },
+  {
+    "partita": "000578",
+    "giocatore": 215149,
+    "squadra": "academy",
+    "punti": 0
+  },
+  {
+    "partita": "000578",
+    "giocatore": 229714,
+    "squadra": "academy",
+    "punti": 2
+  },
+  {
+    "partita": "000578",
+    "giocatore": 29130,
+    "squadra": "crocetta",
+    "punti": 14
+  },
+  {
+    "partita": "000578",
+    "giocatore": 52091,
+    "squadra": "crocetta",
+    "punti": 9
+  },
+  {
+    "partita": "000578",
+    "giocatore": 89978,
+    "squadra": "crocetta",
+    "punti": 2
+  },
+  {
+    "partita": "000578",
+    "giocatore": 147634,
+    "squadra": "crocetta",
+    "punti": 2
+  },
+  {
+    "partita": "000578",
+    "giocatore": 153318,
+    "squadra": "crocetta",
+    "punti": 11
+  },
+  {
+    "partita": "000578",
+    "giocatore": 191917,
+    "squadra": "crocetta",
+    "punti": 7
+  },
+  {
+    "partita": "000578",
+    "giocatore": 202086,
+    "squadra": "crocetta",
+    "punti": 16
+  },
+  {
+    "partita": "000578",
+    "giocatore": 205798,
+    "squadra": "crocetta",
+    "punti": 14
+  },
+  {
+    "partita": "000578",
+    "giocatore": 224411,
+    "squadra": "crocetta",
+    "punti": 0
+  },
+  {
+    "partita": "000578",
+    "giocatore": 228121,
+    "squadra": "crocetta",
+    "punti": 0
+  },
+  {
+    "partita": "000579",
+    "giocatore": 14016,
+    "squadra": "nerviano",
+    "punti": 18
+  },
+  {
+    "partita": "000579",
+    "giocatore": 48343,
+    "squadra": "nerviano",
+    "punti": 10
+  },
+  {
+    "partita": "000579",
+    "giocatore": 144077,
+    "squadra": "nerviano",
+    "punti": 6
+  },
+  {
+    "partita": "000579",
+    "giocatore": 151965,
+    "squadra": "nerviano",
+    "punti": 2
+  },
+  {
+    "partita": "000579",
+    "giocatore": 153281,
+    "squadra": "nerviano",
+    "punti": 19
+  },
+  {
+    "partita": "000579",
+    "giocatore": 153410,
+    "squadra": "nerviano",
+    "punti": 6
+  },
+  {
+    "partita": "000579",
+    "giocatore": 175210,
+    "squadra": "nerviano",
+    "punti": 13
+  },
+  {
+    "partita": "000579",
+    "giocatore": 176147,
+    "squadra": "nerviano",
+    "punti": 0
+  },
+  {
+    "partita": "000579",
+    "giocatore": 191406,
+    "squadra": "nerviano",
+    "punti": 2
+  },
+  {
+    "partita": "000579",
+    "giocatore": 193991,
+    "squadra": "nerviano",
+    "punti": 0
+  },
+  {
+    "partita": "000579",
+    "giocatore": 15299,
+    "squadra": "sennori",
+    "punti": 5
+  },
+  {
+    "partita": "000579",
+    "giocatore": 37782,
+    "squadra": "sennori",
+    "punti": 5
+  },
+  {
+    "partita": "000579",
+    "giocatore": 119706,
+    "squadra": "sennori",
+    "punti": 8
+  },
+  {
+    "partita": "000579",
+    "giocatore": 130824,
+    "squadra": "sennori",
+    "punti": 21
+  },
+  {
+    "partita": "000579",
+    "giocatore": 136101,
+    "squadra": "sennori",
+    "punti": 9
+  },
+  {
+    "partita": "000579",
+    "giocatore": 146921,
+    "squadra": "sennori",
+    "punti": 5
+  },
+  {
+    "partita": "000579",
+    "giocatore": 148104,
+    "squadra": "sennori",
+    "punti": 2
+  },
+  {
+    "partita": "000579",
+    "giocatore": 150087,
+    "squadra": "sennori",
+    "punti": 17
+  },
+  {
+    "partita": "000579",
+    "giocatore": 181588,
+    "squadra": "sennori",
+    "punti": 5
+  },
+  {
+    "partita": "000579",
+    "giocatore": 195591,
+    "squadra": "sennori",
+    "punti": 0
+  },
+  {
+    "partita": "000579",
+    "giocatore": 202311,
+    "squadra": "sennori",
+    "punti": 4
+  },
+  {
+    "partita": "000579",
+    "giocatore": 214791,
+    "squadra": "sennori",
+    "punti": 0
+  },
+  {
+    "partita": "000580",
+    "giocatore": 22313,
+    "squadra": "7laghi",
+    "punti": 16
+  },
+  {
+    "partita": "000580",
+    "giocatore": 30873,
+    "squadra": "7laghi",
+    "punti": 10
+  },
+  {
+    "partita": "000580",
+    "giocatore": 74431,
+    "squadra": "7laghi",
+    "punti": 4
+  },
+  {
+    "partita": "000580",
+    "giocatore": 80854,
+    "squadra": "7laghi",
+    "punti": 6
+  },
+  {
+    "partita": "000580",
+    "giocatore": 98021,
+    "squadra": "7laghi",
+    "punti": 14
+  },
+  {
+    "partita": "000580",
+    "giocatore": 114718,
+    "squadra": "7laghi",
+    "punti": 1
+  },
+  {
+    "partita": "000580",
+    "giocatore": 115869,
+    "squadra": "7laghi",
+    "punti": 5
+  },
+  {
+    "partita": "000580",
+    "giocatore": 119867,
+    "squadra": "7laghi",
+    "punti": 7
+  },
+  {
+    "partita": "000580",
+    "giocatore": 153674,
+    "squadra": "7laghi",
+    "punti": 11
+  },
+  {
+    "partita": "000580",
+    "giocatore": 174319,
+    "squadra": "7laghi",
+    "punti": 6
+  },
+  {
+    "partita": "000580",
+    "giocatore": 194596,
+    "squadra": "7laghi",
+    "punti": 0
+  },
+  {
+    "partita": "000580",
+    "giocatore": 206742,
+    "squadra": "7laghi",
+    "punti": 0
+  },
+  {
+    "partita": "000580",
+    "giocatore": 14399,
+    "squadra": "crocetta",
+    "punti": 0
+  },
+  {
+    "partita": "000580",
+    "giocatore": 29130,
+    "squadra": "crocetta",
+    "punti": 8
+  },
+  {
+    "partita": "000580",
+    "giocatore": 52091,
+    "squadra": "crocetta",
+    "punti": 13
+  },
+  {
+    "partita": "000580",
+    "giocatore": 89978,
+    "squadra": "crocetta",
+    "punti": 2
+  },
+  {
+    "partita": "000580",
+    "giocatore": 147634,
+    "squadra": "crocetta",
+    "punti": 0
+  },
+  {
+    "partita": "000580",
+    "giocatore": 153318,
+    "squadra": "crocetta",
+    "punti": 12
+  },
+  {
+    "partita": "000580",
+    "giocatore": 191917,
+    "squadra": "crocetta",
+    "punti": 2
+  },
+  {
+    "partita": "000580",
+    "giocatore": 202086,
+    "squadra": "crocetta",
+    "punti": 6
+  },
+  {
+    "partita": "000580",
+    "giocatore": 205798,
+    "squadra": "crocetta",
+    "punti": 12
+  },
+  {
+    "partita": "000580",
+    "giocatore": 224408,
+    "squadra": "crocetta",
+    "punti": 0
+  },
+  {
+    "partita": "000580",
+    "giocatore": 227595,
+    "squadra": "crocetta",
+    "punti": 0
+  },
+  {
+    "partita": "000582",
+    "giocatore": 54933,
+    "squadra": "gallarate",
+    "punti": 6
+  },
+  {
+    "partita": "000582",
+    "giocatore": 91147,
+    "squadra": "gallarate",
+    "punti": 0
+  },
+  {
+    "partita": "000582",
+    "giocatore": 98191,
+    "squadra": "gallarate",
+    "punti": 15
+  },
+  {
+    "partita": "000582",
+    "giocatore": 137132,
+    "squadra": "gallarate",
+    "punti": 9
+  },
+  {
+    "partita": "000582",
+    "giocatore": 144058,
+    "squadra": "gallarate",
+    "punti": 8
+  },
+  {
+    "partita": "000582",
+    "giocatore": 149167,
+    "squadra": "gallarate",
+    "punti": 12
+  },
+  {
+    "partita": "000582",
+    "giocatore": 153130,
+    "squadra": "gallarate",
+    "punti": 7
+  },
+  {
+    "partita": "000582",
+    "giocatore": 155880,
+    "squadra": "gallarate",
+    "punti": 0
+  },
+  {
+    "partita": "000582",
+    "giocatore": 191094,
+    "squadra": "gallarate",
+    "punti": 7
+  },
+  {
+    "partita": "000582",
+    "giocatore": 209191,
+    "squadra": "gallarate",
+    "punti": 0
+  },
+  {
+    "partita": "000582",
+    "giocatore": 233835,
+    "squadra": "gallarate",
+    "punti": 4
+  },
+  {
+    "partita": "000583",
+    "giocatore": 116017,
+    "squadra": "academy",
+    "punti": 18
+  },
+  {
+    "partita": "000583",
+    "giocatore": 152888,
+    "squadra": "academy",
+    "punti": 0
+  },
+  {
+    "partita": "000583",
+    "giocatore": 153146,
+    "squadra": "academy",
+    "punti": 6
+  },
+  {
+    "partita": "000583",
+    "giocatore": 158911,
+    "squadra": "academy",
+    "punti": 14
+  },
+  {
+    "partita": "000583",
+    "giocatore": 162139,
+    "squadra": "academy",
+    "punti": 10
+  },
+  {
+    "partita": "000583",
+    "giocatore": 182043,
+    "squadra": "academy",
+    "punti": 0
+  },
+  {
+    "partita": "000583",
+    "giocatore": 187328,
+    "squadra": "academy",
+    "punti": 5
+  },
+  {
+    "partita": "000583",
+    "giocatore": 196737,
+    "squadra": "academy",
+    "punti": 0
+  },
+  {
+    "partita": "000583",
+    "giocatore": 209385,
+    "squadra": "academy",
+    "punti": 20
+  },
+  {
+    "partita": "000583",
+    "giocatore": 212324,
+    "squadra": "academy",
+    "punti": 8
+  },
+  {
+    "partita": "000583",
+    "giocatore": 215149,
+    "squadra": "academy",
+    "punti": 0
+  },
+  {
+    "partita": "000583",
+    "giocatore": 229714,
+    "squadra": "academy",
+    "punti": 6
+  },
+  {
+    "partita": "000585",
+    "giocatore": 24913,
+    "squadra": "monferrato",
+    "punti": 17
+  },
+  {
+    "partita": "000585",
+    "giocatore": 98403,
+    "squadra": "monferrato",
+    "punti": 11
+  },
+  {
+    "partita": "000585",
+    "giocatore": 98405,
+    "squadra": "monferrato",
+    "punti": 6
+  },
+  {
+    "partita": "000585",
+    "giocatore": 98748,
+    "squadra": "monferrato",
+    "punti": 16
+  },
+  {
+    "partita": "000585",
+    "giocatore": 115867,
+    "squadra": "monferrato",
+    "punti": 7
+  },
+  {
+    "partita": "000585",
+    "giocatore": 143937,
+    "squadra": "monferrato",
+    "punti": 15
+  },
+  {
+    "partita": "000585",
+    "giocatore": 146697,
+    "squadra": "monferrato",
+    "punti": 5
+  },
+  {
+    "partita": "000585",
+    "giocatore": 150411,
+    "squadra": "monferrato",
+    "punti": 0
+  },
+  {
+    "partita": "000585",
+    "giocatore": 153408,
+    "squadra": "monferrato",
+    "punti": 2
+  },
+  {
+    "partita": "000585",
+    "giocatore": 163062,
+    "squadra": "monferrato",
+    "punti": 0
+  },
+  {
+    "partita": "000585",
+    "giocatore": 164981,
+    "squadra": "monferrato",
+    "punti": 0
+  },
+  {
+    "partita": "000585",
+    "giocatore": 170964,
+    "squadra": "monferrato",
+    "punti": 10
+  },
+  {
+    "partita": "000585",
+    "giocatore": 15299,
+    "squadra": "sennori",
+    "punti": 11
+  },
+  {
+    "partita": "000585",
+    "giocatore": 37782,
+    "squadra": "sennori",
+    "punti": 7
+  },
+  {
+    "partita": "000585",
+    "giocatore": 119706,
+    "squadra": "sennori",
+    "punti": 5
+  },
+  {
+    "partita": "000585",
+    "giocatore": 130824,
+    "squadra": "sennori",
+    "punti": 4
+  },
+  {
+    "partita": "000585",
+    "giocatore": 136101,
+    "squadra": "sennori",
+    "punti": 7
+  },
+  {
+    "partita": "000585",
+    "giocatore": 146921,
+    "squadra": "sennori",
+    "punti": 0
+  },
+  {
+    "partita": "000585",
+    "giocatore": 148104,
+    "squadra": "sennori",
+    "punti": 14
+  },
+  {
+    "partita": "000585",
+    "giocatore": 150087,
+    "squadra": "sennori",
+    "punti": 7
+  },
+  {
+    "partita": "000585",
+    "giocatore": 181588,
+    "squadra": "sennori",
+    "punti": 10
+  },
+  {
+    "partita": "000585",
+    "giocatore": 195591,
+    "squadra": "sennori",
+    "punti": 0
+  },
+  {
+    "partita": "000586",
+    "giocatore": 147524,
+    "squadra": "college",
+    "punti": 20
+  },
+  {
+    "partita": "000586",
+    "giocatore": 150437,
+    "squadra": "college",
+    "punti": 14
+  },
+  {
+    "partita": "000586",
+    "giocatore": 157833,
+    "squadra": "college",
+    "punti": 9
+  },
+  {
+    "partita": "000586",
+    "giocatore": 166855,
+    "squadra": "college",
+    "punti": 5
+  },
+  {
+    "partita": "000586",
+    "giocatore": 176079,
+    "squadra": "college",
+    "punti": 0
+  },
+  {
+    "partita": "000586",
+    "giocatore": 176606,
+    "squadra": "college",
+    "punti": 0
+  },
+  {
+    "partita": "000586",
+    "giocatore": 181313,
+    "squadra": "college",
+    "punti": 7
+  },
+  {
+    "partita": "000586",
+    "giocatore": 185392,
+    "squadra": "college",
+    "punti": 3
+  },
+  {
+    "partita": "000586",
+    "giocatore": 185885,
+    "squadra": "college",
+    "punti": 5
+  },
+  {
+    "partita": "000586",
+    "giocatore": 191926,
+    "squadra": "college",
+    "punti": 4
+  },
+  {
+    "partita": "000586",
+    "giocatore": 211871,
+    "squadra": "college",
+    "punti": 15
+  },
+  {
+    "partita": "000586",
+    "giocatore": 211872,
+    "squadra": "college",
+    "punti": 0
+  },
+  {
+    "partita": "000586",
+    "giocatore": 14509,
+    "squadra": "pavia",
+    "punti": 10
+  },
+  {
+    "partita": "000586",
+    "giocatore": 83321,
+    "squadra": "pavia",
+    "punti": 19
+  },
+  {
+    "partita": "000586",
+    "giocatore": 90211,
+    "squadra": "pavia",
+    "punti": 0
+  },
+  {
+    "partita": "000586",
+    "giocatore": 97696,
+    "squadra": "pavia",
+    "punti": 20
+  },
+  {
+    "partita": "000586",
+    "giocatore": 108238,
+    "squadra": "pavia",
+    "punti": 16
+  },
+  {
+    "partita": "000586",
+    "giocatore": 113105,
+    "squadra": "pavia",
+    "punti": 6
+  },
+  {
+    "partita": "000586",
+    "giocatore": 114682,
+    "squadra": "pavia",
+    "punti": 9
+  },
+  {
+    "partita": "000586",
+    "giocatore": 127345,
+    "squadra": "pavia",
+    "punti": 0
+  },
+  {
+    "partita": "000586",
+    "giocatore": 155392,
+    "squadra": "pavia",
+    "punti": 6
+  },
+  {
+    "partita": "000586",
+    "giocatore": 170363,
+    "squadra": "pavia",
+    "punti": 9
+  },
+  {
+    "partita": "000586",
+    "giocatore": 209169,
+    "squadra": "pavia",
+    "punti": 0
+  },
+  {
+    "partita": "000586",
+    "giocatore": 226527,
+    "squadra": "pavia",
+    "punti": 0
   }
 ]
