@@ -5,7 +5,7 @@
  *
  * - [data-anima] contenitore: parte quando entra nello schermo (una sola volta);
  * - [data-conta] dentro il contenitore: contatore che sale da zero fino al valore scritto;
- * - .barra (grafici a barre): crescono dal basso una dopo l'altra;
+ * - .barra (grafici a barre): crescono dal basso una dopo l'altra; .barra-x (barre orizzontali) da sinistra;
  * - [data-accendi]: elementi che si accendono a catena (striscia di forma);
  * - [data-entrata]: ingresso scenico al caricamento (numero di maglia gigante).
  */
@@ -47,6 +47,11 @@ function anima(box: HTMLElement): void {
   barre.forEach((b, i) =>
     b.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], {
       duration: 520, delay: 150 + i * PASSO_BARRE, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards',
+    }),
+  );
+  [...box.querySelectorAll<SVGElement>('.barra-x')].forEach((b, i) =>
+    b.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], {
+      duration: 560, delay: 150 + i * PASSO_BARRE, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'backwards',
     }),
   );
   // le etichette sopra le barre (il massimo) compaiono quando le barre sono salite

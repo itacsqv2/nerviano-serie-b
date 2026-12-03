@@ -1,0 +1,167 @@
+---
+/**
+ * Il tiro: la palla parte da terra, disegna l'arco ed entra nel canestro muovendo la retina («ciuff»);
+ * con la variante «ferro» invece colpisce il ferro ed esce. Illustrazione originale, decorativa (aria-hidden).
+ *
+ * Senza JavaScript, o con «riduci movimento», si vede la scena finale ferma: la palla a terra sotto al canestro
+ * e la traiettoria tratteggiata. L'animazione parte quando la scena entra nello schermo (src/client/scena.ts
+ * aggiunge la classe .via) e si gioca una volta sola: solo transform e opacity, niente attributi style.
+ *
+ * taglia «piccolo»: solo il canestro, la palla arriva da fuori (per accompagnare una vittoria).
+ * suLed: colori per il pannello nero del tabellone.
+ */
+interface Props {
+  variante?: 'ciuff' | 'ferro';
+  taglia?: 'grande' | 'piccolo';
+  suLed?: boolean;
+  class?: string;
+}
+const { variante = 'ciuff', taglia = 'grande', suLed = false, class: classe } = Astro.props;
+const viewBox = taglia === 'piccolo' ? '150 22 80 92' : '0 0 240 120';
+// rete: cinque punti sul ferro, cinque più stretti in fondo; maglie incrociate
+const sopra = [172, 180, 188, 196, 204];
+const sotto = [178, 183, 188, 193, 198];
+const maglie = [
+  ...sopra.map((x, i) => `M${x} 50L${sotto[i]} 78`),
+  ...sopra.slice(0, -1).map((x, i) => `M${x} 50L${sotto[i + 1]} 78M${sopra[i + 1]} 50L${sotto[i]} 78`),
+  'M175 64H201M178 78H198',
+].join('');
+const traccia = variante === 'ciuff' ? 'M22 98Q100 -40 188 47L188 105' : 'M22 98Q96 -40 166 43Q142 -15 118 105';
+---
+<span class:list={['tiro', `tiro-${variante}`, `tiro-${taglia}`, { 'tiro-led': suLed }, classe]} data-scena aria-hidden="true">
+  <svg viewBox={viewBox} focusable="false">
+    <line class="pavimento" x1="0" y1="112.5" x2="240" y2="112.5" />
+    {taglia === 'grande' && <path class="traccia" d={traccia} />}
+    <!-- palo e tabellone -->
+    <path class="palo" d="M209 32H226V112" />
+    <rect class="tabellone-tiro" x="205" y="14" width="5" height="48" rx="1" />
+    <!-- il ferro è in due metà: quella dietro passa sotto alla palla, rete e metà davanti sopra -->
+    <g class="ferro"><path class="ferro-dietro" d="M172 50a16 4 0 0 1 32 0" /></g>
+    <g class="palla-x"><g class="palla-y"><g class="palla-giro">
+      <circle class="sfera" r="7" />
+      <path class="cuciture" d="M-7 0h14M0-7v14M-4.8-4.8c3 3 3 6.6 0 9.6M4.8-4.8c-3 3-3 6.6 0 9.6" />
+    </g></g></g>
+    <g class="ferro">
+      <path class="rete" d={maglie} />
+      <path class="ferro-davanti" d="M172 50a16 4 0 0 0 32 0" />
+      <path class="staffa" d="M204 50h1.5" />
+    </g>
+    {taglia === 'grande' && (
+      <g class="scritta-pos"><text class="scritta" x="0" y="0" text-anchor="middle">{variante === 'ciuff' ? 'Ciuff!' : 'Ferro!'}</text></g>
+    )}
+  </svg>
+</span>
+
+<style>
+  .tiro { display: block; line-height: 0; }
+  .tiro svg { width: 100%; height: auto; overflow: hidden; }
+  .tiro-piccolo { display: inline-block; width: 3.2rem; flex: none; }
+  .pavimento { stroke: var(--bordo-forte); stroke-width: 1.5; }
+  .traccia { fill: none; stroke: var(--accento); stroke-width: 1.2; stroke-dasharray: 3 4; stroke-linecap: round; opacity: 0.7; }
+  .palo { fill: none; stroke: var(--bordo-forte); stroke-width: 4; stroke-linejoin: round; }
+  .tabellone-tiro { fill: var(--superficie); stroke: var(--inchiostro); stroke-width: 1.5; }
+  .ferro-dietro, .ferro-davanti, .staffa { fill: none; stroke: var(--vernice); stroke-width: 2.6; stroke-linecap: round; }
+  .ferro-dietro { opacity: 0.7; }
+  .rete { fill: none; stroke: var(--testo-2); stroke-width: 0.9; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 0; }
+  .sfera { fill: var(--testata-accento); stroke: var(--testata-sfondo); stroke-width: 1; }
+  .cuciture { fill: none; stroke: var(--testata-sfondo); stroke-width: 1; }
+  .scritta { font-family: var(--font-titoli); font-weight: 900; font-size: 22px; text-transform: uppercase; letter-spacing: 0.04em; fill: var(--accento-testo); }
+  .scritta-pos { transform: translate(118px, 44px) rotate(-6deg); }
+  .tiro-ferro .scritta-pos { transform: translate(84px, 60px) rotate(-6deg); }
+  .scritta { transform-box: fill-box; transform-origin: 50% 50%; }
+  .tiro-led .pavimento { stroke: var(--testata-bordo); }
+  .tiro-led .palo { stroke: var(--led-testo-2); }
+  .tiro-led .tabellone-tiro { fill: var(--led-sfondo); stroke: var(--testata-testo); }
+  .tiro-led .rete { stroke: var(--testata-testo-2); }
+
+  /* posizione finale (anche senza JS): palla a terra sotto al canestro, o rimbalzata via dopo il ferro */
+  .palla-x { transform: translateX(188px); }
+  .palla-y { transform: translateY(105px); }
+  .tiro-ferro .palla-x { transform: translateX(118px); }
+  .ferro { transform-origin: 205px 50px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* in attesa di entrare nello schermo: palla pronta al tiro, niente scritta né traccia */
+    :global(html.scena-pronta) .tiro:not(.via) .palla-x { transform: translateX(22px); }
+    :global(html.scena-pronta) .tiro:not(.via) .palla-y { transform: translateY(98px); }
+    :global(html.scena-pronta) .tiro:not(.via) :is(.scritta, .traccia) { opacity: 0; }
+
+    .tiro.via .palla-x { animation: tiro-x 1.9s both; }
+    .tiro.via .palla-y { animation: tiro-y 1.9s both; }
+    .tiro.via .palla-giro { animation: giro 1.9s cubic-bezier(0.3, 0.6, 0.4, 1) both; }
+    .tiro.via .rete { animation: ciuff 1.9s both; }
+    .tiro.via .scritta { animation: scritta 1.9s both; }
+    .tiro.via .traccia { animation: traccia 1.9s both; }
+    .tiro-ferro.via .palla-x { animation-name: ferro-x; }
+    .tiro-ferro.via .palla-y { animation-name: ferro-y; }
+    .tiro-ferro.via .rete { animation-name: rete-ferro; }
+    .tiro-ferro.via .ferro { animation: vibra 1.9s both; }
+    .tiro-piccolo.via :is(.palla-x, .palla-y, .palla-giro, .rete) { animation-delay: 0.3s; }
+    :global(.fuori) .tiro *, .tiro.fuori * { animation-play-state: paused; }
+  }
+
+  /* l'arco: x a velocità costante, y che rallenta in salita e accelera in discesa (una parabola) */
+  @keyframes tiro-x {
+    0% { transform: translateX(22px); animation-timing-function: linear; }
+    58% { transform: translateX(188px); }
+    100% { transform: translateX(188px); }
+  }
+  @keyframes tiro-y {
+    0% { transform: translateY(98px); animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1); }
+    29% { transform: translateY(10px); animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.34); }
+    58% { transform: translateY(46px); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+    70% { transform: translateY(84px); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+    78% { transform: translateY(105px); animation-timing-function: cubic-bezier(0, 0, 0.6, 1); }
+    86% { transform: translateY(94px); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+    93% { transform: translateY(105px); animation-timing-function: cubic-bezier(0, 0, 0.6, 1); }
+    97% { transform: translateY(101.5px); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+    100% { transform: translateY(105px); }
+  }
+  @keyframes giro { from { transform: rotate(-200deg); } to { transform: rotate(320deg); } }
+  /* la retina si allunga e si stringe quando passa la palla, poi torna con un piccolo rimbalzo */
+  @keyframes ciuff {
+    0%, 58% { transform: none; }
+    64% { transform: scale(0.84, 1.3); }
+    71% { transform: scale(1.06, 0.9); }
+    77% { transform: scale(0.97, 1.05); }
+    84%, 100% { transform: none; }
+  }
+  @keyframes scritta {
+    0%, 60% { opacity: 0; transform: scale(0.4) rotate(-10deg); }
+    68% { opacity: 1; transform: scale(1.15); }
+    76%, 100% { opacity: 1; transform: none; }
+  }
+  @keyframes traccia { 0%, 80% { opacity: 0; } 100% { opacity: 0.7; } }
+
+  /* variante «ferro»: la palla tocca il ferro davanti e schizza via verso sinistra */
+  @keyframes ferro-x {
+    0% { transform: translateX(22px); animation-timing-function: linear; }
+    58% { transform: translateX(166px); animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1); }
+    100% { transform: translateX(118px); }
+  }
+  @keyframes ferro-y {
+    0% { transform: translateY(98px); animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1); }
+    29% { transform: translateY(10px); animation-timing-function: cubic-bezier(0.33, 0, 0.66, 0.34); }
+    58% { transform: translateY(43px); animation-timing-function: cubic-bezier(0, 0, 0.6, 1); }
+    68% { transform: translateY(22px); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+    82% { transform: translateY(105px); animation-timing-function: cubic-bezier(0, 0, 0.6, 1); }
+    90% { transform: translateY(95px); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+    97% { transform: translateY(105px); }
+    100% { transform: translateY(105px); }
+  }
+  @keyframes vibra {
+    0%, 58% { transform: none; }
+    61% { transform: rotate(-4deg); }
+    65% { transform: rotate(3deg); }
+    69% { transform: rotate(-2deg); }
+    73% { transform: rotate(1deg); }
+    78%, 100% { transform: none; }
+  }
+  @keyframes rete-ferro {
+    0%, 58% { transform: none; }
+    63% { transform: skewX(-8deg); }
+    70% { transform: skewX(5deg); }
+    78% { transform: skewX(-2deg); }
+    86%, 100% { transform: none; }
+  }
+</style>

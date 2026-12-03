@@ -254,5 +254,28 @@ details.dati-grafico summary { cursor: pointer; color: var(--accento-testo); fon
 /* Stato iniziale solo quando lo script è partito e il movimento non è ridotto: senza JS si vede la pagina finale. */
 html.anima-pronta [data-anima]:not(.animato) [data-conta] { opacity: 0; }
 html.anima-pronta [data-anima]:not(.animato) .barra { transform: scaleY(0); }
+html.anima-pronta [data-anima]:not(.animato) .barra-x { transform: scaleX(0); }
 html.anima-pronta [data-anima]:not(.animato) .etichetta-dato { opacity: 0; }
 html.anima-pronta [data-anima]:not(.animato) [data-accendi] { opacity: 0.15; }
+.barra-x { transform-box: fill-box; transform-origin: 0 50%; }
+
+/* ---------------------------------------------------------------- inserti animati (src/client/scena.ts) */
+/* Tabellone a palette: ogni cifra gira su un perno orizzontale; la fessura a metà si vede solo mentre gira. */
+.palette { display: inline-flex; }
+.palette .paletta { display: inline-block; position: relative; }
+.palette .paletta::after {
+  content: ''; position: absolute; left: 0.04em; right: 0.04em; top: 50%; height: 0.04em; min-height: 1px;
+  background: var(--led-sfondo); opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* la linea del campo accanto ai titoli si disegna quando il titolo entra nello schermo */
+  .sezione:not(.card) > h2::after, h2.linea::after { transform-origin: 0 50%; transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s; }
+  html.scena-pronta .sezione:not(.card, .via) > h2::after, html.scena-pronta h2.linea:not(.via)::after { transform: scaleX(0); }
+
+  /* micro-interazioni: le card si sollevano appena, i pulsanti si schiacciano come un palleggio */
+  .partite > .partita, .striscia .cella, .card.giocatore { transition: transform 0.18s ease-out; }
+  .partite > .partita:hover, .partite > .partita:focus-within, .card.giocatore:hover, .striscia .cella:has(a):hover { transform: translateY(-2px); }
+  .segmenti button, .rigioca, button.ordina { transition: transform 0.12s ease-out; }
+  .segmenti button:active, .rigioca:active { transform: scale(0.95); }
+}

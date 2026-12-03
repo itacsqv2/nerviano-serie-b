@@ -102,6 +102,11 @@ const aggiornato = [d.meta.fonti.fip.aggiornato, d.meta.fonti.playbasket.aggiorn
           <a href={`mailto:${d.sito.email}`}>Segnala un errore</a>
         </p>
       </div>
+      <!-- il pallone a centrocampo: si può far palleggiare (src/client/scena.ts) -->
+      <div class="palleggio solo-js">
+        <button type="button" class="palla-piede" data-palleggio aria-controls="palleggi" aria-label="Palleggia"><Pallone /></button>
+        <p id="palleggi" class="palleggi" aria-live="polite"></p>
+      </div>
     </footer>
     <script>
       import '../client/base.ts';
@@ -155,6 +160,19 @@ const aggiornato = [d.meta.fonti.fip.aggiornato, d.meta.fonti.playbasket.aggiorn
   }
   .piede::after { content: ''; position: absolute; z-index: -1; pointer-events: none; right: 3rem; top: 0; bottom: 0; width: 2px; background: var(--testata-bordo); }
   .piede strong { color: var(--testata-testo); }
+  .piede .pila { padding-right: 4.5rem; }
+  .palleggio { position: absolute; right: 1.6rem; top: 50%; transform: translateY(-50%); }
+  .palla-piede {
+    display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; cursor: pointer;
+    background: transparent; border: 0; border-radius: 50%;
+  }
+  .palla-piede :global(svg) { width: 1.9rem; height: 1.9rem; transform-origin: 50% 100%; }
+  .palla-piede:hover :global(svg) { transform: rotate(-20deg); }
+  @media (prefers-reduced-motion: no-preference) { .palla-piede :global(svg) { transition: transform 0.2s ease-out; } }
+  .palleggi {
+    position: absolute; right: 0; top: calc(100% + 0.2rem); margin: 0; white-space: nowrap; text-align: right;
+    font-family: var(--font-titoli); font-weight: 800; font-size: 1rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--testata-accento);
+  }
   .piede a { color: var(--testata-accento); }
   .piede :focus-visible { outline-color: var(--testata-testo); }
 </style>
