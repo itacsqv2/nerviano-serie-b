@@ -6,9 +6,11 @@ import { attivaCerca } from './cerca.ts';
 import { attivaOrdinamento } from './ordina.ts';
 import { attivaFiltri } from './filtri.ts';
 import { attivaDate } from './date.ts';
+import { attivaAnimazioni } from './animazioni.ts';
 
 document.documentElement.classList.add('js');
 attivaOrdinamento();
 attivaFiltri();
 attivaDate();
 attivaCerca();
+attivaAnimazioni();
