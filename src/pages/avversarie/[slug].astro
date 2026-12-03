@@ -32,15 +32,19 @@ const partite = d.partite.filter((p) => p.casa === slug || p.ospite === slug).so
 ---
 <Base titolo={s.breve} sezione="avversarie" descrizione={`${s.nome}: rosa, giocatori chiave, partite e sfide con ${nomeRif} nella stagione ${d.stagione.stagione}.`}>
   <nav class="briciole nota" aria-label="Percorso"><a href={url('/avversarie/')}>Avversarie</a> › {s.breve}</nav>
-  <header class="riga testa">
+  <header class="testa-pagina">
+    <span class="numero-fantasma" aria-hidden="true">{s.sigla}</span>
+    <div class="riga testa">
     <Badge squadra={slug} grande />
     <div>
+      <p class="etichetta">Scouting report · {d.stagione.stagione}</p>
       <h1>{s.breve}</h1>
       <p class="nota">{s.nome} · {s.societa} · {s.citta} ({s.provincia}), {s.regione}</p>
       <p class="riga">
         <span class:list={['zona', riga.zona ? `zona-${riga.zona.toLowerCase()}` : '']}>{ordinale(riga.posizione)} in classifica</span>
         <span class="tabulare">{riga.v} vinte, {riga.p} perse · {riga.punti} punti</span>
       </p>
+    </div>
     </div>
   </header>
 

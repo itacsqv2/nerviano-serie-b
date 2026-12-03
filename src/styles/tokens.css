@@ -39,6 +39,10 @@
   --led-testo-2: #b9ad9b;
   --led-spento: #2a2620;
   --led-riga: #1c1a21;
+  /* colori di stato leggibili sul nero del tabellone */
+  --led-su: #4cc98a;
+  --led-giu: #ff6b5e;
+  --led-playout: #f0b858;
 
   /* parquet d'acero e linee del campo */
   --parquet-1: #e9c792;

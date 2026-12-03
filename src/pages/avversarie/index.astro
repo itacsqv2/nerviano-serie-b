@@ -17,8 +17,12 @@ const avversarie = d.squadre
 const tutti = d.playbasket ? marcatori(d) : [];
 ---
 <Base titolo="Avversarie" sezione="avversarie" descrizione={`Le 14 avversarie di ${nomeRif} nel Girone A: classifica, sfide, migliori realizzatori ed ex di turno.`}>
-  <h1>Le avversarie</h1>
-  <p class="intro">Per ogni squadra: classifica, sfide con {nomeRif}, migliori realizzatori ed ex di turno. Tocca una squadra per la rosa completa e le schede dei giocatori.</p>
+  <header class="testa-pagina">
+    <p class="etichetta">Scouting report · Girone A</p>
+    <h1>Le avversarie</h1>
+    <p class="intro">Per ogni squadra: classifica, sfide con {nomeRif}, migliori realizzatori ed ex di turno. Tocca una squadra per la rosa completa e le schede dei giocatori.</p>
+    <span class="numero-fantasma" aria-hidden="true">{avversarie.length}</span>
+  </header>
   <div class="segmenti filtri solo-js" role="group" aria-label="Ordina le squadre" id="ordina-avversarie">
     <button type="button" data-ordine="prossima" aria-pressed="true">Prossima sfida</button>
     <button type="button" data-ordine="classifica" aria-pressed="false">Classifica</button>
@@ -32,11 +36,17 @@ const tutti = d.playbasket ? marcatori(d) : [];
       return (
         <li class="card squadra" data-prossima={prossima} data-classifica={riga.posizione} id={`squadra-${s.slug}`}>
           <header class="testa">
+            <svg class="banda" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              {s.colori
+                ? <><rect width="100" height="6" fill={s.colori.primario} /><rect y="4" width="100" height="2" fill={s.colori.secondario} /></>
+                : <rect class="banda-neutra" width="100" height="6" />}
+            </svg>
             <Badge squadra={s.slug} grande />
-            <div>
+            <div class="nome-squadra">
               <h2><a href={urlSquadra(s.slug)}>{s.breve}</a></h2>
               <p class="nota">{s.nome} · {s.citta} ({s.provincia})</p>
             </div>
+            <p class="pos cifre" aria-hidden="true">{riga.posizione}</p>
           </header>
           <p class="riga">
             <span class:list={['zona', riga.zona ? `zona-${riga.zona.toLowerCase()}` : '']}>{ordinale(riga.posizione)} in classifica</span>
@@ -76,12 +86,24 @@ const tutti = d.playbasket ? marcatori(d) : [];
 <style>
   .segmenti { margin-bottom: 1rem; }
   .squadre { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
-  .squadra { display: flex; flex-direction: column; gap: 0.5rem; }
+  .squadra { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0; border-top: 0; overflow: hidden; }
   .squadra p, .squadra h2, .squadra h3 { margin: 0; }
-  .testa { display: flex; gap: 0.75rem; align-items: center; }
+  /* intestazione da scouting report: fondo arena, banda nei colori della squadra, posizione in cifre LED */
+  .testa {
+    position: relative; display: flex; gap: 0.75rem; align-items: center;
+    margin: 0 -1rem 0.25rem; padding: 1.1rem 1rem 0.9rem; background: var(--testata-sfondo); color: var(--testata-testo);
+  }
+  @media (min-width: 40rem) { .testa { margin-inline: -1.5rem; padding-inline: 1.5rem; } }
+  .banda { position: absolute; left: 0; right: 0; top: 0; width: 100%; height: 6px; }
+  .banda-neutra { fill: var(--testata-bordo); }
+  .nome-squadra { flex: 1; min-width: 0; }
+  .testa h2 { font-size: 1.9rem; color: var(--testata-testo); }
+  .testa .nota { color: var(--led-testo-2); }
+  .testa :focus-visible { outline-color: var(--led); }
+  .pos { font-size: 3rem; margin: 0; }
   h2 a { color: inherit; text-decoration: none; }
   h2 a:hover { text-decoration: underline; }
-  h3 { font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--testo-2); margin-top: 0.4rem !important; }
+  h3 { font-size: 1.05rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--testo-2); margin-top: 0.4rem !important; }
   .sfide { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; grid-template-columns: 1fr 1fr; }
   .sfide li { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.4rem 0.5rem; border: 1px solid var(--bordo); border-radius: var(--raggio-piccolo); }
   .sfide .esito { width: 1.3rem; height: 1.3rem; font-size: 0.8rem; }

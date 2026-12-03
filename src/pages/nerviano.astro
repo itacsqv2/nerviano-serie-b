@@ -18,13 +18,15 @@ const coach = allenatori(d, d.rif);
 const m = nota?.mercato;
 ---
 <Base titolo={s.breve} sezione="nerviano" descrizione={`La rosa di ${s.nome} ${d.stagione.stagione}: giocatori, allenatore e mercato.`}>
-  <div class="riga">
-    <Badge squadra={d.rif} grande />
-    <div>
-      <h1>{s.nome}</h1>
-      <p class="nota">{s.societa} · {s.palestra}, {s.indirizzo}</p>
+  <header class="testa-pagina">
+    <div class="riga">
+      <Badge squadra={d.rif} grande />
+      <p class="etichetta">La squadra · {d.stagione.stagione}</p>
     </div>
-  </div>
+    <h1>{s.nome}</h1>
+    <p class="intro">{s.societa} · {s.palestra}, {s.indirizzo}</p>
+    <span class="numero-fantasma" aria-hidden="true">{s.sigla}</span>
+  </header>
 
   {d.playbasket ? (
     <>
@@ -32,11 +34,11 @@ const m = nota?.mercato;
         <h2 id="t-roster">Il roster</h2>
         <p class="intro">Tocca un giocatore per la sua scheda: numeri, carriera e scheda di scouting. Dati PlayBasket al {dataEstesa(d.meta.fonti.playbasket.aggiornato)}.</p>
         <h3>Già in campo in questa stagione</h3>
-        <ul class="griglia elenco">{inCampo.map((p) => <CardGiocatore persona={p} />)}</ul>
+        <ul class="spogliatoio elenco">{inCampo.map((p) => <CardGiocatore persona={p} appesa />)}</ul>
         {altri.length > 0 && (
           <>
             <h3>Giovani in rosa, non ancora a referto</h3>
-            <ul class="griglia elenco">{altri.map((p) => <CardGiocatore persona={p} />)}</ul>
+            <ul class="spogliatoio elenco">{altri.map((p) => <CardGiocatore persona={p} appesa />)}</ul>
           </>
         )}
         <p class="nota"><a href={urlPbRosa(d.stagione, s.pb_obj)}>La rosa su PlayBasket</a></p>
@@ -44,7 +46,7 @@ const m = nota?.mercato;
 
       {coach.map((c) => (
         <section class="sezione card" aria-labelledby={`t-coach-${c.id}`}>
-          <p class="etichetta">{c.scouting?.tag ?? 'Allenatore'}</p>
+          <p><span class="nastro">{c.scouting?.tag ?? 'Allenatore'}</span></p>
           <h2 id={`t-coach-${c.id}`}>L'allenatore: <a href={urlGiocatore(c.slug)}>{c.nomeCompleto}</a></h2>
           {c.scouting && (
             <>
@@ -64,7 +66,7 @@ const m = nota?.mercato;
 
   {m && (
     <section class="sezione card" aria-labelledby="t-mercato">
-      <p class="etichetta">{m.tag}</p>
+      <p><span class="nastro">{m.tag}</span></p>
       <h2 id="t-mercato">{m.titolo}</h2>
       <p class="lead">{m.profilo}</p>
       <p>{m.percorso}</p>
@@ -85,6 +87,8 @@ const m = nota?.mercato;
 
 <style>
   .elenco { list-style: none; margin: 0 0 1.25rem; padding: 0; }
-  h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); margin: 0; }
+  .testa-pagina :global(.badge.grande) { width: 3rem; height: 3rem; }
+  .spogliatoio { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr)); }
+  h3 { margin-top: 1.25rem; }
   .lead { font-size: 1.08rem; color: var(--inchiostro); }
 </style>

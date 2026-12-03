@@ -1,19 +1,22 @@
 ---
-/** Card di un giocatore nel roster: avatar, numero, nome, ruolo, età e numeri della stagione. */
+/**
+ * Card di un giocatore nel roster: avatar, numero, nome, ruolo, età e numeri della stagione.
+ * `appesa`: variante verticale per la rosa di Nerviano, con la canotta appesa nello spogliatoio.
+ */
 import type { Persona } from '../lib/dataset.ts';
 import { dati } from '../lib/data.ts';
 import { f1 } from '../lib/formato.ts';
 import { urlGiocatore } from '../lib/url.ts';
 import Avatar from './Avatar.astro';
 
-interface Props { persona: Persona; mostraStato?: boolean }
-const { persona: p, mostraStato = true } = Astro.props;
+interface Props { persona: Persona; mostraStato?: boolean; appesa?: boolean }
+const { persona: p, mostraStato = true, appesa = false } = Astro.props;
 const d = dati();
 const eta = p.eta != null ? `${p.eta} anni` : p.etaFascia ? p.etaFascia.replace('U', 'Under ') : null;
 const dettagli = [p.ruolo ?? 'Ruolo non indicato', eta, p.altezza ? `${p.altezza} cm` : null].filter(Boolean).join(' · ');
 const stato = p.exNerviano ? 'Ex Nerviano' : p.stato;
 ---
-<li class="card giocatore">
+<li class:list={['card', 'giocatore', { appesa }]}>
   <Avatar persona={p} />
   <div class="corpo">
     <p class="nome">
@@ -40,6 +43,22 @@ const stato = p.exNerviano ? 'Ex Nerviano' : p.stato;
   .nome a { color: inherit; }
   .maglia { font-family: var(--font-titoli); font-weight: 700; font-size: 1.35rem; color: var(--accento-testo); font-variant-numeric: tabular-nums; }
   .numeri { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
-  .media { font-family: var(--font-titoli); font-weight: 700; font-size: 1.6rem; line-height: 1; color: var(--inchiostro); }
+  .media { font-family: var(--font-titoli); font-weight: 900; font-size: 1.9rem; line-height: 1; color: var(--inchiostro); }
+
+  /* variante «appesa»: canotta grande in alto su fondo arena, con il gancio; nome e media sotto */
+  .appesa { grid-template-columns: 1fr; padding: 0; overflow: hidden; border-top: 0; align-items: start; gap: 0; }
+  .appesa :global(.avatar) {
+    grid-column: 1 / -1; width: 100%; padding: 1.6rem 0 0.9rem; position: relative;
+    background: linear-gradient(var(--testata-sfondo), var(--testata-superficie));
+  }
+  .appesa :global(.avatar.svg) { aspect-ratio: auto; height: 11rem; padding: 1.6rem 0 0.9rem; }
+  .appesa :global(.avatar img) { width: 8rem; margin-inline: auto; }
+  .appesa .corpo { padding: 0.8rem 1rem 0.4rem; }
+  .appesa .numeri { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; text-align: left; padding: 0.5rem 1rem 0.9rem; border-top: 1px dashed var(--bordo); margin-inline: 1rem; padding-inline: 0; }
+  .appesa .media { font-size: 2.2rem; color: var(--accento-testo); }
+  .appesa .nome a { text-decoration: none; }
+  .appesa .nome a:hover, .appesa .nome a:focus-visible { text-decoration: underline; }
+  .appesa .maglia { display: none; }
+  .appesa .nome { font-family: var(--font-titoli); font-weight: 800; font-size: 1.35rem; line-height: 1.05; text-transform: uppercase; }
   .tag { margin-top: 0.3rem; }
 </style>
