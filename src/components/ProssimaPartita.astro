@@ -38,26 +38,27 @@ const [casa, ospite] = g?.avversaria ? (g.casa ? [d.rif, g.avversaria] : [g.avve
 
 <style>
   p { margin: 0; }
-  .etichetta { color: var(--testata-testo-2); }
+  .etichetta { color: var(--led-testo-2); }
   .sfida {
     display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 0.75rem;
     margin-block: 1rem 0.9rem; text-align: center;
   }
   .lato { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; min-width: 0; }
   .lato :global(.squadra) {
-    font-family: var(--font-titoli); font-weight: 700; font-size: clamp(1.15rem, 3vw, 1.5rem); line-height: 1.05;
+    font-family: var(--font-titoli); font-weight: 900; font-size: clamp(1.15rem, 3vw, 1.5rem); line-height: 1.05;
     text-transform: uppercase; letter-spacing: 0.02em; color: var(--testata-testo);
   }
   .lato :global(.squadra a:hover) { color: var(--testata-accento); }
   .lato :global(.badge.grande) { width: 3.25rem; height: 3.25rem; }
   .contro { font-family: var(--font-titoli); font-weight: 600; font-size: 1.1rem; color: var(--testata-testo-2); padding-top: 1rem; }
-  .quando { font-family: var(--font-titoli); font-weight: 700; font-size: 1.45rem; line-height: 1.1; color: var(--testata-testo); }
+  .quando { font-family: var(--font-titoli); font-weight: 800; font-size: 1.6rem; line-height: 1.1; color: var(--testata-testo); }
   .data { display: inline-block; }
   .data::first-letter { text-transform: uppercase; }
   .ora { color: var(--testata-testo-2); }
   .campo { color: var(--testata-testo-2); font-size: 0.92rem; margin-top: 0.2rem; }
   .tra {
-    margin-top: 0.9rem; font-family: var(--font-titoli); font-weight: 700; font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1;
-    text-transform: uppercase; letter-spacing: 0.02em; color: var(--testata-accento);
+    margin-top: 0.9rem; font-family: var(--font-titoli); font-weight: 900; font-size: clamp(2.4rem, 6vw, 3.4rem); line-height: 0.9;
+    text-transform: uppercase; letter-spacing: 0.02em; color: var(--led);
+    text-shadow: 0 0 0.35em color-mix(in srgb, var(--led) 45%, transparent);
   }
 </style>

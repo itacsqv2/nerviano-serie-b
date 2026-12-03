@@ -49,31 +49,26 @@ Le parti segnate con 🚧 sono pronte ma non ancora provate sui siti veri o su G
 
 ### Revisione grafica
 
-Branch `design/revisione-grafica` (commit `deb6db0`, non ancora su `main`): ridisegno del layout per dare più gerarchia e leggibilità e togliere l'aspetto generico da modello AI.
-Regole che restano valide: niente `style` inline, colori e font solo in `src/styles/tokens.css`, contrasto AA (`npm test`), ogni grafico con la sua tabella.
+**Revisione 1** (PR #5, unita): più gerarchia e leggibilità — tabellone «prossima partita» in home, striscia della stagione, trattino breve nei punteggi, badge più grandi, scheda giocatore con numeri accanto al grafico.
 
-| Cosa cambia | Dove | Stato |
+**Revisione 2 — identità «Palazzetto»** (branch `design/revisione-2`): parquet d'acero, arena nera, tabellone a LED ambra, vernice rossa dell'area e nastro a bordo campo. Font Big Shoulders Display (self-hosted con `@fontsource`) per i titoli, Barlow per il testo.
+Regole che restano valide: niente `style` inline né script inline, colori e font solo in `src/styles/tokens.css`, contrasto AA (`npm test`), ogni grafico con la sua tabella, tutto funziona anche senza JavaScript.
+
+| Pagina / parte | Idea grafica | Stato |
 |---|---|---|
-| Home: tabellone «prossima partita», 3 numeri chiave, striscia della stagione con fondi tenui, «Chi segna di più» (primi 8 + link ai marcatori), animazione di caricamento | `src/pages/index.astro`, `src/components/ProssimaPartita.astro` | ✅ fatto |
-| Squadra, Badge (più grandi), card partita, classifica (colonna Pos stretta) | `src/components/*` | ✅ fatto |
-| Scheda giocatore: 4 numeri in griglia 2×2 accanto al grafico, numero di maglia non doppio, etichette di stagione raggruppate | `src/pages/giocatori/[slug].astro`, `GraficoBarre.astro` | ✅ fatto |
-| Calendario, partita, avversarie: punteggi con trattino breve («81–68») | `src/pages/…`, `src/lib/formato.ts` | ✅ fatto |
-| Testata: ricerca più compatta; piede con cerchio di centrocampo accennato | `src/layouts/Base.astro` | ✅ fatto |
-| Link in elenchi e tabelle senza sottolineatura (compare al passaggio) | `src/styles/*` | ✅ fatto |
-| Nuovi colori (testata, fondi vittoria/sconfitta) con test di contrasto | `tokens.css`, `tests/contrasto.test.ts` | ✅ fatto |
-| Controlli: `npm run check`, `npm test`, `npm run valida`, `npm run build` | — | ✅ passati (336 pagine) |
-| Pull request e merge su `main` | — | ⏳ da fare (lo fa Christian) |
-
-*Ultimo aggiornamento del registro: 3 dicembre 2026.*
-
----|---|---|
-| Nuovi colori della testata: superficie, bordo, accento leggibile sul blu (chiaro e scuro) | `src/styles/tokens.css` | ✅ fatto |
-| Nuovi fondi tenui vittoria/sconfitta per la striscia della stagione | `src/styles/tokens.css` | ✅ fatto |
-| Test di contrasto sui nuovi colori | `tests/contrasto.test.ts` | ✅ fatto |
-| Punteggi con trattino breve («81–68») tramite `punteggio()` | `src/lib/formato.ts` | ✅ fatto |
-| Card partita, calendario, partita, avversarie (elenco e scheda), scheda giocatore | `src/components/CardPartita.astro`, `src/pages/…` | 🚧 in lavorazione |
-| Home, altri componenti, resto degli stili | `src/pages/index.astro`, `src/components/*`, `src/styles/*` | ⏳ da fare |
-| Controlli finali: `npm run check && npm test && npm run valida && npm run build` | — | ⏳ da fare |
+| Colori e font | Nuova palette chiara (carta e acero) e scura (arena e noce), token LED e parquet, test di contrasto sulle nuove coppie | ✅ fatto |
+| Testata e piede | Arena nera, striscia LED ambra, voce attiva accesa; piede con cerchio di centrocampo | ✅ fatto |
+| Home | Metà campo in parquet con area dipinta e arco dei tre punti; tabellone LED della prossima partita; numeri chiave come un unico tabellone | ✅ fatto |
+| Calendario | «Linea di fondo campo»: scarto di ogni partita sopra/sotto la linea; giornate con numero gigante | ✅ fatto |
+| Classifica | Tabellone a LED: punti in cifre ambra, nastro della zona a bordo riga, Nerviano acceso | ✅ fatto |
+| Nerviano | Roster come canotte appese nello spogliatoio (colori della squadra, cognome e numero) | ✅ fatto |
+| Scheda giocatore | Numero di maglia gigante in contorno dietro al nome; numeri su tabellone LED | ✅ fatto |
+| Partita | Tabellone casa (ambra) / ospiti (ciano) e tabellini stile tv | ✅ fatto |
+| Avversarie | Schede «scouting report»: fondo arena, banda nei colori della squadra, posizione in cifre LED | ✅ fatto |
+| Marcatori | Podio dei primi tre sul tabellone; «linea di tiro» sotto la media | ✅ fatto |
+| Guida | Zone come nastro a bordo campo; la strada verso la promozione disegnata sul parquet; date con il giorno in grande | ✅ fatto |
+| Controlli: `npm run check`, `npm test`, `npm run valida`, `npm run build` | — | ✅ passati |
+| Pull request | Merge su `main` lo fa Christian | 🚧 aperta |
 
 *Ultimo aggiornamento del registro: 3 dicembre 2026.*
 

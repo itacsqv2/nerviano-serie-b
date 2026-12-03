@@ -6,16 +6,22 @@ import { dati } from '../lib/data.ts';
 import { dataEstesa } from '../lib/formato.ts';
 import { url } from '../lib/url.ts';
 import { urlFipPerGiornata } from '../lib/fonti.ts';
-import { ultimaGiornata } from '../lib/viste.ts';
+import { classificaCorrente, ultimaGiornata } from '../lib/viste.ts';
 
 const d = dati();
 const ufficiosi = d.ufficiosi;
 const elencoUfficiosi = ufficiosi.map((p) => `${d.sq(p.casa).breve}–${d.sq(p.ospite).breve} ${p.pt_casa}-${p.pt_ospite}`).join(', ');
 const zone = d.guida.zone;
 const ug = Math.max(1, ultimaGiornata(d));
+const rigaRif = classificaCorrente(d).find((r) => r.squadra === d.rif);
 ---
 <Base titolo="Classifica" sezione="classifica" descrizione={`Classifica ufficiale FIP del Girone A di Serie B Interregionale ${d.stagione.stagione}, con zone playoff, salvezza e playout.`}>
-  <h1>Classifica</h1>
+  <header class="testa-pagina">
+    <p class="etichetta">Girone A · dopo la {ug}ª giornata</p>
+    <h1>Classifica</h1>
+    {rigaRif && <p class="intro">{d.sq(d.rif).breve} è <strong>{rigaRif.posizione}ª</strong> con {rigaRif.punti} punti.</p>}
+    {rigaRif && <span class="numero-fantasma" aria-hidden="true">{rigaRif.posizione}</span>}
+  </header>
 
   <section class="sezione" aria-labelledby="t-ufficiale">
     <h2 id="t-ufficiale">Classifica ufficiale</h2>

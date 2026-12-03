@@ -20,13 +20,53 @@ const nomeGiornata = (g: number) => (g <= perFase ? `${g}ª andata` : `${g - per
 const squadreOrdinate = [...d.squadre].sort((a, b) => a.breve.localeCompare(b.breve, 'it'));
 const tag = (g: (typeof d.calendarioRif)[number]) =>
   ['tutte', g.riposo ? 'riposo' : g.casa ? 'casa' : 'trasferta', g.esito ? 'giocate' : g.riposo ? '' : 'da-giocare'].filter(Boolean).join(' ');
+
+// «Linea di fondo campo»: una tacca per giornata; sopra la linea lo scarto delle vittorie, sotto quello delle sconfitte.
+// È un riassunto visivo della tabella qui sotto, che contiene gli stessi dati.
+const PASSO = 40, BASE = 112, ALTEZZA = 232, MAXH = 78;
+const scarti = d.calendarioRif.map((g) => (g.esito ? (g.fatti ?? 0) - (g.subiti ?? 0) : null));
+const maxScarto = Math.max(1, ...scarti.map((x) => Math.abs(x ?? 0)));
+const h = (x: number) => Math.max(3, (Math.abs(x) / maxScarto) * MAXH);
+const larghezzaLinea = d.calendarioRif.length * PASSO;
+const vinte = scarti.filter((x) => x != null && x > 0).length;
+const perse = scarti.filter((x) => x != null && x < 0).length;
 ---
 <Base titolo="Calendario" sezione="calendario" descrizione={`Calendario e risultati di ${nomeRif} e di tutte le partite del Girone A di Serie B Interregionale ${d.stagione.stagione}.`}>
-  <h1>Calendario</h1>
+  <header class="testa-pagina">
+    <p class="etichetta">Girone A · {nGiornate} giornate · {d.stagione.stagione}</p>
+    <h1>Calendario</h1>
+    <p class="intro">{r.giocate} partite giocate, {r.daGiocare.length} da giocare.</p>
+    <span class="numero-fantasma" aria-hidden="true">{nGiornate}</span>
+  </header>
 
   <section class="sezione" aria-labelledby="t-nerviano">
     <h2 id="t-nerviano">Calendario di {nomeRif}</h2>
     <p class="intro">Orari, campi e risultati di tutte le giornate. Il punteggio è quello di {nomeRif} prima dell'avversario. Date e orari sono quelli ufficiali FIP e possono cambiare.</p>
+    <figure class="fondo-campo">
+      <div class="scorre" tabindex="0" role="region" aria-label="Linea della stagione, scorre in orizzontale">
+        <svg class="linea-stagione" viewBox={`0 0 ${larghezzaLinea} ${ALTEZZA}`} role="img" aria-label={`Scarto punti di ${nomeRif} giornata per giornata: ${vinte} vittorie sopra la linea, ${perse} sconfitte sotto. I dati sono nella tabella qui sotto.`}>
+          <line class="fondo" x1="0" x2={larghezzaLinea} y1={BASE} y2={BASE} />
+          {d.calendarioRif.map((g, i) => {
+            const x = i * PASSO + PASSO / 2;
+            const s = scarti[i];
+            const sigla = g.riposo ? 'RIP' : d.sq(g.avversaria!).sigla;
+            return (
+              <g class:list={{ prossima: g === r.prossima }}>
+                <title>{`G${g.giornata} · ${g.riposo ? 'riposo' : `${g.casa ? 'in casa' : 'fuori'} contro ${d.sq(g.avversaria!).breve}`}${g.esito ? ` · ${punteggio(g.fatti, g.subiti)}` : ''}`}</title>
+                {s != null && s > 0 && <rect class="su" x={x - 11} y={BASE - h(s)} width="22" height={h(s)} />}
+                {s != null && s < 0 && <rect class="giu" x={x - 11} y={BASE} width="22" height={h(s)} />}
+                {s != null && <text class="scarto" x={x} y={s >= 0 ? BASE - h(s) - 6 : BASE + h(s) + 15} text-anchor="middle">{s > 0 ? `+${s}` : `−${Math.abs(s)}`}</text>}
+                {s == null && <line class:list={['tacca', { riposo: g.riposo }]} x1={x} x2={x} y1={BASE - 8} y2={BASE + 8} />}
+                {g === r.prossima && <circle class="anello" cx={x} cy={BASE} r="9" />}
+                <text class="sigla" x={x} y={s != null && s < 0 ? BASE - 8 : BASE + 22} text-anchor="middle">{sigla}</text>
+                <text class="giornata-n" x={x} y={ALTEZZA - 4} text-anchor="middle">{g.giornata}</text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+      <figcaption class="nota">Sopra la linea le vittorie, sotto le sconfitte: l'altezza è lo scarto di punti. Il cerchio ambra è la prossima partita.</figcaption>
+    </figure>
     <div class="segmenti filtri solo-js" data-filtro="cal" data-campo="tipo" role="group" aria-label="Filtra le partite">
       <button type="button" data-valore="tutte" aria-pressed="true">Tutte</button>
       <button type="button" data-valore="casa" aria-pressed="false">In casa</button>
@@ -99,7 +139,7 @@ const tag = (g: (typeof d.calendarioRif)[number]) =>
       const riposano = riposa(d, g);
       return (
         <section class="giornata" data-gruppo="gir" data-giornata={`tutte ${g}`} data-squadre={['tutte', ...partite.flatMap((p) => [p.casa, p.ospite]), ...riposano].join(' ')} aria-labelledby={`g-${g}`}>
-          <h3 id={`g-${g}`}>Giornata {g} · {nomeGiornata(g)} <a class="fonte" href={urlFipPerGiornata(d.stagione, g)}>fonte FIP</a></h3>
+          <h3 id={`g-${g}`}><span class="g-num" aria-hidden="true">{g}</span><span class="sr-only">Giornata {g}</span><span class="g-nome">{nomeGiornata(g)}</span> <a class="fonte" href={urlFipPerGiornata(d.stagione, g)}>fonte FIP</a></h3>
           <ul class="partite">
             {partite.map((p) => <CardPartita p={p} />)}
           </ul>
@@ -113,11 +153,31 @@ const tag = (g: (typeof d.calendarioRif)[number]) =>
 
 <style>
   .nowrap { white-space: nowrap; }
-  tr.prossima { box-shadow: inset 4px 0 0 var(--accento); }
+  tr.prossima { box-shadow: inset 5px 0 0 var(--accento); background: var(--superficie-2); }
+
+  /* linea di fondo campo */
+  .fondo-campo { margin: 0 0 1.25rem; }
+  .scorre { overflow-x: auto; padding-block: 0.5rem; border-block: 1px solid var(--bordo); }
+  .linea-stagione { display: block; width: 100%; min-width: 60rem; height: auto; }
+  .linea-stagione .fondo { stroke: var(--inchiostro); stroke-width: 4; }
+  .linea-stagione .su { fill: var(--vittoria); }
+  .linea-stagione .giu { fill: var(--sconfitta); }
+  .linea-stagione .tacca { stroke: var(--grafico-asse); stroke-width: 2; }
+  .linea-stagione .tacca.riposo { stroke-dasharray: 2 3; }
+  .linea-stagione .anello { fill: none; stroke: var(--accento); stroke-width: 4; }
+  .linea-stagione text { font-family: var(--font-titoli); fill: var(--testo-2); }
+  .linea-stagione .scarto { font-size: 14px; font-weight: 800; fill: var(--inchiostro); }
+  .linea-stagione .sigla { font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+  .linea-stagione .giornata-n { font-size: 12px; font-weight: 800; }
+  .linea-stagione .prossima .sigla, .linea-stagione .prossima .giornata-n { fill: var(--accento-testo); }
+  .fondo-campo figcaption { margin-top: 0.4rem; }
   tr.prossima th, tr.prossima td { font-weight: 600; }
   .passo { font: inherit; font-size: 1.2rem; min-width: 2.5rem; min-height: 2.5rem; border: 1px solid var(--bordo-forte); background: var(--superficie); color: var(--testo); border-radius: var(--raggio); cursor: pointer; }
   .passo:disabled { opacity: 0.4; cursor: default; }
   .giornata { margin-block: 1.25rem; }
+  .giornata { padding-top: 0.5rem; border-top: 2px solid var(--bordo); }
   .giornata h3 { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; }
+  .g-num { font-weight: 900; font-size: 3.2rem; line-height: 0.85; color: var(--accento-testo); font-variant-numeric: tabular-nums; }
+  .g-nome { font-size: 1.5rem; font-weight: 800; text-transform: uppercase; }
   .fonte { font-family: var(--font-testo); font-size: 0.85rem; font-weight: 400; }
 </style>

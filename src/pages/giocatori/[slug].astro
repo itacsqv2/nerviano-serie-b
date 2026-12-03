@@ -60,9 +60,10 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
   <nav class="briciole nota" aria-label="Percorso"><a href={url(noi ? '/nerviano/' : '/avversarie/')}>{noi ? nomeRif : 'Avversarie'}</a>{!noi && <> › <a href={url(`/avversarie/${p.squadra}/`)}>{s.breve}</a></>} › {p.nomeCompleto}</nav>
 
   <header class="intestazione">
+    {p.numero && <span class="numero-fantasma" aria-hidden="true">{p.numero}</span>}
     <Avatar persona={p} grande credito />
     <div>
-      {p.numero && p.foto && <p class="maglia" aria-hidden="true">{p.numero}</p>}
+      <p class="etichetta">{p.allenatore ? 'Allenatore' : p.numero ? `Numero ${p.numero}` : 'Giocatore'} · {s.breve}</p>
       <h1>{p.nomeCompleto}{p.numero && <span class="sr-only">, numero {p.numero}</span>}</h1>
       <p class="squadra"><Squadra squadra={p.squadra} completo /></p>
       <p class="meta">{meta.join(' · ')}</p>
@@ -78,11 +79,11 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
       <h2 id="t-stagione">Questa stagione</h2>
       <div class="affiancati">
       {p.stagione.partite ? (
-        <dl class="kpi">
-          <div class="card"><dt class="etichetta">Punti a partita</dt><dd class="valore">{f1(p.stagione.media)}</dd></div>
-          <div class="card"><dt class="etichetta">Punti</dt><dd class="valore">{f0(p.stagione.punti)}</dd></div>
-          <div class="card"><dt class="etichetta">Partite</dt><dd class="valore">{p.stagione.partite}</dd></div>
-          <div class="card"><dt class="etichetta">Massimo</dt><dd class="valore">{f0(p.stagione.best)}</dd></div>
+        <dl class="kpi-led led">
+          <div><dt class="etichetta">Punti a partita</dt><dd class="cifre">{f1(p.stagione.media)}</dd></div>
+          <div><dt class="etichetta">Punti</dt><dd class="cifre">{f0(p.stagione.punti)}</dd></div>
+          <div><dt class="etichetta">Partite</dt><dd class="cifre ciano">{p.stagione.partite}</dd></div>
+          <div><dt class="etichetta">Massimo</dt><dd class="cifre">{f0(p.stagione.best)}</dd></div>
         </dl>
       ) : <p>Non ancora a referto in B Interregionale.</p>}
 
@@ -150,11 +151,11 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
       <h2 id="t-carriera">Carriera</h2>
       <div class="affiancati">
       {p.carriera.presenze ? (
-        <dl class="kpi">
-          <div class="card"><dt class="etichetta">Stagioni</dt><dd class="valore">{f0(p.carriera.stagioni)}</dd></div>
-          <div class="card"><dt class="etichetta">Partite</dt><dd class="valore">{f0(p.carriera.presenze)}</dd></div>
-          <div class="card"><dt class="etichetta">Punti</dt><dd class="valore">{f0(p.carriera.punti)}</dd></div>
-          <div class="card"><dt class="etichetta">Punti a partita</dt><dd class="valore">{f1(p.carriera.media)}</dd></div>
+        <dl class="kpi-led led">
+          <div><dt class="etichetta">Stagioni</dt><dd class="cifre ciano">{f0(p.carriera.stagioni)}</dd></div>
+          <div><dt class="etichetta">Partite</dt><dd class="cifre">{f0(p.carriera.presenze)}</dd></div>
+          <div><dt class="etichetta">Punti</dt><dd class="cifre">{f0(p.carriera.punti)}</dd></div>
+          <div><dt class="etichetta">Punti a partita</dt><dd class="cifre">{f1(p.carriera.media)}</dd></div>
         </dl>
       ) : <p>Nessuna statistica di carriera su PlayBasket.</p>}
 
@@ -204,17 +205,25 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
 
 <style>
   .briciole { margin-bottom: 0.75rem; }
-  .intestazione { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: flex-start; }
+  /* numero di maglia gigante, solo contorno, dietro al nome */
+  .intestazione {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; align-items: flex-end;
+    padding-block: 0.5rem 1.25rem; margin-bottom: 0.5rem; border-bottom: 4px solid var(--inchiostro);
+  }
+  .intestazione .numero-fantasma { position: absolute; z-index: -1; right: -0.02em; bottom: -0.1em; font-size: clamp(10rem, 34vw, 24rem); }
   .intestazione > div { flex: 1 1 16rem; }
   .intestazione p { margin: 0 0 0.35rem; }
-  .maglia { font-family: var(--font-titoli); font-weight: 700; font-size: 3.2rem; line-height: 0.9; color: var(--accento-testo); }
-  h1 { font-size: clamp(1.9rem, 6vw, 3rem); margin-bottom: 0.4rem; }
+  h1 { font-size: clamp(2.6rem, 8vw, 5rem); margin-bottom: 0.5rem; }
   .meta { font-size: 1.05rem; color: var(--inchiostro); }
-  .kpi { margin: 0 0 1rem; align-content: start; }
+  .kpi-led { margin: 0 0 1rem; align-content: start; }
+  .kpi-led dd { font-size: clamp(2.2rem, 4.5vw, 3rem); }
   /* numeri a sinistra (2×2) e grafico a destra sugli schermi larghi */
   @media (min-width: 60rem) {
     .affiancati { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 1rem; align-items: start; }
-    .affiancati .kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .affiancati .kpi-led { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .affiancati .kpi-led > div:nth-child(3) { border-left: 0; }
+    .affiancati .kpi-led > div:nth-child(n + 3) { border-top: 1px solid var(--testata-bordo); }
   }
   .kpi dd { margin: 0; }
   .blocco { margin-bottom: 1rem; }

@@ -31,7 +31,11 @@ const GLOSSARIO: [string, string][] = [
 ];
 ---
 <Base titolo="Guida" sezione="guida" descrizione="Come funziona la Serie B Interregionale: formula, zone di classifica, date da segnare, glossario e fonti dei dati.">
-  <h1>Guida al campionato</h1>
+  <header class="testa-pagina">
+    <p class="etichetta">Formula, zone, date e glossario</p>
+    <h1>Guida al campionato</h1>
+    <span class="numero-fantasma" aria-hidden="true">B</span>
+  </header>
 
   <section class="sezione card" id="formula" aria-labelledby="t-formula">
     <h2 id="t-formula">Come funziona la Serie B Interregionale</h2>
@@ -54,9 +58,9 @@ const GLOSSARIO: [string, string][] = [
       ))}
     </ul>
     <h3>La strada verso la promozione</h3>
-    <ol class="tappe">
+    <ol class="tappe parquet">
       {[...g.tappe].sort((a, b) => a.ordine - b.ordine).map((t) => (
-        <li class="card"><span class="ordine" aria-hidden="true">{t.ordine}</span><strong>{t.titolo}</strong><p>{t.descrizione}</p></li>
+        <li class="tappa"><span class="ordine" aria-hidden="true">{t.ordine}</span><strong>{t.titolo}</strong><p>{t.descrizione}</p></li>
       ))}
     </ol>
   </section>
@@ -66,7 +70,7 @@ const GLOSSARIO: [string, string][] = [
       <h2 id="t-date">Date da segnare</h2>
       <ul class="date">
         {[...g.date].sort((a, b) => a.data.localeCompare(b.data)).map((x) => (
-          <li><time datetime={x.data}>{dataEstesa(x.data)}</time><strong>{x.titolo}</strong><span class="nota">{x.nota}</span></li>
+          <li><time datetime={x.data}><span class="giorno" aria-hidden="true">{Number(x.data.slice(8, 10))}</span><span class="per-esteso">{dataEstesa(x.data)}</span></time><div><strong>{x.titolo}</strong><span class="nota">{x.nota}</span></div></li>
         ))}
       </ul>
     </section>
@@ -121,25 +125,49 @@ const GLOSSARIO: [string, string][] = [
 </Base>
 
 <style>
-  .scala { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(2.4rem, 1fr)); gap: 0.25rem; max-width: 46rem; }
-  .gradino { border-top: 6px solid currentColor; background: var(--superficie-2); text-align: center; padding: 0.3rem 0; border-radius: var(--raggio-piccolo); }
-  .gradino span:first-child { color: var(--inchiostro); font-family: var(--font-titoli); font-weight: 700; font-size: 1.1rem; }
-  .gradino.qui { outline: 3px solid var(--inchiostro); outline-offset: 1px; }
+  /* zone di classifica come il nastro a bordo campo: un gradino per posizione, Nerviano acceso in ambra */
+  .scala { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(2.8rem, 1fr)); gap: 3px; max-width: 52rem; }
+  .gradino { border-bottom: 8px solid currentColor; background: var(--superficie-2); text-align: center; padding: 0.45rem 0 0.3rem; }
+  .gradino span:first-child { color: var(--inchiostro); font-family: var(--font-titoli); font-weight: 900; font-size: 1.5rem; }
+  .gradino.qui { background: var(--led-sfondo); box-shadow: 0 0 0 2px var(--led); }
+  .gradino.qui span:first-child { color: var(--led); }
   .zone { list-style: none; padding: 0; margin: 0.75rem 0 1rem; display: grid; gap: 0.4rem; }
-  .tappe { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
-  .tappe .card { background: var(--superficie-2); }
-  .tappe p { margin: 0.3rem 0 0; font-size: 0.95rem; }
-  .ordine { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--inchiostro); color: var(--sfondo); font-family: var(--font-titoli); font-weight: 700; margin-right: 0.5rem; }
+
+  /* la strada verso la promozione disegnata sul parquet: cerchi numerati come in uno schema, uniti dalla linea tratteggiata */
+  .tappe {
+    position: relative; list-style: none; margin: 0.75rem 0 0; padding: 1.5rem; display: grid; gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); border-radius: var(--raggio);
+    box-shadow: inset 0 0 0 4px var(--linea-campo);
+  }
+  .tappa { position: relative; background: var(--superficie); color: var(--testo); padding: 2.2rem 1rem 1rem; border-radius: var(--raggio-piccolo); margin-top: 1.4rem; }
+  .tappa strong { font-family: var(--font-titoli); font-weight: 800; font-size: 1.3rem; text-transform: uppercase; color: var(--inchiostro); }
+  .tappa p { margin: 0.3rem 0 0; font-size: 0.95rem; }
+  .ordine {
+    position: absolute; top: -1.6rem; left: 1rem; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%;
+    background: var(--led-sfondo); color: var(--led); border: 3px solid var(--linea-campo);
+    font-family: var(--font-titoli); font-weight: 900; font-size: 1.8rem;
+  }
+  /* freccia tratteggiata verso la tappa successiva (solo quando le tappe stanno in fila) */
+  @media (min-width: 60rem) {
+    .tappa:not(:last-child)::after {
+      content: ''; position: absolute; top: -0.05rem; left: 4.5rem; right: -1rem; border-top: 3px dashed var(--linea-campo);
+    }
+  }
+
+  /* date in colonna, con il giorno in cifre grandi */
   .date { list-style: none; margin: 0; padding: 0; }
-  .date li { display: flex; flex-direction: column; padding-block: 0.5rem; border-top: 1px solid var(--bordo); }
+  .date li { display: grid; grid-template-columns: 7rem 1fr; gap: 0.75rem; align-items: start; padding-block: 0.6rem; border-top: 1px solid var(--bordo); }
   .date li:first-child { border-top: 0; }
-  .date time { font-size: 0.85rem; color: var(--testo-2); }
+  .date time { display: flex; flex-direction: column; line-height: 1; }
+  .date .giorno { font-family: var(--font-titoli); font-weight: 900; font-size: 2.6rem; color: var(--accento-testo); }
+  .date .per-esteso { font-size: 0.78rem; color: var(--testo-2); margin-top: 0.15rem; }
+  .date li div { display: flex; flex-direction: column; }
   .kv { margin: 0 0 1rem; display: grid; grid-template-columns: max-content 1fr; gap: 0.4rem 1rem; }
   .kv dt { font-weight: 600; color: var(--testo-2); }
   .kv dd { margin: 0; }
   @media (max-width: 30rem) { .kv { grid-template-columns: 1fr; } .kv dd { margin-bottom: 0.4rem; } }
   .glossario { margin: 0; display: grid; gap: 0.75rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
-  .glossario dt { font-weight: 700; color: var(--inchiostro); }
+  .glossario dt { font-family: var(--font-titoli); font-weight: 800; font-size: 1.2rem; text-transform: uppercase; color: var(--inchiostro); }
   .glossario dd { margin: 0; }
   .fonti { padding-left: 1.2rem; margin: 0; display: grid; gap: 0.5rem; }
   .nowrap { white-space: nowrap; }

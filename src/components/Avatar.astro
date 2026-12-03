@@ -1,7 +1,8 @@
 ---
 /**
  * Foto del giocatore (solo se presente nel manifest data/manuale/foto.json, §5.1),
- * altrimenti un avatar SVG con iniziali e numero di maglia nei colori della squadra.
+ * altrimenti la sua canotta vista da dietro, nei colori della squadra: cognome sulle spalle e numero di maglia
+ * (le iniziali se il numero non c'è).
  */
 import type { ImageMetadata } from 'astro';
 import { Picture } from 'astro:assets';
@@ -15,6 +16,11 @@ const file = import.meta.glob<{ default: ImageMetadata }>('../assets/giocatori/*
 const foto = p.foto ? file[`../assets/giocatori/${p.foto.file}`]?.default : undefined;
 const c = dati().sq(p.squadra).colori;
 const iniziali = `${p.nome.charAt(0)}${p.cognome.charAt(0)}`.toUpperCase();
+const cognome = p.cognome.toUpperCase();
+// il cognome deve stare tra le spalline: più è lungo, più è piccolo
+const dimCognome = Math.min(10, Math.max(5.5, 60 / Math.max(1, cognome.length)));
+// canotta da basket: spalline, scollo, giromanica e orlo
+const MAGLIA = 'M19 4H31Q40 15 49 4H61Q62 19 74 25V95Q74 98 71 98H9Q6 98 6 95V25Q18 19 19 4Z';
 ---
 {foto && p.foto ? (
   <figure class:list={['avatar', { grande }]}>
@@ -23,28 +29,30 @@ const iniziali = `${p.nome.charAt(0)}${p.cognome.charAt(0)}`.toUpperCase();
   </figure>
 ) : (
   <svg class:list={['avatar', 'svg', { grande }]} viewBox="0 0 80 100" role="img" aria-label={`${p.nomeCompleto}${p.numero ? `, numero ${p.numero}` : ''}: foto non disponibile`}>
-    {c ? <rect width="80" height="100" rx="8" fill={c.primario} /> : <rect class="fondo" width="80" height="100" rx="8" />}
+    {c
+      ? <path d={MAGLIA} fill={c.primario} stroke={c.secondario} stroke-width="2.5" stroke-linejoin="round" />
+      : <path class="fondo" d={MAGLIA} stroke-width="2" stroke-linejoin="round" />}
     {c ? (
-      <text class="iniziali" x="40" y="52" text-anchor="middle" fill={testoSu(c.primario)}>{iniziali}</text>
+      <text class="cognome" x="40" y="37" text-anchor="middle" font-size={dimCognome} fill={testoSu(c.primario)}>{cognome}</text>
     ) : (
-      <text class="iniziali neutro" x="40" y="52" text-anchor="middle">{iniziali}</text>
+      <text class="cognome neutro" x="40" y="37" text-anchor="middle" font-size={dimCognome}>{cognome}</text>
     )}
-    {p.numero && (c ? (
-      <text class="maglia" x="40" y="84" text-anchor="middle" fill={testoSu(c.primario)}>#{p.numero}</text>
+    {c ? (
+      <text class="numero" x="40" y="82" text-anchor="middle" fill={testoSu(c.primario)}>{p.numero ?? iniziali}</text>
     ) : (
-      <text class="maglia neutro" x="40" y="84" text-anchor="middle">#{p.numero}</text>
-    ))}
+      <text class="numero neutro" x="40" y="82" text-anchor="middle">{p.numero ?? iniziali}</text>
+    )}
   </svg>
 )}
 
 <style>
-  .avatar { width: 4rem; flex: none; margin: 0; }
-  .avatar.grande { width: min(12rem, 45vw); }
+  .avatar { width: 4.25rem; flex: none; margin: 0; }
+  .avatar.grande { width: min(13rem, 45vw); }
   .avatar :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--raggio); }
-  .svg { aspect-ratio: 4 / 5; height: auto; }
-  .fondo { fill: var(--superficie-2); stroke: var(--bordo); }
+  .svg { aspect-ratio: 4 / 5; height: auto; overflow: visible; }
+  .fondo { fill: var(--superficie-2); stroke: var(--bordo-forte); }
   .neutro { fill: var(--inchiostro); }
-  text { font-family: var(--font-titoli); font-weight: 700; }
-  .iniziali { font-size: 30px; }
-  .maglia { font-size: 18px; opacity: 0.85; }
+  text { font-family: var(--font-titoli); }
+  .cognome { font-weight: 800; letter-spacing: 0.04em; }
+  .numero { font-size: 40px; font-weight: 900; }
 </style>

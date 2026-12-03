@@ -1,120 +1,151 @@
 /*
  * Token di design di Nerviano Basket: tutti i colori, i font e le misure del sito stanno qui.
- * Identità del sito (non quella del club): blu notte da palazzetto, carta calda e un solo accento arancio pallone.
+ * Identità «Palazzetto» (del sito, non del club): parquet d'acero, arena nera, tabellone a LED ambra,
+ * vernice rossa dell'area e nastro a bordo campo.
  * Per cambiare i colori modifica i valori qui sotto, poi lancia `npm test`: il test di contrasto
  * (tests/contrasto.test.ts) verifica che ogni coppia testo/sfondo resti leggibile (WCAG AA).
  */
 :root {
   color-scheme: light dark;
 
-  /* superfici */
-  --sfondo: #f6f3ec;
-  --superficie: #ffffff;
-  --superficie-2: #efeae0;
-  --bordo: #d9d2c4;
-  --bordo-forte: #857c6a;
+  /* superfici: carta calda, come il legno chiaro sotto le luci */
+  --sfondo: #f5ecdc;
+  --superficie: #fffaf1;
+  --superficie-2: #efe2c9;
+  --bordo: #dccaa8;
+  --bordo-forte: #86704f;
 
   /* testo */
-  --inchiostro: #12203a;
-  --testo: #23304a;
-  --testo-2: #4e596b;
+  --inchiostro: #17120d;
+  --testo: #2b2219;
+  --testo-2: #5c4e3e;
 
-  /* testata */
-  --testata-sfondo: #12203a;
-  --testata-testo: #f6f3ec;
-  --testata-testo-2: #b9c3d6;
-  --testata-superficie: #1b2c4c;
-  --testata-bordo: #2f4270;
-  /* accento leggibile sul blu della testata (testo, conto alla rovescia) */
-  --testata-accento: #f28a5a;
+  /* testata e piede: l'arena al buio */
+  --testata-sfondo: #0c0b0f;
+  --testata-testo: #f7efe1;
+  --testata-testo-2: #b9ad9b;
+  --testata-superficie: #18161d;
+  --testata-bordo: #2e2b35;
+  --testata-accento: #ffb020;
 
-  /* accento: --accento per riempimenti e grafici, --accento-testo per testo e link */
-  --accento: #d9561d;
-  --accento-testo: #a8420c;
+  /* accento: ambra del tabellone. --accento per riempimenti e grafici, --accento-testo per testo e link */
+  --accento: #b86e00;
+  --accento-testo: #8a4c00;
+
+  /* tabellone a LED (uguale nei due temi) */
+  --led-sfondo: #0c0b0f;
+  --led: #ffb020;
+  --led-2: #3fd0e0;
+  --led-testo-2: #b9ad9b;
+  --led-spento: #2a2620;
+  --led-riga: #1c1a21;
+  /* colori di stato leggibili sul nero del tabellone */
+  --led-su: #4cc98a;
+  --led-giu: #ff6b5e;
+  --led-playout: #f0b858;
+
+  /* parquet d'acero e linee del campo */
+  --parquet-1: #e9c792;
+  --parquet-2: #e2bc82;
+  --parquet-3: #dab376;
+  --parquet-giunto: #c99e62;
+  --linea-campo: #fffaf1;
+  --vernice: #b3261e;
 
   /* stati */
-  --vittoria: #1d7348;
+  --vittoria: #1d6e43;
   --sconfitta: #b3261e;
-  /* fondi tenui delle celle di risultato (striscia della stagione) */
-  --vittoria-sfondo: #e3f1e8;
-  --sconfitta-sfondo: #f8e4e1;
-  --avviso: #8a5a00;
-  --avviso-sfondo: #fbf0d9;
+  /* fondi tenui delle celle di risultato */
+  --vittoria-sfondo: #dcefdf;
+  --sconfitta-sfondo: #f6dcd6;
+  --avviso: #865600;
+  --avviso-sfondo: #f8ecd0;
 
-  /* zone di classifica */
-  --zona-playoff: #1d7348;
-  --zona-salvezza: #4e596b;
-  --zona-playout: #8a5a00;
+  /* zone di classifica (nastro a bordo riga) */
+  --zona-playoff: #1d6e43;
+  --zona-salvezza: #5c4e3e;
+  --zona-playout: #865600;
   --zona-retrocessione: #b3261e;
 
-  /* grafici: rampa ordinale dei livelli di carriera (dal più basso al più alto), validata per i due temi */
-  --livello-c: #86b6ef;
-  --livello-bi: #5598e7;
-  --livello-b: #2a78d6;
-  --livello-a2: #1c5cab;
-  --livello-a: #104281;
-  --livello-giovanili: #b9b2a3;
-  --grafico-griglia: #e7e1d5;
-  --grafico-asse: #8b8474;
-  --grafico-punto: #8f9aad;
+  /* grafici: rampa ordinale dei livelli di carriera (dal più basso al più alto), dal legno chiaro al noce */
+  --livello-c: #d9b98a;
+  --livello-bi: #b98a4f;
+  --livello-b: #8c5e2a;
+  --livello-a2: #5f3b17;
+  --livello-a: #35200b;
+  --livello-giovanili: #c9c2b6;
+  --grafico-griglia: #eadcc4;
+  --grafico-asse: #86704f;
+  --grafico-punto: #a39784;
 
-  --focus: #a8420c;
+  --focus: #8a4c00;
 
-  /* tipografia */
-  --font-titoli: 'Barlow Condensed', 'Arial Narrow', 'Roboto Condensed', sans-serif;
+  /* tipografia: insegna da palazzetto per i titoli, Barlow per il testo */
+  --font-titoli: 'Big Shoulders Display', 'Barlow Condensed', 'Arial Narrow', sans-serif;
   --font-testo: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* misure */
-  --raggio: 0.5rem;
-  --raggio-piccolo: 0.25rem;
+  /* misure: spigoli vivi, da campo */
+  --raggio: 0.25rem;
+  --raggio-piccolo: 0.15rem;
   --spazio: 1rem;
-  --larghezza: 72rem;
+  --larghezza: 74rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --sfondo: #0e1626;
-    --superficie: #172238;
-    --superficie-2: #1f2c46;
-    --bordo: #2e3c5a;
-    --bordo-forte: #7383aa;
+    --sfondo: #0e0d11;
+    --superficie: #18161c;
+    --superficie-2: #211e26;
+    --bordo: #2f2b35;
+    --bordo-forte: #7a7080;
 
-    --inchiostro: #f6f3ec;
-    --testo: #e3e7ef;
-    --testo-2: #aab5c8;
+    --inchiostro: #f7efe1;
+    --testo: #e6ddd0;
+    --testo-2: #b0a596;
 
-    --testata-sfondo: #080e1a;
-    --testata-testo: #f6f3ec;
-    --testata-testo-2: #aab5c8;
-    --testata-superficie: #111b2e;
-    --testata-bordo: #26355a;
-    --testata-accento: #f59a6e;
+    --testata-sfondo: #070609;
+    --testata-testo: #f7efe1;
+    --testata-testo-2: #b0a596;
+    --testata-superficie: #141218;
+    --testata-bordo: #2a2630;
+    --testata-accento: #ffb020;
 
-    --accento: #f07a45;
-    --accento-testo: #f59a6e;
+    --accento: #ffb020;
+    --accento-testo: #ffc24d;
 
-    --vittoria: #52c48c;
-    --sconfitta: #f2786e;
-    --vittoria-sfondo: #15302a;
-    --sconfitta-sfondo: #35202a;
-    --avviso: #e8b65c;
-    --avviso-sfondo: #2f2814;
+    --led-sfondo: #050407;
+    --led-riga: #121016;
 
-    --zona-playoff: #52c48c;
-    --zona-salvezza: #aab5c8;
-    --zona-playout: #e8b65c;
-    --zona-retrocessione: #f2786e;
+    /* il parquet di sera: noce scuro */
+    --parquet-1: #3a2714;
+    --parquet-2: #33220f;
+    --parquet-3: #2c1d0d;
+    --parquet-giunto: #22160a;
+    --linea-campo: #cdbb9c;
+    --vernice: #9e2a20;
 
-    --livello-c: #256abf;
-    --livello-bi: #3987e5;
-    --livello-b: #6da7ec;
-    --livello-a2: #9ec5f4;
-    --livello-a: #cde2fb;
-    --livello-giovanili: #5b6680;
-    --grafico-griglia: #26334f;
-    --grafico-asse: #7d89a3;
-    --grafico-punto: #6d7a96;
+    --vittoria: #4cc98a;
+    --sconfitta: #ff6b5e;
+    --vittoria-sfondo: #13291f;
+    --sconfitta-sfondo: #33181a;
+    --avviso: #f0b858;
+    --avviso-sfondo: #2c2312;
 
-    --focus: #f59a6e;
+    --zona-playoff: #4cc98a;
+    --zona-salvezza: #b0a596;
+    --zona-playout: #f0b858;
+    --zona-retrocessione: #ff6b5e;
+
+    --livello-c: #5a3d1f;
+    --livello-bi: #8a5c2c;
+    --livello-b: #c08540;
+    --livello-a2: #e3b06a;
+    --livello-a: #f6dcae;
+    --livello-giovanili: #4b4652;
+    --grafico-griglia: #26222c;
+    --grafico-asse: #7a7080;
+    --grafico-punto: #6f6878;
+
+    --focus: #ffc24d;
   }
 }

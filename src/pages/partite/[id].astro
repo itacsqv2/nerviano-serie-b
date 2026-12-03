@@ -35,12 +35,13 @@ const titolo = `${casa.breve}–${ospite.breve} ${punteggio(p.pt_casa, p.pt_ospi
 <Base titolo={titolo} descrizione={`${casa.nome}–${ospite.nome} ${punteggio(p.pt_casa, p.pt_ospite)}, ${p.giornata}ª giornata di Serie B Interregionale ${d.stagione.stagione}.`}>
   <p class="etichetta">{p.giornata}ª giornata · {p.fase === 'andata' ? 'andata' : 'ritorno'} · gara n. {p.id}</p>
   <h1 class="sr-only">{casa.nome} – {ospite.nome}, {p.pt_casa} a {p.pt_ospite}</h1>
-  <section class="tabellone card" aria-label="Risultato">
-    <div class="lato"><Badge squadra={p.casa} grande /><Squadra squadra={p.casa} link={true} /></div>
-    <p class="punteggio tabulare" aria-hidden="true">{p.pt_casa}<span>–</span>{p.pt_ospite}{p.stato === 'ufficioso' && '*'}</p>
-    <div class="lato"><Badge squadra={p.ospite} grande /><Squadra squadra={p.ospite} /></div>
+  <section class="tabellone led" aria-label="Risultato">
+    <p class="fase" aria-hidden="true">{p.pt_casa != null ? (p.stato === 'ufficioso' ? 'Finale · ufficioso' : 'Finale') : 'Da giocare'}</p>
+    <div class="lato"><span class="ruolo">Casa</span><Badge squadra={p.casa} grande /><Squadra squadra={p.casa} badge={false} /></div>
+    <p class="punteggio" aria-hidden="true"><span class="cifre">{p.pt_casa ?? '–'}</span><span class="sep">:</span><span class="cifre ciano">{p.pt_ospite ?? '–'}</span>{p.stato === 'ufficioso' && <span class="ast">*</span>}</p>
+    <div class="lato"><span class="ruolo">Ospiti</span><Badge squadra={p.ospite} grande /><Squadra squadra={p.ospite} badge={false} /></div>
+    <p class="info"><span class="data">{dataLunga(p.data)} {p.data.slice(0, 4)}</span>{p.ora && `, ore ${p.ora}`} · {campo(p)}</p>
   </section>
-  <p class="info">{dataLunga(p.data)} {p.data.slice(0, 4)}{p.ora && `, ore ${p.ora}`} · {campo(p)}</p>
   <p class="nota">{typeof p.stato === 'string' && (STATI[p.stato] ?? p.stato)}{p.nota && ` · ${p.nota}`}{p.escludi_medie && ' · esclusa dalle medie punti'}</p>
 
   {d.playbasket && (
@@ -49,13 +50,13 @@ const titolo = `${casa.breve}–${ospite.breve} ${punteggio(p.pt_casa, p.pt_ospi
       {p.tabellino && <p class="intro">{TAB[p.tabellino]} In questo campionato PlayBasket riporta solo i punti.</p>}
       <div class="griglia">
         {lati.map(({ sq, righe }) => (
-          <div class="tabella-scorre">
+          <div class="tabella-scorre broadcast">
             <table>
               <caption>{d.sq(sq).breve}</caption>
               <thead><tr><th scope="col">Giocatore</th><th scope="col" class="num">Punti</th></tr></thead>
               <tbody>
                 {righe.length
-                  ? righe.map(({ t, persona }) => <tr><th scope="row"><a href={urlGiocatore(persona.slug)}>{persona.cognome} {persona.nome}</a></th><td class="num">{t.punti}</td></tr>)
+                  ? righe.map(({ t, persona }, i) => <tr class:list={{ top: i === 0 && t.punti > 0 }}><th scope="row"><a href={urlGiocatore(persona.slug)}><span class="cognome">{persona.cognome}</span> {persona.nome}</a></th><td class="num punti">{t.punti}</td></tr>)
                   : <tr><td colspan="2" class="nota">Tabellino non disponibile.</td></tr>}
               </tbody>
               {righe.length > 0 && (
@@ -76,13 +77,38 @@ const titolo = `${casa.breve}–${ospite.breve} ${punteggio(p.pt_casa, p.pt_ospi
 </Base>
 
 <style>
-  .tabellone { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.75rem; margin-block: 0.5rem 0.75rem; text-align: center; }
-  .lato { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; font-weight: 600; font-size: 1.05rem; }
-  .lato :global(.badge:not(.grande)) { display: none; }
-  .punteggio { font-family: var(--font-titoli); font-weight: 700; font-size: clamp(2.4rem, 10vw, 4rem); color: var(--inchiostro); margin: 0; white-space: nowrap; }
-  .punteggio span { color: var(--testo-2); margin-inline: 0.2em; }
-  .info { font-size: 1.05rem; color: var(--inchiostro); margin-bottom: 0.25rem; }
-  .info::first-letter { text-transform: uppercase; }
-  tfoot th, tfoot td { border-top: 2px solid var(--bordo-forte); }
+  /* tabellone del palazzetto: casa in ambra, ospiti in ciano */
+  .tabellone {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.75rem 1rem;
+    margin-block: 0.75rem 0.75rem; padding: 1.25rem 1rem 1.1rem; text-align: center; border-bottom: 4px solid var(--led);
+  }
+  .fase {
+    grid-column: 1 / -1; margin: 0 auto; padding: 0.15rem 0.8rem; border: 1px solid var(--testata-bordo);
+    font-family: var(--font-titoli); font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--led-testo-2);
+  }
+  .lato { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; min-width: 0; }
+  .lato :global(.squadra) { font-family: var(--font-titoli); font-weight: 900; font-size: clamp(1.2rem, 3.5vw, 1.9rem); line-height: 1; text-transform: uppercase; color: var(--testata-testo); }
+  .lato :global(.squadra a:hover) { color: var(--led); }
+  .lato :global(.badge.grande) { width: 3.75rem; height: 3.75rem; }
+  .ruolo { font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--led-testo-2); }
+  .punteggio { margin: 0; white-space: nowrap; font-size: clamp(3.4rem, 13vw, 7rem); line-height: 0.9; display: flex; align-items: baseline; gap: 0.1em; }
+  .punteggio .sep { font-family: var(--font-titoli); font-weight: 800; color: var(--led-testo-2); }
+  .punteggio .ast { font-size: 0.4em; color: var(--led-testo-2); }
+  .info { grid-column: 1 / -1; margin: 0.5rem 0 0; color: var(--led-testo-2); }
+  .info .data { display: inline-block; }
+  .info .data::first-letter { text-transform: uppercase; }
+
+  /* tabellini come in tv: barra nera con il nome della squadra, cognomi in maiuscolo, il migliore evidenziato */
+  .broadcast caption { background: var(--testata-sfondo); color: var(--testata-testo); padding: 0.6rem 0.75rem; border-bottom: 3px solid var(--led); }
+  /* intestazioni solo per i lettori di schermo */
+  .broadcast thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .broadcast tbody tr:nth-child(even) { background: var(--superficie-2); }
+  .broadcast th[scope='row'] a { color: var(--testo); text-decoration: none; }
+  .broadcast th[scope='row'] a:hover, .broadcast th[scope='row'] a:focus-visible { text-decoration: underline; }
+  .broadcast .cognome { font-family: var(--font-titoli); font-weight: 800; font-size: 1.15rem; text-transform: uppercase; color: var(--inchiostro); }
+  .broadcast .punti { font-family: var(--font-titoli); font-weight: 800; font-size: 1.35rem; color: var(--inchiostro); }
+  .broadcast tr.top { box-shadow: inset 5px 0 0 var(--accento); }
+  .broadcast tr.top .punti { color: var(--accento-testo); font-size: 1.7rem; }
+  tfoot th, tfoot td { border-top: 2px solid var(--inchiostro); }
   .fonti { margin-top: 2rem; }
 </style>

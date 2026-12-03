@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import Base from '../layouts/Base.astro';
 import Squadra from '../components/Squadra.astro';
+import Avatar from '../components/Avatar.astro';
 import { dati } from '../lib/data.ts';
 import { dataEstesa, f1 } from '../lib/formato.ts';
 import { urlGiocatore } from '../lib/url.ts';
@@ -14,9 +15,37 @@ const d = dati();
 const elenco = marcatori(d);
 const squadre = [...d.squadre].sort((a, b) => a.breve.localeCompare(b.breve, 'it'));
 const ruoli = ['Play', 'Guardia', 'Ala piccola', 'Ala forte', 'Centro'];
+// podio: i tre con la media più alta tra chi ha giocato almeno 2 partite
+const podio = [...elenco].filter((p) => (p.stagione.partite ?? 0) >= 2).sort((a, b) => (b.stagione.media ?? 0) - (a.stagione.media ?? 0)).slice(0, 3);
+// «linea di tiro»: barretta sotto la media, in proporzione al migliore
+const maxMedia = Math.max(1, ...elenco.map((p) => p.stagione.media ?? 0));
 ---
 <Base titolo="Marcatori" sezione="marcatori" descrizione={`Migliori realizzatori del Girone A di Serie B Interregionale ${d.stagione.stagione}.`}>
-  <h1>Marcatori del girone</h1>
+  <header class="testa-pagina">
+    <p class="etichetta">Girone A · punti a partita</p>
+    <h1>Marcatori</h1>
+    {podio[0] && <span class="numero-fantasma" aria-hidden="true">{f1(podio[0].stagione.media)}</span>}
+  </header>
+
+  {podio.length > 0 && (
+    <section class="podio-sezione" aria-labelledby="t-podio">
+      <h2 id="t-podio" class="sr-only">I tre migliori per media punti</h2>
+      <ol class="podio">
+        {podio.map((p, i) => (
+          <li class="led">
+            <span class="rango cifre" aria-hidden="true">{i + 1}</span>
+            <Avatar persona={p} />
+            <div class="chi">
+              <a href={urlGiocatore(p.slug)}>{p.nomeCompleto}</a>
+              <span class="etichetta">{d.sq(p.squadra).breve} · {p.stagione.partite} partite</span>
+            </div>
+            <span class="media-podio"><span class="cifre">{f1(p.stagione.media)}</span><span class="etichetta">a partita</span></span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
   <p class="intro">
     Tutti i giocatori scesi in campo, per media punti. I giocatori di {d.sq(d.rif).breve} sono evidenziati. Tocca le intestazioni per ordinare.
     Dati <a href={urlPbLega(d.stagione, 'sc')}>PlayBasket</a> al {dataEstesa(d.meta.fonti.playbasket.aggiornato)}: contano le partite con il tabellino caricato.
@@ -69,7 +98,7 @@ const ruoli = ['Play', 'Guardia', 'Ala piccola', 'Ala forte', 'Centro'];
             <td class="num" data-valore={p.eta ?? ''}>{p.eta ?? p.etaFascia ?? ''}</td>
             <td class="num">{p.stagione.partite}</td>
             <td class="num">{p.stagione.punti}</td>
-            <td class="num" data-valore={p.stagione.media}><strong>{f1(p.stagione.media)}</strong></td>
+            <td class="num media" data-valore={p.stagione.media}><strong>{f1(p.stagione.media)}</strong><svg class="tiro" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="pista" width="100" height="4" /><rect class="fatto" width={(100 * (p.stagione.media ?? 0)) / maxMedia} height="4" /></svg></td>
             <td class="num">{p.stagione.best ?? ''}</td>
           </tr>
         ))}
@@ -78,3 +107,21 @@ const ruoli = ['Play', 'Guardia', 'Ala piccola', 'Ala forte', 'Centro'];
   </div>
   <p class="nota" data-vuoto="mar" hidden>Nessun giocatore con questi filtri.</p>
 </Base>
+
+<style>
+  /* podio sul tabellone: rango gigante, canotta, media in cifre ambra */
+  .podio { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+  .podio li { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 0.75rem; padding: 0.9rem 1rem; }
+  .podio li:first-child { border-color: var(--led); box-shadow: inset 0 0 0 1px var(--led); }
+  .rango { font-size: 3.4rem; }
+  .podio :global(.avatar) { width: 3.4rem; }
+  .chi { display: flex; flex-direction: column; min-width: 0; }
+  .chi a { font-family: var(--font-titoli); font-weight: 900; font-size: 1.35rem; line-height: 1; text-transform: uppercase; color: var(--testata-testo); text-decoration: none; }
+  .chi a:hover, .chi a:focus-visible { text-decoration: underline; }
+  .media-podio { display: flex; flex-direction: column; align-items: flex-end; }
+  .media-podio .cifre { font-size: 2.4rem; }
+  td.media strong { display: block; }
+  .tiro { display: block; width: 4.5rem; height: 4px; margin: 0.2rem 0 0 auto; }
+  .tiro .pista { fill: var(--grafico-griglia); }
+  .tiro .fatto { fill: var(--accento); }
+</style>

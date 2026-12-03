@@ -1,5 +1,5 @@
 ---
-/** Tabella di classifica, completa o «in breve» (le squadre intorno a Nerviano). */
+/** Tabella di classifica, completa o «in breve» (le squadre intorno a Nerviano), in stile tabellone a LED. */
 import type { RigaClassifica } from '../lib/classifica.ts';
 import { dati } from '../lib/data.ts';
 import { segno } from '../lib/formato.ts';
@@ -15,7 +15,7 @@ const { righe, titolo, nota, breve = false } = Astro.props;
 const d = dati();
 const zonaCls = (z: string | null) => (z ? `zona-${z.toLowerCase()}` : '');
 ---
-<div class="tabella-scorre" tabindex="0" role="region" aria-label={titolo}>
+<div class="tabella-scorre tabella-led led" tabindex="0" role="region" aria-label={titolo}>
   <table>
     <caption>{titolo}{nota && <span class="nota">{nota}</span>}</caption>
     <thead>
@@ -39,7 +39,7 @@ const zonaCls = (z: string | null) => (z ? `zona-${z.toLowerCase()}` : '');
             {r.posizione}<span class="sr-only">{r.zona ? `, zona ${r.zona.toLowerCase()}` : ''}</span>
           </td>
           <th scope="row"><Squadra squadra={r.squadra} />{r.squadra === d.rif && <span class="tag accento">Noi</span>}</th>
-          <td class="num"><strong>{r.punti}</strong></td>
+          <td class="num"><strong class="cifre punti">{r.punti}</strong></td>
           {!breve && <td class="num">{r.g}</td>}
           <td class="num">{r.v}</td>
           <td class="num">{r.p}</td>
@@ -62,8 +62,25 @@ const zonaCls = (z: string | null) => (z ? `zona-${z.toLowerCase()}` : '');
 <style>
   th[scope='row'] { white-space: nowrap; }
   th[scope='row'] .tag { margin-left: 0.4rem; }
-  .pos-diff { color: var(--vittoria); }
-  .neg-diff { color: var(--sconfitta); }
+  /* tabellone: righe sul nero, punti in cifre ambra, nastro della zona a sinistra */
+  .tabella-led { border-color: var(--testata-bordo); background: var(--led-sfondo); }
+  .tabella-led table { color: var(--testata-testo); }
+  .tabella-led caption { color: var(--testata-testo); }
+  .tabella-led caption .nota { color: var(--led-testo-2); }
+  .tabella-led th, .tabella-led td { border-bottom-color: var(--testata-bordo); }
+  .tabella-led tbody tr:hover { background: var(--led-riga); }
+  .tabella-led tr.noi { background: var(--led-riga); box-shadow: inset 0 0 0 2px var(--led); }
+  .tabella-led tr.noi th, .tabella-led tr.noi td { color: var(--testata-testo); }
+  .tabella-led td.pos { font-family: var(--font-titoli); font-weight: 900; font-size: 1.35rem; }
+  .tabella-led .punti { font-size: 1.5rem; }
+  .tabella-led :global(.tag.accento) { border-color: var(--led); color: var(--led); }
+  .tabella-led td.zona-playoff { color: var(--led-su); }
+  .tabella-led td.zona-playout { color: var(--led-playout); }
+  .tabella-led td.zona-retrocessione { color: var(--led-giu); }
+  .tabella-led td.zona-salvezza { color: var(--led-testo-2); }
+  .tabella-led td.pos::before { width: 6px; border-radius: 0; top: 0; bottom: 0; }
+  .pos-diff { color: var(--led-su); }
+  .neg-diff { color: var(--led-giu); }
   abbr { text-decoration: none; }
   /* posizione stretta e vicina al nome, con la barretta della zona a sinistra */
   .pos-th, td.pos { width: 1%; white-space: nowrap; text-align: center; padding-inline: 0.9rem 0.4rem; }
