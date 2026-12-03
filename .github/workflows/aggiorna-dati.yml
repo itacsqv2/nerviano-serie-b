@@ -1,7 +1,10 @@
 name: Aggiorna dati
 
-# Solo avvio manuale: Actions → «Aggiorna dati» → Run workflow.
+# Ogni martedì alle 06:00 UTC (07:00 o 08:00 in Italia) e, quando serve, a mano:
+# Actions → «Aggiorna dati» → Run workflow. In entrambi i casi apre una pull request: il merge resta manuale.
 on:
+  schedule:
+    - cron: '0 6 * * 2'
   workflow_dispatch:
     inputs:
       completo:

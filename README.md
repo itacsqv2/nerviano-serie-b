@@ -167,7 +167,11 @@ sintesi automatica dei giocatori…) **non** è salvato: lo calcola il sito a og
 
 **Una volta sola, prima della GitHub Action:** nelle impostazioni del repository (Settings → Actions → General) attiva «Allow GitHub Actions to create and approve pull requests».
 
-**Da GitHub (consigliato):**
+**Automatico:** ogni **martedì alle 06:00 UTC** (07:00 o 08:00 in Italia) la workflow parte da sola e, se ci sono novità, apre la pull request.
+Tu devi solo controllarla e fare il merge. Parte solo dal branch `main`, quindi funziona dopo il merge di questa modifica.
+GitHub può ritardare l'avvio di qualche minuto e sospende le esecuzioni programmate dopo 60 giorni senza attività nel repository.
+
+**Da GitHub, a mano:**
 
 1. Apri il repository su GitHub → scheda **Actions** → **Aggiorna dati** → **Run workflow**.
 2. Lascia «completo» spento per l'aggiornamento normale (4-5 minuti). Accendilo a inizio stagione o se la classifica non torna (12-15 minuti).
