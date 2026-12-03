@@ -13,6 +13,8 @@ body {
   overflow-wrap: break-word;
 }
 img, svg { max-width: 100%; }
+/* l'attributo hidden vince sempre sul display dei componenti */
+[hidden] { display: none !important; }
 img { height: auto; display: block; }
 
 h1, h2, h3, h4 {
