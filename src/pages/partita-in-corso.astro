@@ -3,17 +3,19 @@
  * «Partita in corso»: compagno di visione per i tempi morti, da usare al palazzetto con il telefono.
  * La parte pre-partita è HTML statico (funziona anche senza JavaScript); il segnapunti è a inserimento
  * manuale e vive solo nel browser (src/client/partita-in-corso.ts, stato in localStorage).
- * Nessun dato nuovo: medie e marcatori sono gli stessi già pubblicati nelle altre pagine.
+ * Le stime statistiche (src/lib/previsioni.ts) si calcolano in build con seme fisso: senza JavaScript si vedono lo stesso.
+ * Nessun dato nuovo: solo risultati e punti dei giocatori già pubblicati nelle altre pagine.
  */
 import Base from '../layouts/Base.astro';
 import Badge from '../components/Badge.astro';
 import Squadra from '../components/Squadra.astro';
 import Esito from '../components/Esito.astro';
+import GraficoFattori from '../components/GraficoFattori.astro';
 import { dati } from '../lib/data.ts';
-import { dataLunga, f1, ordinale, punteggio } from '../lib/formato.ts';
-import { urlGiocatore, urlPartita } from '../lib/url.ts';
-import { campo, classificaCorrente, perMedia, riepilogoRif, rosa, sfideConRif } from '../lib/viste.ts';
-import { stimaSulleMedie } from '../lib/partita-in-corso.ts';
+import { dataEstesa, dataLunga, f1, ordinale, punteggio } from '../lib/formato.ts';
+import { url, urlGiocatore, urlPartita } from '../lib/url.ts';
+import { campo, classificaCorrente, riepilogoRif, sfideConRif } from '../lib/viste.ts';
+import { previsionePartita } from '../lib/previsioni-sito.ts';
 
 const d = dati();
 const r = riepilogoRif(d);
@@ -22,11 +24,20 @@ const rif = d.sq(d.rif);
 const riga = (slug: string) => cl.find((x) => x.squadra === slug) ?? null;
 const partite = d.calendarioRif.filter((g) => !g.riposo && g.partita && g.avversaria);
 const predefinita = r.prossima ?? partite.at(-1) ?? null;
-const top = (slug: string) => (d.playbasket ? rosa(d, slug).filter((p) => p.stagione.partite).sort(perMedia).slice(0, 3) : []);
-const giocatori = d.playbasket ? rosa(d, d.rif).sort(perMedia) : [];
 const rigaRif = riga(d.rif);
+// una stima per ogni partita di Nerviano (per quelle già giocate: con i dati di prima della partita)
+const stime = new Map(partite.map((g) => [g.partita!.id, previsionePartita(d, g)]));
+const pc = (v: number) => `${Math.round(v * 100)}%`;
+const percentuale = (v: number) => (v < 0.01 ? "meno dell'1%" : v > 0.99 ? 'più del 99%' : pc(v));
+// come leggere la probabilità: vicino al 50% è quasi testa o croce; altrimenti quante volte su 10 vince la sfavorita
+const equilibrio = (v: number) => {
+  const sfavorita = Math.min(v, 1 - v);
+  if (sfavorita >= 0.4) return 'Partita in equilibrio: quasi testa o croce.';
+  const n = Math.round(sfavorita * 10);
+  return n ? `Anche la sfavorita vince circa ${n} ${n === 1 ? 'volta' : 'volte'} su 10.` : 'La sfavorita vince meno di 1 volta su 10, ma non è impossibile.';
+};
 
-// dati per il browser: solo ciò che serve ai calcoli del segnapunti, già pubblico nel sito
+// dati per il browser: solo ciò che serve ai calcoli del segnapunti, già pubblico nel sito (nessun nome di giocatore)
 const perBrowser = {
   predefinita: predefinita?.partita?.id ?? null,
   rif: { breve: rif.breve, sigla: rif.sigla },
@@ -41,18 +52,23 @@ const perBrowser = {
         noi: { fatti: rigaRif?.pf_media ?? null, subiti: rigaRif?.ps_media ?? null },
         loro: { fatti: avv?.pf_media ?? null, subiti: avv?.ps_media ?? null },
       },
+      stima: (() => {
+        const st = stime.get(g.partita!.id);
+        if (!st) return null;
+        const [noi, loro] = st.noiCasa ? [st.previsione.casa, st.previsione.ospite] : [st.previsione.ospite, st.previsione.casa];
+        return { noi: noi.atteso, loro: loro.atteso, sigma: st.previsione.sigma, rho: st.previsione.rho, prob: st.noiCasa ? st.sim.prob : 1 - st.sim.prob };
+      })(),
     };
   }),
-  giocatori: giocatori.map((p) => ({ id: String(p.id), nome: p.nomeCompleto, media: p.stagione.media })),
 };
 const QUARTI = [1, 2, 3, 4, 5, 6];
 const nomeBreveQuarto = (q: number) => (q <= 4 ? `${q}° Q` : `${q - 4}° S`);
 ---
-<Base titolo="Partita in corso" sezione="segnapunti" descrizione={`Segnapunti da palazzetto per le partite di ${rif.breve}: medie delle due squadre, chi segna di più, punteggio quarto per quarto, falli e sospensioni.`}>
+<Base titolo="Partita in corso" sezione="segnapunti" descrizione={`Segnapunti da palazzetto per le partite di ${rif.breve}: stima statistica del punteggio, chi può segnare di più, punteggio quarto per quarto, falli e sospensioni.`}>
   <header class="testa-pagina">
     <p class="etichetta">Al palazzetto · compagno per i tempi morti</p>
     <h1>Partita in corso</h1>
-    <p class="intro">Prima della palla a due: medie e marcatori delle due squadre. Durante la partita: inserisci tu il punteggio a ogni quarto o tempo morto e tieni il conto di punti, falli e sospensioni.</p>
+    <p class="intro">Prima della palla a due: una stima statistica del punteggio e di chi può segnare di più, con i motivi. Durante la partita: inserisci tu il punteggio a ogni quarto o tempo morto e la stima si aggiorna; tieni il conto di falli e sospensioni.</p>
     <span class="numero-fantasma" aria-hidden="true">40'</span>
   </header>
 
@@ -74,8 +90,12 @@ const nomeBreveQuarto = (q: number) => (q <= 4 ? `${q}° Q` : `${q - 4}° S`);
         const avv = d.sq(g.avversaria!);
         const rAvv = riga(avv.slug);
         const [casa, ospite] = g.casa ? [d.rif, avv.slug] : [avv.slug, d.rif];
-        const stimaNoi = stimaSulleMedie(rigaRif?.pf_media ?? null, rAvv?.ps_media ?? null);
-        const stimaLoro = stimaSulleMedie(rAvv?.pf_media ?? null, rigaRif?.ps_media ?? null);
+        const st = stime.get(p.id) ?? null;
+        const pr = st?.previsione;
+        // lati della stima dal punto di vista di Nerviano
+        const lati = st && pr ? (st.noiCasa
+          ? { noi: pr.casa, loro: pr.ospite, iNoi: st.sim.intervallo.a, iLoro: st.sim.intervallo.b, prob: st.sim.prob }
+          : { noi: pr.ospite, loro: pr.casa, iNoi: st.sim.intervallo.b, iLoro: st.sim.intervallo.a, prob: 1 - st.sim.prob }) : null;
         const andata = g.fase === 'ritorno' ? sfideConRif(d, avv.slug).find((x) => x.fase === 'andata' && x.esito) : undefined;
         return (
           <section class="prepartita" data-partita={p.id} hidden={g !== predefinita} aria-label={`Pre-partita: ${d.sq(casa).breve} contro ${d.sq(ospite).breve}`}>
@@ -90,6 +110,39 @@ const nomeBreveQuarto = (q: number) => (q <= 4 ? `${q}° Q` : `${q - 4}° S`);
               {g.esito && <p class="gia"><Esito esito={g.esito} /> Già giocata: <a href={urlPartita(p.id)}>{rif.breve} {punteggio(g.fatti, g.subiti)} {avv.breve}</a></p>}
             </div>
 
+            {lati && pr ? (
+              <section class="stima card" aria-labelledby={`t-stima-${p.id}`}>
+                <h2 class="h-piccolo" id={`t-stima-${p.id}`}>Stima statistica</h2>
+                <p><span class="nastro">Stima, non pronostico</span></p>
+                {st!.primaDi && <p class="nota">Stima con i dati di prima della partita (fino al {dataEstesa(st!.primaDi)} escluso), come la si sarebbe vista quel giorno.</p>}
+                <div class="stima-tabellone led">
+                  <span class="sigla">{rif.sigla}</span>
+                  <span class="cifre">{Math.round(lati.noi.atteso)}</span>
+                  <span class="sep" aria-hidden="true">–</span>
+                  <span class="cifre ciano">{Math.round(lati.loro.atteso)}</span>
+                  <span class="sigla">{avv.sigla}</span>
+                  <p class="forbice">8 volte su 10: {rif.breve} tra {lati.iNoi[0]} e {lati.iNoi[1]}, {avv.breve} tra {lati.iLoro[0]} e {lati.iLoro[1]}</p>
+                </div>
+                <div class="probabilita">
+                  <p class="prob-testo"><strong>{percentuale(lati.prob)}</strong> vince {rif.breve} · <strong>{percentuale(1 - lati.prob)}</strong> vince {avv.breve}</p>
+                  <svg class="barra-prob" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+                    <rect class="noi" x="0" y="0" height="6" width={(lati.prob * 100).toFixed(1)} />
+                    <rect class="loro" x={(lati.prob * 100).toFixed(1)} y="0" height="6" width={((1 - lati.prob) * 100).toFixed(1)} />
+                  </svg>
+                  <p class="nota">Da {pr.partite} partite del girone e 10.000 partite simulate. {equilibrio(lati.prob)}</p>
+                  {g.esito && <p class="vero"><Esito esito={g.esito} /> Com'è finita: {rif.breve} {punteggio(g.fatti, g.subiti)} {avv.breve}</p>}
+                </div>
+                <h3 class="etichetta">Perché questi numeri</h3>
+                <div class="due larghi">
+                  <GraficoFattori titolo={`Stima di ${rif.breve}`} fattori={lati.noi.fattori} squadra={rif.breve} avversaria={avv.breve} inCasa={g.casa} />
+                  <GraficoFattori titolo={`Stima di ${avv.breve}`} fattori={lati.loro.fattori} squadra={avv.breve} avversaria={rif.breve} inCasa={!g.casa} />
+                </div>
+                <p class="nota">Ogni squadra ha un voto di attacco e uno di difesa ricavati dai risultati, tirati verso la media del girone finché le partite sono poche. <a href={url('/partita-in-corso/come-funziona/')}>Come funziona e quanto sbaglia</a>.</p>
+              </section>
+            ) : (
+              <p class="nota">Stima statistica non disponibile: servono almeno alcune partite giocate nel girone.</p>
+            )}
+
             <div class="griglia-larga pre">
               <section class="card" aria-label="Medie stagionali">
                 <h2 class="h-piccolo">Le medie</h2>
@@ -103,31 +156,32 @@ const nomeBreveQuarto = (q: number) => (q <= 4 ? `${q}° Q` : `${q - 4}° S`);
                     </tbody>
                   </table>
                 </div>
-                {stimaNoi != null && stimaLoro != null && (
-                  <p class="stima">
-                    <span class="etichetta">Stima sulle medie</span>
-                    <span class="punteggio-stima">{rif.breve} <strong>{f1(stimaNoi)}</strong> – <strong>{f1(stimaLoro)}</strong> {avv.breve}</span>
-                    <span class="nota">Media tra i punti che una squadra segna di solito e quelli che l'altra subisce di solito. È un calcolo sulle medie, non una previsione.</span>
-                  </p>
-                )}
               </section>
 
-              {d.playbasket && (
-                <section class="card" aria-label="Chi segna di più">
-                  <h2 class="h-piccolo">Chi segna di più</h2>
+              {d.playbasket && st && (
+                <section class="card" aria-label="Chi può segnare di più">
+                  <h2 class="h-piccolo">Chi può segnare di più</h2>
                   <div class="due">
-                    {[d.rif, avv.slug].map((slug) => (
+                    {([[rif.breve, st.marcatori.noi], [avv.breve, st.marcatori.loro]] as const).map(([nomeSq, lista]) => (
                       <div>
-                        <h3 class="etichetta">{d.sq(slug).breve}</h3>
-                        {top(slug).length ? (
+                        <h3 class="etichetta">{nomeSq}</h3>
+                        {lista.length ? (
                           <ol class="top">
-                            {top(slug).map((x) => <li><a href={urlGiocatore(x.slug)}>{x.nomeCompleto}</a><span class="cifra">{f1(x.stagione.media)}</span></li>)}
+                            {lista.slice(0, 4).map((x) => {
+                              const persona = d.personaPerId.get(Number(x.id));
+                              return (
+                                <li>
+                                  <span class="chi">{persona ? <a href={urlGiocatore(persona.slug)}>{x.nome}</a> : x.nome}<span class="nota">circa {f1(x.attesi)} punti se gioca · {x.partite} {x.partite === 1 ? 'partita' : 'partite'}</span></span>
+                                  <span class="cifra">{percentuale(x.prob)}</span>
+                                </li>
+                              );
+                            })}
                           </ol>
                         ) : <p class="nota">Tabellini non ancora disponibili.</p>}
                       </div>
                     ))}
                   </div>
-                  <p class="nota">Media punti a partita, dati PlayBasket.</p>
+                  <p class="nota">Probabilità di essere il miglior marcatore della squadra. Si parte dalla quota dei punti di squadra che ognuno ha segnato finora (tirata verso la quota tipica per chi ha giocato poco) e da quante volte è stato a referto. Con così poche partite sono numeri molto incerti.</p>
                 </section>
               )}
 
@@ -200,6 +254,23 @@ const nomeBreveQuarto = (q: number) => (q <= 4 ? `${q}° Q` : `${q - 4}° S`);
               <div><dt><span data-v="nome-loro-2">Avversari</span> rispetto alla media</dt><dd data-v="scarto-loro">—</dd></div>
             </dl>
             <p class="nota">Proiezione: il punteggio se il ritmo restasse uguale fino al 40'. È una proporzione, non una previsione.</p>
+            <div class="stima-live" data-v="stima-live" hidden>
+              <h4>Stima aggiornata</h4>
+              <p class="stima-finale" data-v="live-finale">—</p>
+              <p class="prob-testo"><strong data-v="live-prob">—</strong> vince {rif.breve}</p>
+              <svg class="barra-prob" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+                <rect class="noi" data-v="live-barra-noi" x="0" y="0" height="6" width="50" />
+                <rect class="loro" data-v="live-barra-loro" x="50" y="0" height="6" width="50" />
+              </svg>
+              <p class="nota" data-v="live-spiega">—</p>
+              <div class="tabella-scorre">
+                <table>
+                  <caption>Come cambia la stima</caption>
+                  <thead><tr><th scope="col">Momento</th><th scope="col" class="num">Finale stimato</th><th scope="col" class="num">Vince {rif.breve}</th></tr></thead>
+                  <tbody data-v="live-storia"></tbody>
+                </table>
+              </div>
+            </div>
             <div class="tabella-scorre">
               <table>
                 <caption>Quarto per quarto</caption>
@@ -210,29 +281,6 @@ const nomeBreveQuarto = (q: number) => (q <= 4 ? `${q}° Q` : `${q - 4}° S`);
             <button type="button" class="piccolo" data-azione="annulla-lettura">Cancella l'ultimo punteggio inserito</button>
           </div>
         </section>
-
-        {giocatori.length > 0 && (
-          <section class="giocatori card" aria-labelledby="t-giocatori">
-            <h3 id="t-giocatori">Punti dei giocatori di {rif.breve}</h3>
-            <p class="nota">Tocca +1, +2 o +3 a ogni canestro. Accanto, la media stagionale.</p>
-            <ul class="lista-giocatori">
-              {giocatori.map((p) => (
-                <li data-giocatore={p.id}>
-                  <span class="maglia">{p.numero ?? '–'}</span>
-                  <span class="chi"><span class="nome">{p.cognome}</span><span class="nota">media {f1(p.stagione.media)} · <span data-v-g="scarto">—</span></span></span>
-                  <output class="punti-g cifre" data-v-g="punti" aria-label={`Punti di ${p.nomeCompleto}`}>0</output>
-                  <span class="tasti">
-                    <button type="button" data-punti="1" aria-label={`Più 1 a ${p.nomeCompleto}`}>+1</button>
-                    <button type="button" data-punti="2" aria-label={`Più 2 a ${p.nomeCompleto}`}>+2</button>
-                    <button type="button" data-punti="3" aria-label={`Più 3 a ${p.nomeCompleto}`}>+3</button>
-                    <button type="button" data-punti="-1" class="meno" aria-label={`Meno 1 a ${p.nomeCompleto}`}>−1</button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p class="totale" data-v="totale-giocatori">Somma dei giocatori: 0</p>
-          </section>
-        )}
 
         <section class="falli card" aria-labelledby="t-falli">
           <h3 id="t-falli">Falli di squadra e sospensioni</h3>
@@ -271,8 +319,6 @@ const nomeBreveQuarto = (q: number) => (q <= 4 ? `${q}° Q` : `${q - 4}° S`);
               <tbody data-v="r-parziali"></tbody>
             </table>
           </div>
-          <h4>Marcatori di {rif.breve}</h4>
-          <ol class="r-marcatori" data-v="r-marcatori"></ol>
           <p class="nota" data-v="r-note"></p>
           <button type="button" class="piccolo" data-azione="riprendi">Riprendi la partita</button>
         </section>
@@ -307,11 +353,33 @@ const nomeBreveQuarto = (q: number) => (q <= 4 ? `${q}° Q` : `${q - 4}° S`);
   .gia a { color: var(--led); }
   .pre { margin-bottom: 2rem; }
   .h-piccolo { font-size: 1.6rem; }
-  .stima { display: flex; flex-direction: column; gap: 0.2rem; margin: 0.9rem 0 0; }
-  .punteggio-stima { font-family: var(--font-titoli); font-weight: 700; font-size: 1.5rem; color: var(--inchiostro); }
+  /* stima statistica */
+  .stima { margin-bottom: 1rem; display: grid; gap: 0.75rem; }
+  .stima h2 { margin: 0; }
+  .stima > p, .stima h3 { margin: 0; }
+  .stima-tabellone {
+    display: grid; grid-template-columns: 1fr auto auto auto 1fr; align-items: center; gap: 0.3rem 0.6rem;
+    padding: 0.9rem 1rem 0.7rem; text-align: center; border-bottom: 4px solid var(--led);
+  }
+  .stima-tabellone .cifre { font-size: clamp(3rem, 14vw, 4.8rem); }
+  .stima-tabellone .sep { font-family: var(--font-titoli); font-weight: 800; font-size: 2.2rem; color: var(--led-testo-2); }
+  .stima-tabellone .sigla { font-family: var(--font-titoli); font-weight: 900; font-size: 1.3rem; color: var(--testata-testo); }
+  .stima-tabellone .sigla:first-child { justify-self: end; }
+  .stima-tabellone .sigla:nth-child(5) { justify-self: start; }
+  .forbice { grid-column: 1 / -1; margin: 0.2rem 0 0; color: var(--led-testo-2); font-size: 0.9rem; }
+  .probabilita { display: grid; gap: 0.35rem; }
+  .prob-testo { margin: 0; font-size: 1.05rem; }
+  .prob-testo strong { font-family: var(--font-titoli); font-size: 1.5rem; color: var(--inchiostro); }
+  .barra-prob { width: 100%; height: 0.9rem; display: block; border-radius: var(--raggio-piccolo); }
+  .barra-prob .noi { fill: var(--accento); }
+  .barra-prob .loro { fill: var(--grafico-punto); }
+  .vero { margin: 0; display: inline-flex; gap: 0.4rem; align-items: center; font-weight: 600; }
   .due { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; }
+  .due.larghi { grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem 2rem; }
   .top { margin: 0.25rem 0 0; padding-left: 1.2rem; }
-  .top li { display: flex; justify-content: space-between; gap: 0.5rem; }
+  .top li { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; padding-block: 0.2rem; }
+  .top li + li { border-top: 1px dashed var(--bordo); }
+  .top .chi { display: flex; flex-direction: column; min-width: 0; }
   .cifra { font-family: var(--font-titoli); font-weight: 800; font-size: 1.15rem; color: var(--accento-testo); }
 
   /* segnapunti: pensato per il telefono, al buio, con una mano. Bersagli di almeno 48px. */
@@ -359,28 +427,16 @@ const nomeBreveQuarto = (q: number) => (q <= 4 ? `${q}° Q` : `${q - 4}° S`);
   .errore { margin: 0; color: var(--led-giu); font-weight: 600; min-height: 1.2em; }
   .errore:empty { min-height: 0; }
 
-  .analisi h3, .giocatori h3, .falli h3, .riepilogo h3 { margin-top: 0; }
+  .analisi h3, .falli h3, .riepilogo h3 { margin-top: 0; }
   .vuoto { margin: 0; color: var(--testo-2); }
   .numeri { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0.75rem; margin: 0 0 0.5rem; }
   .numeri dt { font-size: 0.85rem; color: var(--testo-2); }
   .numeri dd { margin: 0; font-family: var(--font-titoli); font-weight: 800; font-size: 1.8rem; color: var(--inchiostro); }
   .analisi .tabella-scorre { margin-block: 0.75rem; }
-
-  .lista-giocatori { list-style: none; margin: 0.5rem 0; padding: 0; display: grid; gap: 0.5rem; }
-  .lista-giocatori li {
-    display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) auto; grid-template-areas: 'maglia chi punti' 'tasti tasti tasti';
-    gap: 0.4rem 0.6rem; align-items: center; padding: 0.6rem 0.75rem; border: 1px solid var(--bordo); border-radius: var(--raggio); background: var(--superficie-2);
-  }
-  @media (min-width: 46rem) { .lista-giocatori li { grid-template-columns: 2.4rem minmax(0, 1fr) 4rem auto; grid-template-areas: 'maglia chi punti tasti'; } }
-  .maglia { grid-area: maglia; font-family: var(--font-titoli); font-weight: 900; font-size: 1.6rem; color: var(--accento-testo); text-align: center; }
-  .chi { grid-area: chi; display: flex; flex-direction: column; min-width: 0; }
-  .nome { font-family: var(--font-titoli); font-weight: 800; font-size: 1.3rem; text-transform: uppercase; color: var(--inchiostro); line-height: 1.05; }
-  .punti-g { grid-area: punti; font-size: 2.4rem; text-align: right; color: var(--accento-testo); text-shadow: none; }
-  .tasti { grid-area: tasti; display: grid; grid-template-columns: repeat(4, minmax(3rem, 1fr)); gap: 0.35rem; }
-  .tasti button { font-family: var(--font-titoli); font-size: 1.3rem; }
-  .tasti .meno { background: transparent; color: var(--testo); border-color: var(--bordo-forte); }
-  .lista-giocatori li.sopra { border-color: var(--accento); box-shadow: inset 4px 0 0 var(--accento); }
-  .totale { margin: 0; font-weight: 600; }
+  .stima-live { border-top: 2px solid var(--bordo-forte); padding-top: 0.75rem; margin-top: 0.75rem; display: grid; gap: 0.4rem; }
+  .stima-live h4 { margin: 0; }
+  .stima-live p { margin: 0; }
+  .stima-finale { font-family: var(--font-titoli); font-weight: 900; font-size: clamp(1.8rem, 7vw, 2.4rem); color: var(--inchiostro); }
 
   .quarto-corrente { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-bottom: 0.75rem; font-family: var(--font-titoli); font-weight: 800; font-size: 1.4rem; }
   .quarto-corrente button { font-size: 1.6rem; }
@@ -398,5 +454,4 @@ const nomeBreveQuarto = (q: number) => (q <= 4 ? `${q}° Q` : `${q - 4}° S`);
 
   .riepilogo:focus { outline: none; }
   .finale { margin: 0 0 0.75rem; font-family: var(--font-titoli); font-weight: 900; font-size: clamp(2rem, 8vw, 3rem); color: var(--inchiostro); }
-  .r-marcatori { margin: 0 0 0.75rem; padding-left: 1.3rem; }
 </style>

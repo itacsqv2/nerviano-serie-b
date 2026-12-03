@@ -2,9 +2,8 @@
  * «Partita in corso»: calcoli del segnapunti a inserimento manuale (pagina /partita-in-corso/).
  * Funzioni pure, usate dal browser (src/client/partita-in-corso.ts) e testate con vitest.
  *
- * Nel sito ci sono solo i punti finali per giocatore: niente parziali, falli o tiri. Quindi qui non c'è
- * nessuna simulazione: ritmo e proiezione sono semplici proporzioni sul punteggio inserito a mano,
- * e la «stima sulle medie» è la media aritmetica di due medie stagionali. Vanno sempre presentate come tali.
+ * Nel sito ci sono solo i punti finali per giocatore: niente parziali, falli o tiri. Ritmo e proiezione sono
+ * semplici proporzioni sul punteggio inserito a mano; le stime statistiche sono in src/lib/previsioni.ts.
  *
  * Regole FIBA usate (in vigore in Serie B Interregionale):
  * - 4 quarti da 10 minuti, supplementari da 5;
@@ -28,13 +27,15 @@ export interface Rilevazione {
   loro: number;
 }
 
+/**
+ * Versione 2: tolti i punti dei singoli giocatori (versione 1). Uno stato salvato in versione 1 si legge lo stesso
+ * e il campo «punti» viene semplicemente ignorato.
+ */
 export interface Stato {
-  versione: 1;
+  versione: 2;
   /** id della partita (numero gara FIP) */
   partita: string | null;
   rilevazioni: Rilevazione[];
-  /** punti segnati da ogni giocatore di Nerviano, per id PlayBasket */
-  punti: Record<string, number>;
   /** falli di squadra per quarto (indice 0 = 1° quarto); i supplementari si sommano al 4° */
   falli: Record<Lato, number[]>;
   /** sospensioni usate per frazione (0 = primo tempo, 1 = secondo tempo, 2… = supplementari) */
@@ -45,10 +46,9 @@ export interface Stato {
 }
 
 export const statoVuoto = (partita: string | null = null): Stato => ({
-  versione: 1,
+  versione: 2,
   partita,
   rilevazioni: [],
-  punti: {},
   falli: { noi: [0, 0, 0, 0], loro: [0, 0, 0, 0] },
   timeout: { noi: [0, 0], loro: [0, 0] },
   quarto: 1,
@@ -162,12 +162,6 @@ export const nomeFrazione = (fr: number): string => (fr === 0 ? 'primo tempo' : 
 
 const intero = (v: unknown, max = 999): number => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max ? v : 0);
 
-/** Aggiunge (o toglie) punti a un giocatore, senza scendere sotto zero. */
-export function aggiungiPunti(stato: Stato, giocatore: string, delta: number): Stato {
-  const ora = stato.punti[giocatore] ?? 0;
-  return { ...stato, punti: { ...stato.punti, [giocatore]: Math.max(0, ora + delta) } };
-}
-
 /** Cambia un contatore (falli o sospensioni) del quarto o della frazione in corso, tra 0 e un massimo. */
 export function cambiaContatore(stato: Stato, tipo: 'falli' | 'timeout', lato: Lato, delta: number): Stato {
   const indice = tipo === 'falli' ? Math.min(stato.quarto, 4) - 1 : frazione(stato.quarto);
@@ -180,10 +174,12 @@ export function cambiaContatore(stato: Stato, tipo: 'falli' | 'timeout', lato: L
 
 /**
  * Legge uno stato salvato (localStorage) senza fidarsi del contenuto: tutto ciò che non torna si azzera.
- * Restituisce uno stato vuoto se il dato è illeggibile o di un'altra versione.
+ * Restituisce uno stato vuoto se il dato è illeggibile o di una versione sconosciuta.
+ * La versione 1 (con i punti dei giocatori) si migra: il resto si tiene, i punti dei giocatori si scartano.
  */
 export function normalizzaStato(x: unknown): Stato {
-  if (!x || typeof x !== 'object' || (x as { versione?: unknown }).versione !== 1) return statoVuoto();
+  const versione = x && typeof x === 'object' ? (x as { versione?: unknown }).versione : null;
+  if (versione !== 1 && versione !== 2) return statoVuoto();
   const o = x as Record<string, unknown>;
   const lista = (v: unknown, n: number, max: number) => {
     const a = Array.isArray(v) ? v.slice(0, 8).map((y) => intero(y, max)) : [];
@@ -201,15 +197,10 @@ export function normalizzaStato(x: unknown): Stato {
         .map((r) => ({ quarto: intero(r.quarto, 8), minuto: typeof r.minuto === 'number' ? r.minuto : -1, noi: intero(r.noi, 250), loro: intero(r.loro, 250) }))
         .filter((r) => r.quarto >= 1 && r.minuto >= 0 && r.minuto <= durataQuarto(r.quarto))
     : [];
-  const punti: Record<string, number> = {};
-  if (o.punti && typeof o.punti === 'object') {
-    for (const [k, v] of Object.entries(o.punti as Record<string, unknown>).slice(0, 60)) if (/^\d+$/.test(k)) punti[k] = intero(v, 250);
-  }
   return {
-    versione: 1,
+    versione: 2,
     partita: typeof o.partita === 'string' && /^\d{6}$/.test(o.partita) ? o.partita : null,
     rilevazioni,
-    punti,
     falli: coppia(o.falli, 4, 30),
     timeout: coppia(o.timeout, 2, 3),
     quarto: Math.max(1, intero(o.quarto, 8)),
@@ -217,40 +208,19 @@ export function normalizzaStato(x: unknown): Stato {
   };
 }
 
-export interface GiocatoreSegnapunti {
-  id: string;
-  nome: string;
-  media: number | null;
-}
-
 export interface Riepilogo {
   finale: Rilevazione | null;
   parziali: Parziale[];
-  /** giocatori con almeno un punto, dal migliore */
-  marcatori: { id: string; nome: string; punti: number; media: number | null; scarto: number | null }[];
-  /** punti segnati dai giocatori inseriti nel segnapunti */
-  puntiGiocatori: number;
-  /** differenza tra il punteggio di squadra e la somma dei giocatori (punti non attribuiti) */
-  nonAttribuiti: number | null;
   falli: Record<Lato, number>;
   timeout: Record<Lato, number>;
 }
 
 /** Riepilogo di fine partita a partire dallo stato del segnapunti. */
-export function riepilogo(stato: Stato, giocatori: GiocatoreSegnapunti[]): Riepilogo {
-  const finale = ultima(stato.rilevazioni);
-  const marcatori = giocatori
-    .map((g) => ({ id: g.id, nome: g.nome, punti: stato.punti[g.id] ?? 0, media: g.media, scarto: scarto(stato.punti[g.id] ?? 0, g.media) }))
-    .filter((g) => g.punti > 0)
-    .sort((a, b) => b.punti - a.punti || a.nome.localeCompare(b.nome, 'it'));
-  const puntiGiocatori = marcatori.reduce((s, g) => s + g.punti, 0);
+export function riepilogo(stato: Stato): Riepilogo {
   const somma = (a: number[]) => a.reduce((s, v) => s + v, 0);
   return {
-    finale,
+    finale: ultima(stato.rilevazioni),
     parziali: parziali(stato.rilevazioni),
-    marcatori,
-    puntiGiocatori,
-    nonAttribuiti: finale ? finale.noi - puntiGiocatori : null,
     falli: { noi: somma(stato.falli.noi), loro: somma(stato.falli.loro) },
     timeout: { noi: somma(stato.timeout.noi), loro: somma(stato.timeout.loro) },
   };

@@ -1,0 +1,116 @@
+---
+/**
+ * Cascata dei fattori di una stima (src/lib/previsioni.ts): si parte dalla media del girone e ogni fattore
+ * sposta il punteggio in su (barra verde) o in giù (barra rossa); l'ultima barra è il punteggio atteso.
+ * La scala è in punti rispetto alla media del girone, perché i contributi sono piccoli rispetto agli 80 punti.
+ * Righe in HTML (testo leggibile anche sul telefono) con una barra SVG elastica ciascuna: niente attributi style.
+ * Sotto c'è sempre la tabella con gli stessi numeri.
+ */
+import { f1, MENO } from '../lib/formato.ts';
+import type { Fattore } from '../lib/previsioni.ts';
+
+interface Props {
+  titolo: string;
+  fattori: Fattore[];
+  squadra: string;
+  avversaria: string;
+  inCasa: boolean;
+}
+const { titolo, fattori, squadra, avversaria, inCasa } = Astro.props;
+
+const nome = (f: Fattore): string => {
+  switch (f.chiave) {
+    case 'media': return 'Media del girone';
+    case 'attacco': return `Attacco di ${squadra}`;
+    case 'difesa': return `Difesa di ${avversaria}`;
+    case 'campo': return inCasa ? 'Gioca in casa' : 'Gioca in trasferta';
+    case 'forma': return 'Forma recente';
+  }
+};
+const spiega = (f: Fattore): string => {
+  switch (f.chiave) {
+    case 'media': return 'quanti punti segna di solito una squadra del girone';
+    case 'attacco': return f.punti >= 0 ? 'segna più della media' : 'segna meno della media';
+    case 'difesa': return f.punti >= 0 ? 'concede più della media' : 'concede meno della media';
+    case 'campo': return 'metà del vantaggio medio di chi gioca in casa';
+    case 'forma': return 'non usata: con così poche partite non migliora le stime';
+  }
+};
+const conSegno = (v: number) => (Math.abs(v) < 0.05 ? '0,0' : `${v > 0 ? '+' : MENO}${f1(Math.abs(v))}`);
+
+const media = fattori.find((f) => f.chiave === 'media')!.punti;
+const altri = fattori.filter((f) => f.chiave !== 'media');
+const atteso = fattori.reduce((s, f) => s + f.punti, 0);
+
+// cascata: ogni barra parte dove finisce la precedente (in punti rispetto alla media)
+let cum = 0;
+const passi = altri.map((f) => {
+  const da = cum;
+  cum += f.punti;
+  return { f, da, a: cum };
+});
+const estremo = Math.max(3, ...passi.flatMap((p) => [Math.abs(p.da), Math.abs(p.a)])) * 1.1;
+// barra in un riquadro 0–100: lo zero (media del girone) sta a 50
+const x = (v: number) => 50 + (v / estremo) * 50;
+const barra = (da: number, a: number) => ({ x: Math.min(x(da), x(a)).toFixed(2), w: Math.max(0.8, Math.abs(x(a) - x(da))).toFixed(2) });
+const totale = barra(0, atteso - media);
+---
+<figure class="fattori">
+  <figcaption><span>{titolo}</span><strong>{f1(atteso)}</strong></figcaption>
+  <ol class="cascata" aria-hidden="true">
+    <li>
+      <span class="nome">Media del girone</span>
+      <svg viewBox="0 0 100 10" preserveAspectRatio="none"><line class="zero" x1="50" x2="50" y1="0" y2="10" /><rect class="punto-media" x="49" y="1" width="2" height="8" /></svg>
+      <span class="valore">{f1(media)}</span>
+    </li>
+    {passi.map((p) => {
+      const b = barra(p.da, p.a);
+      return (
+        <li title={`${nome(p.f)}: ${conSegno(p.f.punti)} (${spiega(p.f)})`}>
+          <span class="nome">{nome(p.f)}</span>
+          <svg viewBox="0 0 100 10" preserveAspectRatio="none"><line class="zero" x1="50" x2="50" y1="0" y2="10" />{Math.abs(p.f.punti) >= 0.05 && <rect class:list={[p.f.punti >= 0 ? 'su' : 'giu']} x={b.x} y="1.5" width={b.w} height="7" />}</svg>
+          <span class="valore">{conSegno(p.f.punti)}</span>
+        </li>
+      );
+    })}
+    <li class="totale">
+      <span class="nome">Punteggio atteso</span>
+      <svg viewBox="0 0 100 10" preserveAspectRatio="none"><line class="zero" x1="50" x2="50" y1="0" y2="10" /><rect class="tot" x={totale.x} y="0.5" width={totale.w} height="9" /></svg>
+      <span class="valore">{f1(atteso)}</span>
+    </li>
+  </ol>
+  <details class="dati-grafico">
+    <summary>Mostra i dati del grafico</summary>
+    <div class="tabella-scorre">
+      <table>
+        <caption class="sr-only">{titolo}</caption>
+        <thead><tr><th scope="col">Fattore</th><th scope="col" class="num">Punti</th><th scope="col">Cosa vuol dire</th></tr></thead>
+        <tbody>
+          {fattori.map((f) => (
+            <tr><th scope="row">{nome(f)}</th><td class="num">{f.chiave === 'media' ? f1(f.punti) : conSegno(f.punti)}</td><td>{spiega(f)}</td></tr>
+          ))}
+          <tr class="somma"><th scope="row">Punteggio atteso</th><td class="num">{f1(atteso)}</td><td>somma delle righe sopra</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+
+<style>
+  .fattori { margin: 0; min-width: 0; }
+  figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; font-weight: 600; margin-bottom: 0.35rem; }
+  figcaption strong { font-family: var(--font-titoli); font-size: 1.5rem; color: var(--inchiostro); }
+  .cascata { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+  .cascata li { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) 3rem; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+  .cascata .nome { color: var(--testo); overflow-wrap: anywhere; line-height: 1.2; }
+  .cascata .valore { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--testo); }
+  .cascata svg { width: 100%; height: 1.4rem; display: block; overflow: visible; }
+  .cascata .zero { stroke: var(--grafico-asse); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .cascata .punto-media { fill: var(--grafico-punto); }
+  .cascata .su { fill: var(--vittoria); }
+  .cascata .giu { fill: var(--sconfitta); }
+  .cascata .tot { fill: var(--accento); }
+  .cascata .totale { border-top: 1px solid var(--bordo-forte); padding-top: 0.2rem; margin-top: 0.1rem; }
+  .cascata .totale .nome, .cascata .totale .valore { font-weight: 700; }
+  .somma th, .somma td { font-weight: 700; }
+</style>
