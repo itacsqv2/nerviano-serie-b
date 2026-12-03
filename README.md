@@ -68,7 +68,8 @@ Regole che restano valide: niente `style` inline né script inline, colori e fon
 | Marcatori | Podio dei primi tre sul tabellone; «linea di tiro» sotto la media | ✅ fatto |
 | Guida | Zone come nastro a bordo campo; la strada verso la promozione disegnata sul parquet; date con il giorno in grande | ✅ fatto |
 | Controlli: `npm run check`, `npm test`, `npm run valida`, `npm run build` | — | ✅ passati |
-| Pull request | Merge su `main` lo fa Christian | 🚧 aperta |
+| Pull request revisione 2 | PR #7 | ✅ unita |
+| Animazioni scheda giocatore (branch `design/animazioni-giocatore`) | Contatori che salgono da zero, barre del grafico che crescono una dopo l'altra, numero di maglia che sale dal parquet, striscia «ultime 5 partite» che si accende a catena. Solo con JavaScript e senza «riduci movimento»: altrimenti la pagina è statica con i valori finali | 🚧 PR aperta |
 
 *Ultimo aggiornamento del registro: 3 dicembre 2026.*
 
