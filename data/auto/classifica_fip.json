@@ -2,22 +2,22 @@
   {
     "posizione": 1,
     "squadra": "monferrato",
-    "punti": 14,
-    "g": 9,
-    "v": 7,
+    "punti": 16,
+    "g": 10,
+    "v": 8,
     "p": 2,
-    "pf": 715,
-    "ps": 649
+    "pf": 804,
+    "ps": 714
   },
   {
     "posizione": 2,
     "squadra": "pavia",
-    "punti": 12,
-    "g": 8,
-    "v": 6,
+    "punti": 14,
+    "g": 9,
+    "v": 7,
     "p": 2,
-    "pf": 700,
-    "ps": 613
+    "pf": 795,
+    "ps": 695
   },
   {
     "posizione": 3,
@@ -103,11 +103,11 @@
     "posizione": 11,
     "squadra": "sennori",
     "punti": 8,
-    "g": 9,
+    "g": 10,
     "v": 4,
-    "p": 5,
-    "pf": 674,
-    "ps": 740
+    "p": 6,
+    "pf": 739,
+    "ps": 829
   },
   {
     "posizione": 12,
@@ -133,11 +133,11 @@
     "posizione": 14,
     "squadra": "college",
     "punti": 4,
-    "g": 8,
+    "g": 9,
     "v": 2,
-    "p": 6,
-    "pf": 628,
-    "ps": 684
+    "p": 7,
+    "pf": 710,
+    "ps": 779
   },
   {
     "posizione": 15,

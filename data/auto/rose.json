@@ -291,8 +291,8 @@
     "giocatore": 149897,
     "squadra": "bocconi",
     "numero": "1",
-    "punti": 14,
-    "media": 1.8,
+    "punti": 18,
+    "media": 2,
     "in_rosa": true
   },
   {
@@ -315,8 +315,8 @@
     "giocatore": 98379,
     "squadra": "bocconi",
     "numero": "6",
-    "punti": 69,
-    "media": 11.5,
+    "punti": 82,
+    "media": 11.7,
     "in_rosa": true
   },
   {
@@ -324,7 +324,7 @@
     "squadra": "bocconi",
     "numero": "7",
     "punti": 28,
-    "media": 4,
+    "media": 3.5,
     "in_rosa": true
   },
   {
@@ -347,8 +347,8 @@
     "giocatore": 68302,
     "squadra": "bocconi",
     "numero": "10",
-    "punti": 49,
-    "media": 7,
+    "punti": 57,
+    "media": 7.1,
     "in_rosa": true
   },
   {
@@ -372,47 +372,47 @@
     "squadra": "bocconi",
     "numero": "13",
     "punti": 26,
-    "media": 3.3,
+    "media": 2.9,
     "in_rosa": true
   },
   {
     "giocatore": 191257,
     "squadra": "bocconi",
     "numero": "18",
-    "punti": 18,
-    "media": 6,
+    "punti": 19,
+    "media": 4.8,
     "in_rosa": true
   },
   {
     "giocatore": 100039,
     "squadra": "bocconi",
     "numero": "20",
-    "punti": 78,
-    "media": 9.8,
+    "punti": 84,
+    "media": 9.3,
     "in_rosa": true
   },
   {
     "giocatore": 202552,
     "squadra": "bocconi",
     "numero": "33",
-    "punti": 150,
-    "media": 21.4,
+    "punti": 170,
+    "media": 21.3,
     "in_rosa": true
   },
   {
     "giocatore": 120532,
     "squadra": "bocconi",
     "numero": "39",
-    "punti": 6,
-    "media": 1.5,
+    "punti": 9,
+    "media": 1.8,
     "in_rosa": true
   },
   {
     "giocatore": 41531,
     "squadra": "bocconi",
     "numero": "41",
-    "punti": 86,
-    "media": 12.3,
+    "punti": 97,
+    "media": 12.1,
     "in_rosa": true
   },
   {
@@ -531,8 +531,8 @@
     "giocatore": 212321,
     "squadra": "campus",
     "numero": "1",
-    "punti": 40,
-    "media": 5.7,
+    "punti": 54,
+    "media": 6.8,
     "in_rosa": true
   },
   {
@@ -548,15 +548,15 @@
     "squadra": "campus",
     "numero": "3",
     "punti": 24,
-    "media": 4.8,
+    "media": 4,
     "in_rosa": true
   },
   {
     "giocatore": 178673,
     "squadra": "campus",
     "numero": "6",
-    "punti": 21,
-    "media": 4.2,
+    "punti": 27,
+    "media": 4.5,
     "in_rosa": true
   },
   {
@@ -571,32 +571,32 @@
     "giocatore": 194023,
     "squadra": "campus",
     "numero": "13",
-    "punti": 65,
-    "media": 9.3,
+    "punti": 66,
+    "media": 8.3,
     "in_rosa": true
   },
   {
     "giocatore": 208025,
     "squadra": "campus",
     "numero": "14",
-    "punti": 123,
-    "media": 17.6,
+    "punti": 140,
+    "media": 17.5,
     "in_rosa": true
   },
   {
     "giocatore": 191417,
     "squadra": "campus",
     "numero": "20",
-    "punti": 13,
-    "media": 1.9,
+    "punti": 18,
+    "media": 2.3,
     "in_rosa": true
   },
   {
     "giocatore": 192748,
     "squadra": "campus",
     "numero": "22",
-    "punti": 123,
-    "media": 17.6,
+    "punti": 138,
+    "media": 17.3,
     "in_rosa": true
   },
   {
@@ -611,16 +611,16 @@
     "giocatore": 191416,
     "squadra": "campus",
     "numero": "37",
-    "punti": 106,
-    "media": 15.1,
+    "punti": 114,
+    "media": 14.3,
     "in_rosa": true
   },
   {
     "giocatore": 190099,
     "squadra": "campus",
     "numero": "38",
-    "punti": 18,
-    "media": 4.5,
+    "punti": 29,
+    "media": 5.8,
     "in_rosa": true
   },
   {
@@ -635,8 +635,8 @@
     "giocatore": 145099,
     "squadra": "campus",
     "numero": null,
-    "punti": 18,
-    "media": 18,
+    "punti": 33,
+    "media": 16.5,
     "in_rosa": true
   },
   {
@@ -652,15 +652,15 @@
     "squadra": "cermenate",
     "numero": "4",
     "punti": 40,
-    "media": 4.4,
+    "media": 4,
     "in_rosa": true
   },
   {
     "giocatore": 165362,
     "squadra": "cermenate",
     "numero": "6",
-    "punti": 41,
-    "media": 4.6,
+    "punti": 59,
+    "media": 5.9,
     "in_rosa": true
   },
   {
@@ -675,16 +675,16 @@
     "giocatore": 132976,
     "squadra": "cermenate",
     "numero": "9",
-    "punti": 73,
-    "media": 9.1,
+    "punti": 74,
+    "media": 8.2,
     "in_rosa": true
   },
   {
     "giocatore": 120523,
     "squadra": "cermenate",
     "numero": "10",
-    "punti": 92,
-    "media": 10.2,
+    "punti": 113,
+    "media": 11.3,
     "in_rosa": true
   },
   {
@@ -692,23 +692,23 @@
     "squadra": "cermenate",
     "numero": "11",
     "punti": 92,
-    "media": 10.2,
+    "media": 9.2,
     "in_rosa": true
   },
   {
     "giocatore": 88896,
     "squadra": "cermenate",
     "numero": "12",
-    "punti": 157,
-    "media": 17.4,
+    "punti": 172,
+    "media": 17.2,
     "in_rosa": true
   },
   {
     "giocatore": 102222,
     "squadra": "cermenate",
     "numero": "14",
-    "punti": 76,
-    "media": 12.7,
+    "punti": 93,
+    "media": 13.3,
     "in_rosa": true
   },
   {
@@ -716,23 +716,23 @@
     "squadra": "cermenate",
     "numero": "16",
     "punti": 34,
-    "media": 3.8,
+    "media": 3.4,
     "in_rosa": true
   },
   {
     "giocatore": 51615,
     "squadra": "cermenate",
     "numero": "18",
-    "punti": 24,
-    "media": 2.7,
+    "punti": 26,
+    "media": 2.6,
     "in_rosa": true
   },
   {
     "giocatore": 132525,
     "squadra": "cermenate",
     "numero": "20",
-    "punti": 52,
-    "media": 5.8,
+    "punti": 71,
+    "media": 7.1,
     "in_rosa": true
   },
   {
@@ -1316,15 +1316,15 @@
     "squadra": "nerviano",
     "numero": "3",
     "punti": 45,
-    "media": 5.6,
+    "media": 5,
     "in_rosa": true
   },
   {
     "giocatore": 153410,
     "squadra": "nerviano",
     "numero": "4",
-    "punti": 40,
-    "media": 5,
+    "punti": 49,
+    "media": 5.4,
     "in_rosa": true
   },
   {
@@ -1339,16 +1339,16 @@
     "giocatore": 48343,
     "squadra": "nerviano",
     "numero": "7",
-    "punti": 76,
-    "media": 10.9,
+    "punti": 88,
+    "media": 11,
     "in_rosa": true
   },
   {
     "giocatore": 144077,
     "squadra": "nerviano",
     "numero": "8",
-    "punti": 89,
-    "media": 11.1,
+    "punti": 105,
+    "media": 11.7,
     "in_rosa": true
   },
   {
@@ -1379,15 +1379,15 @@
     "giocatore": 153281,
     "squadra": "nerviano",
     "numero": "17",
-    "punti": 95,
-    "media": 11.9,
+    "punti": 106,
+    "media": 11.8,
     "in_rosa": true
   },
   {
     "giocatore": 14016,
     "squadra": "nerviano",
     "numero": "19",
-    "punti": 130,
+    "punti": 147,
     "media": 16.3,
     "in_rosa": true
   },
@@ -1395,16 +1395,16 @@
     "giocatore": 175210,
     "squadra": "nerviano",
     "numero": "22",
-    "punti": 100,
-    "media": 12.5,
+    "punti": 106,
+    "media": 11.8,
     "in_rosa": true
   },
   {
     "giocatore": 151965,
     "squadra": "nerviano",
     "numero": "24",
-    "punti": 29,
-    "media": 3.6,
+    "punti": 39,
+    "media": 4.3,
     "in_rosa": true
   },
   {
@@ -1428,7 +1428,7 @@
     "squadra": "nerviano",
     "numero": "74",
     "punti": 11,
-    "media": 1.6,
+    "media": 1.4,
     "in_rosa": true
   },
   {
