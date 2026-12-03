@@ -1,33 +1,63 @@
 ---
-/** Contenuto della scheda «prossima partita» per una giornata di Nerviano. */
+/**
+ * Pannello «prossima partita» di Nerviano, in stile tabellone: le due squadre (casa a sinistra),
+ * data, ora, campo e il conto alla rovescia (calcolato nel browser da src/client/date.ts).
+ */
 import type { GiornataNerviano } from '../lib/dataset.ts';
+import { dati } from '../lib/data.ts';
 import { dataLunga } from '../lib/formato.ts';
 import { campo } from '../lib/viste.ts';
 import Squadra from './Squadra.astro';
+import Badge from './Badge.astro';
 
 interface Props { g: GiornataNerviano | null }
 const { g } = Astro.props;
+const d = dati();
+const [casa, ospite] = g?.avversaria ? (g.casa ? [d.rif, g.avversaria] : [g.avversaria, d.rif]) : [null, null];
 ---
-{g && g.partita && g.avversaria ? (
+{g && g.partita && casa && ospite ? (
   <>
-    <span class="etichetta">Prossima partita · {g.giornata}ª giornata</span>
-    <span class="data">{dataLunga(g.partita.data)}</span>
-    <span class="sotto">
-      {g.partita.ora && <>ore {g.partita.ora} · </>}{g.casa ? 'in casa contro' : 'in trasferta contro'} <Squadra squadra={g.avversaria} />
-    </span>
-    <span class="sotto">{campo(g.partita)}</span>
-    <span class="tra" data-tra={g.partita.data} hidden></span>
+    <p class="etichetta">Prossima partita · {g.giornata}ª giornata · {g.casa ? 'in casa' : 'in trasferta'}</p>
+    <p class="sfida">
+      <span class="lato"><Badge squadra={casa} grande /><Squadra squadra={casa} badge={false} /></span>
+      <span class="contro"><span aria-hidden="true">vs</span><span class="sr-only">contro</span></span>
+      <span class="lato"><Badge squadra={ospite} grande /><Squadra squadra={ospite} badge={false} /></span>
+    </p>
+    <p class="quando">
+      <span class="data">{dataLunga(g.partita.data)}</span>{g.partita.ora && <span class="ora"> · ore {g.partita.ora}</span>}
+    </p>
+    <p class="campo">{campo(g.partita)}</p>
+    <p class="tra" data-tra={g.partita.data} hidden></p>
   </>
 ) : (
   <>
-    <span class="etichetta">Prossima partita</span>
-    <span class="valore">—</span>
-    <span class="sotto">Prima fase conclusa</span>
+    <p class="etichetta">Prossima partita</p>
+    <p class="quando"><span class="data">Prima fase conclusa</span></p>
   </>
 )}
 
 <style>
-  .data { font-family: var(--font-titoli); font-weight: 700; font-size: 1.7rem; line-height: 1.05; color: var(--inchiostro); }
+  p { margin: 0; }
+  .etichetta { color: var(--testata-testo-2); }
+  .sfida {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 0.75rem;
+    margin-block: 1rem 0.9rem; text-align: center;
+  }
+  .lato { display: flex; flex-direction: column; align-items: center; gap: 0.45rem; min-width: 0; }
+  .lato :global(.squadra) {
+    font-family: var(--font-titoli); font-weight: 700; font-size: clamp(1.15rem, 3vw, 1.5rem); line-height: 1.05;
+    text-transform: uppercase; letter-spacing: 0.02em; color: var(--testata-testo);
+  }
+  .lato :global(.squadra a:hover) { color: var(--testata-accento); }
+  .lato :global(.badge.grande) { width: 3.25rem; height: 3.25rem; }
+  .contro { font-family: var(--font-titoli); font-weight: 600; font-size: 1.1rem; color: var(--testata-testo-2); padding-top: 1rem; }
+  .quando { font-family: var(--font-titoli); font-weight: 700; font-size: 1.45rem; line-height: 1.1; color: var(--testata-testo); }
+  .data { display: inline-block; }
   .data::first-letter { text-transform: uppercase; }
-  .tra { font-weight: 600; color: var(--accento-testo); }
+  .ora { color: var(--testata-testo-2); }
+  .campo { color: var(--testata-testo-2); font-size: 0.92rem; margin-top: 0.2rem; }
+  .tra {
+    margin-top: 0.9rem; font-family: var(--font-titoli); font-weight: 700; font-size: clamp(2rem, 5vw, 2.6rem); line-height: 1;
+    text-transform: uppercase; letter-spacing: 0.02em; color: var(--testata-accento);
+  }
 </style>

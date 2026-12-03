@@ -5,7 +5,7 @@ import Badge from '../../components/Badge.astro';
 import Squadra from '../../components/Squadra.astro';
 import { dati } from '../../lib/data.ts';
 import { giocata } from '../../lib/classifica.ts';
-import { dataEstesa, dataLunga } from '../../lib/formato.ts';
+import { dataEstesa, dataLunga, punteggio } from '../../lib/formato.ts';
 import { urlGiocatore } from '../../lib/url.ts';
 import { urlFipPerGiornata, urlPbLega, urlPbPartita } from '../../lib/fonti.ts';
 import { campo } from '../../lib/viste.ts';
@@ -30,9 +30,9 @@ const righe = (sq: string) =>
     .map((t) => ({ t, persona: d.personaPerId.get(t.giocatore)! }))
     .sort((a, b) => b.t.punti - a.t.punti || a.persona.cognome.localeCompare(b.persona.cognome, 'it'));
 const lati = [p.casa, p.ospite].map((sq) => ({ sq, righe: d.playbasket ? righe(sq) : [] }));
-const titolo = `${casa.breve}–${ospite.breve} ${p.pt_casa}-${p.pt_ospite}`;
+const titolo = `${casa.breve}–${ospite.breve} ${punteggio(p.pt_casa, p.pt_ospite)}`;
 ---
-<Base titolo={titolo} descrizione={`${casa.nome}–${ospite.nome} ${p.pt_casa}-${p.pt_ospite}, ${p.giornata}ª giornata di Serie B Interregionale ${d.stagione.stagione}.`}>
+<Base titolo={titolo} descrizione={`${casa.nome}–${ospite.nome} ${punteggio(p.pt_casa, p.pt_ospite)}, ${p.giornata}ª giornata di Serie B Interregionale ${d.stagione.stagione}.`}>
   <p class="etichetta">{p.giornata}ª giornata · {p.fase === 'andata' ? 'andata' : 'ritorno'} · gara n. {p.id}</p>
   <h1 class="sr-only">{casa.nome} – {ospite.nome}, {p.pt_casa} a {p.pt_ospite}</h1>
   <section class="tabellone card" aria-label="Risultato">

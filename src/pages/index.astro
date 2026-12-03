@@ -5,7 +5,7 @@ import ProssimaPartita from '../components/ProssimaPartita.astro';
 import TabellaClassifica from '../components/TabellaClassifica.astro';
 import CardPartita from '../components/CardPartita.astro';
 import { dati } from '../lib/data.ts';
-import { dataBreve, dataEstesa, dataGiorno, dataLunga, f1, ordinale, plurale } from '../lib/formato.ts';
+import { dataBreve, dataEstesa, dataGiorno, dataLunga, f1, ordinale, plurale, punteggio } from '../lib/formato.ts';
 import { url, urlGiocatore, urlPartita } from '../lib/url.ts';
 import { classificaCorrente, migliorRealizzatore, partiteGiornata, perMedia, riepilogoRif, rosa, ultimaGiornata } from '../lib/viste.ts';
 
@@ -18,7 +18,9 @@ const breve = cl.slice(da - 1, da + 6);
 const ultimi = d.calendarioRif.filter((g) => g.esito).slice(-3).reverse();
 const ug = ultimaGiornata(d);
 const risultatiUg = ug ? partiteGiornata(d, ug) : [];
-const marcatori = d.playbasket ? rosa(d, d.rif).filter((p) => p.stagione.partite).sort(perMedia) : [];
+const conMedia = d.playbasket ? rosa(d, d.rif).filter((p) => p.stagione.partite).sort(perMedia) : [];
+// in home i primi 8 che hanno segnato: l'elenco completo è nella pagina dei marcatori
+const marcatori = conMedia.filter((p) => (p.stagione.media ?? 0) > 0).slice(0, 8);
 const maxMedia = Math.max(1, ...marcatori.map((p) => p.stagione.media ?? 0));
 const ufficiosiRif = d.ufficiosi.length > 0;
 const prossime = r.daGiocare.map((g) => ({ data: g.partita!.data, modello: `prossima-g${g.giornata}` }));
@@ -27,16 +29,23 @@ const nomeRif = d.sq(d.rif).breve;
 ---
 <Base titolo="Home" sezione="home">
   <section class="apertura">
-    <p class="etichetta">Serie B Interregionale · Conference Nord · Girone A · {d.stagione.stagione}</p>
-    <h1>Forza {nomeRif}</h1>
-    <p class="sintesi">
-      {nomeRif} è <strong>{ordinale(pos)}</strong> con {r.riga.v} {plurale(r.riga.v, 'vittoria', 'vittorie')} e {r.riga.p} {plurale(r.riga.p, 'sconfitta', 'sconfitte')}.
-      {r.prossima?.partita && r.prossima.avversaria
-        ? <> Prossima partita {dataLunga(r.prossima.partita.data)}{r.prossima.partita.ora && ` alle ${r.prossima.partita.ora}`}, {r.prossima.casa ? 'in casa' : 'in trasferta'} contro {d.sq(r.prossima.avversaria).breve}.</>
-        : <> La prima fase è conclusa.</>}
-    </p>
-    <p class="nota">Dati aggiornati al <time datetime={aggiornato}>{dataEstesa(aggiornato)}</time>{ufficiosiRif && ', compresi i risultati non ancora omologati (*)'}.</p>
+    <div class="titolo">
+      <p class="etichetta">Serie B Interregionale · Conference Nord · Girone A · {d.stagione.stagione}</p>
+      <h1>Forza {nomeRif}</h1>
+      <p class="sintesi">
+        {nomeRif} è <strong>{ordinale(pos)}</strong> con {r.riga.v} {plurale(r.riga.v, 'vittoria', 'vittorie')} e {r.riga.p} {plurale(r.riga.p, 'sconfitta', 'sconfitte')}.
+        {r.prossima?.partita && r.prossima.avversaria
+          ? <> Prossima partita {dataLunga(r.prossima.partita.data)}{r.prossima.partita.ora && ` alle ${r.prossima.partita.ora}`}, {r.prossima.casa ? 'in casa' : 'in trasferta'} contro {d.sq(r.prossima.avversaria).breve}.</>
+          : <> La prima fase è conclusa.</>}
+      </p>
+      <p class="nota">Dati aggiornati al <time datetime={aggiornato}>{dataEstesa(aggiornato)}</time>{ufficiosiRif && ', compresi i risultati non ancora omologati (*)'}.</p>
+    </div>
+    <div class="tabellone" data-prossima={r.prossima ? `prossima-g${r.prossima.giornata}` : ''}>
+      <ProssimaPartita g={r.prossima} />
+    </div>
   </section>
+  {r.daGiocare.map((g) => <template id={`prossima-g${g.giornata}`}><ProssimaPartita g={g} /></template>)}
+  <script type="application/json" id="calendario-rif" set:html={JSON.stringify(prossime)} />
 
   <section class="kpi" aria-label="Numeri chiave">
     <div class="card">
@@ -46,7 +55,7 @@ const nomeRif = d.sq(d.rif).breve;
     </div>
     <div class="card">
       <span class="etichetta">Vinte e perse</span>
-      <span class="valore">{r.riga.v}–{r.riga.p}</span>
+      <span class="valore">{punteggio(r.riga.v, r.riga.p)}</span>
       <span class="sotto">{r.riga.punti} punti in classifica · {r.giocate} {plurale(r.giocate, 'partita giocata', 'partite giocate')}</span>
     </div>
     <div class="card">
@@ -54,12 +63,7 @@ const nomeRif = d.sq(d.rif).breve;
       <span class="valore">{f1(r.mediaFatti)}</span>
       <span class="sotto">{f1(r.mediaSubiti)} subiti a partita</span>
     </div>
-    <div class="card" data-prossima={r.prossima ? `prossima-g${r.prossima.giornata}` : ''}>
-      <ProssimaPartita g={r.prossima} />
-    </div>
   </section>
-  {r.daGiocare.map((g) => <template id={`prossima-g${g.giornata}`}><ProssimaPartita g={g} /></template>)}
-  <script type="application/json" id="calendario-rif" set:html={JSON.stringify(prossime)} />
 
   <section class="sezione" aria-labelledby="t-stagione">
     <h2 id="t-stagione">La stagione partita per partita</h2>
@@ -71,21 +75,21 @@ const nomeRif = d.sq(d.rif).breve;
           data-data={g.riposo ? undefined : g.partita!.data}
           data-giocata={g.esito ? '1' : undefined}
         >
-          <span class="g">G{g.giornata} · {g.riposo ? 'riposo' : g.casa ? 'casa' : 'fuori'}</span>
+          <span class="g">G{g.giornata}{!g.riposo && <> · {g.casa ? 'casa' : 'fuori'}</>}</span>
           {g.riposo
-            ? <span class="avv">Turno di riposo</span>
+            ? <span class="avv">Riposo</span>
             : <span class="avv">{d.sq(g.avversaria!).breve}</span>}
           {g.esito && g.partita
-            ? <a class="ris" href={urlPartita(g.partita.id)}><span class="sr-only">{g.esito === 'V' ? 'Vinta' : 'Persa'} </span>{g.fatti}-{g.subiti}{g.partita.stato === 'ufficioso' && '*'}</a>
+            ? <a class="ris" href={urlPartita(g.partita.id)}><span class="sr-only">{g.esito === 'V' ? 'Vinta' : 'Persa'} </span>{punteggio(g.fatti, g.subiti)}{g.partita.stato === 'ufficioso' && '*'}</a>
             : <span class="ris quando">{g.riposo ? `${dataGiorno(g.dal)}–${dataGiorno(g.al)}` : dataBreve(g.partita!.data)}</span>}
         </li>
       ))}
     </ol>
     <ul class="legenda">
-      <li><span class="esito v" aria-hidden="true">V</span> Vinta</li>
-      <li><span class="esito p" aria-hidden="true">P</span> Persa</li>
+      <li><span class="campione v" aria-hidden="true"></span> Vinta</li>
+      <li><span class="campione p" aria-hidden="true"></span> Persa</li>
       <li><span class="campione prossima" aria-hidden="true"></span> Prossima</li>
-      <li><span class="campione" aria-hidden="true"></span> Da giocare o riposo</li>
+      <li><span class="campione futura" aria-hidden="true"></span> Da giocare</li>
       {ufficiosiRif && <li>* risultato ufficioso</li>}
     </ul>
   </section>
@@ -103,7 +107,7 @@ const nomeRif = d.sq(d.rif).breve;
                 <Esito esito={g.esito} />
                 <div>
                   <p class="nota">G{g.giornata} · {dataBreve(g.partita!.data)} · {g.casa ? 'in casa' : 'in trasferta'}</p>
-                  <p class="punteggio"><a href={urlPartita(g.partita!.id)}>{nomeRif} {g.fatti} – {g.subiti} {d.sq(g.avversaria!).breve}</a></p>
+                  <p class="punteggio"><a href={urlPartita(g.partita!.id)}>{nomeRif} {punteggio(g.fatti, g.subiti)} {d.sq(g.avversaria!).breve}</a></p>
                   {d.playbasket && (m
                     ? <p class="nota">Miglior realizzatore: <a href={urlGiocatore(m.persona.slug)}>{m.persona.nomeCompleto}</a>, {m.punti} punti</p>
                     : <p class="nota">Tabellino non ancora disponibile su PlayBasket.</p>)}
@@ -131,6 +135,7 @@ const nomeRif = d.sq(d.rif).breve;
             ))}
           </ol>
         ) : <p>Nessun tabellino ancora caricato.</p>}
+        {conMedia.length > marcatori.length && <p class="altri"><a href={url('/marcatori/')}>Tutti i marcatori del girone</a></p>}
       </section>
     )}
   </div>
@@ -153,40 +158,74 @@ const nomeRif = d.sq(d.rif).breve;
 </Base>
 
 <style>
-  .apertura { margin-bottom: 1.25rem; }
-  .apertura h1 { margin: 0.25rem 0 0.5rem; }
-  .sintesi { font-size: 1.15rem; max-width: 46rem; color: var(--inchiostro); }
+  /* apertura: titolo a sinistra, tabellone della prossima partita a destra (sotto, sui telefoni) */
+  .apertura { display: grid; gap: 1.25rem 2rem; align-items: center; margin-bottom: 1.25rem; }
+  @media (min-width: 56rem) { .apertura { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+  .apertura h1 { margin: 0.25rem 0 0.6rem; font-size: clamp(2.6rem, 7vw, 4.5rem); line-height: 0.95; }
+  .sintesi { font-size: 1.15rem; max-width: 40rem; color: var(--inchiostro); }
+
+  .tabellone {
+    position: relative; overflow: hidden; isolation: isolate;
+    background: var(--testata-sfondo); color: var(--testata-testo);
+    border-radius: var(--raggio); border-bottom: 4px solid var(--accento);
+    padding: 1.25rem 1.25rem 1.4rem;
+  }
+  @media (min-width: 40rem) { .tabellone { padding: 1.5rem 1.75rem 1.6rem; } }
+  /* linee del campo (arco dei tre punti e lunetta) disegnate con i soli token, senza immagini */
+  .tabellone::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(circle at 100% 100%, transparent 0 4rem, var(--testata-bordo) 4rem calc(4rem + 2px), transparent calc(4rem + 2px)),
+      radial-gradient(circle at 100% 100%, transparent 0 8.5rem, var(--testata-bordo) 8.5rem calc(8.5rem + 2px), transparent calc(8.5rem + 2px));
+  }
+  .tabellone :focus-visible { outline-color: var(--testata-testo); }
+
   .kpi { margin-bottom: 1.5rem; }
 
   .striscia { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); }
   .cella {
     display: flex; flex-direction: column; gap: 0.1rem; padding: 0.45rem 0.55rem; border-radius: var(--raggio-piccolo);
-    background: var(--superficie); border: 1px solid var(--bordo); border-top: 4px solid var(--bordo); font-size: 0.85rem; min-width: 0;
+    background: transparent; border: 1px solid var(--bordo); border-top: 4px solid var(--bordo); font-size: 0.85rem; min-width: 0;
   }
-  .cella.v { border-top-color: var(--vittoria); }
-  .cella.p { border-top-color: var(--sconfitta); }
-  .cella.riposo { background: transparent; border-style: dashed; color: var(--testo-2); }
-  .cella.prossima { border-color: var(--accento); border-top-color: var(--accento); box-shadow: 0 0 0 1px var(--accento); }
+  .cella.v { background: var(--vittoria-sfondo); border-color: transparent; border-top-color: var(--vittoria); }
+  .cella.p { background: var(--sconfitta-sfondo); border-color: transparent; border-top-color: var(--sconfitta); }
+  .cella.riposo { border-style: dashed; border-top-width: 1px; padding-top: calc(0.45rem + 3px); color: var(--testo-2); }
+  .cella.prossima { background: var(--superficie); border-color: var(--accento); border-top-color: var(--accento); box-shadow: 0 0 0 1px var(--accento); }
   .cella .g { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--testo-2); }
-  .cella .avv { font-weight: 600; color: var(--inchiostro); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cella .ris { font-family: var(--font-titoli); font-weight: 700; font-size: 1.1rem; color: var(--inchiostro); font-variant-numeric: tabular-nums; }
+  .cella .avv { font-weight: 600; color: var(--inchiostro); line-height: 1.2; overflow-wrap: anywhere; }
+  .cella.riposo .avv { color: var(--testo-2); font-weight: 400; }
+  .cella .ris { margin-top: auto; font-family: var(--font-titoli); font-weight: 700; font-size: 1.15rem; color: var(--inchiostro); font-variant-numeric: tabular-nums; text-decoration: none; }
+  .cella a.ris:hover, .cella a.ris:focus-visible { text-decoration: underline; }
   .cella .quando { font-family: var(--font-testo); font-weight: 400; font-size: 0.8rem; color: var(--testo-2); }
   .campione { display: inline-block; width: 1rem; height: 0.8rem; border: 1px solid var(--bordo-forte); border-radius: 2px; }
+  .campione.v { background: var(--vittoria-sfondo); border: 0; border-top: 3px solid var(--vittoria); }
+  .campione.p { background: var(--sconfitta-sfondo); border: 0; border-top: 3px solid var(--sconfitta); }
   .campione.prossima { border: 2px solid var(--accento); }
-  .legenda .esito { width: 1.2rem; height: 1.2rem; font-size: 0.75rem; }
 
   .elenco { list-style: none; margin: 0; padding: 0; }
   .ultimo { display: flex; gap: 0.75rem; align-items: flex-start; padding-block: 0.6rem; border-top: 1px solid var(--bordo); }
   .ultimo:first-child { border-top: 0; }
   .ultimo p { margin: 0; }
   .punteggio { font-family: var(--font-titoli); font-size: 1.3rem; font-weight: 700; }
-  .punteggio a { color: var(--inchiostro); }
+  .punteggio a { color: var(--inchiostro); text-decoration: none; }
+  .punteggio a:hover, .punteggio a:focus-visible { text-decoration: underline; }
 
   .barre { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
   .barre li { display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr 2.5rem; gap: 0.6rem; align-items: center; font-size: 0.95rem; }
-  .barre a { color: var(--testo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .barre a { color: var(--testo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
+  .barre a:hover, .barre a:focus-visible { color: var(--accento-testo); text-decoration: underline; }
   .barre svg { width: 100%; height: 0.7rem; }
   .barra-o { fill: var(--accento); }
   .barre span { text-align: right; font-weight: 600; }
+  .altri { margin: 0.9rem 0 0; font-size: 0.95rem; }
+  .altri a::after { content: ' →'; }
 
+  /* un solo ingresso orchestrato al caricamento: le sezioni salgono una dopo l'altra */
+  @media (prefers-reduced-motion: no-preference) {
+    .apertura .titolo, .tabellone, .kpi, .sezione, .griglia-larga { animation: sale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .tabellone { animation-delay: 0.08s; }
+    .kpi { animation-delay: 0.16s; }
+    .sezione, .griglia-larga { animation-delay: 0.24s; }
+  }
+  @keyframes sale { from { opacity: 0; transform: translateY(0.75rem); } }
 </style>

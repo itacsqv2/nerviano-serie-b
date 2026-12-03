@@ -6,7 +6,7 @@ import Squadra from '../../components/Squadra.astro';
 import Esito from '../../components/Esito.astro';
 import CardGiocatore from '../../components/CardGiocatore.astro';
 import { dati } from '../../lib/data.ts';
-import { dataBreve, dataEstesa, f1, ordinale } from '../../lib/formato.ts';
+import { dataBreve, dataEstesa, f1, ordinale, punteggio } from '../../lib/formato.ts';
 import { url, urlGiocatore, urlPartita } from '../../lib/url.ts';
 import { urlPbRosa } from '../../lib/fonti.ts';
 import { allenatori, campo, classificaCorrente, perMedia, rosa, sfideConRif } from '../../lib/viste.ts';
@@ -52,7 +52,7 @@ const partite = d.partite.filter((p) => p.casa === slug || p.ospite === slug).so
           <li>
             <p class="nota">{g.fase === 'andata' ? 'Andata' : 'Ritorno'} · G{g.giornata} · {dataBreve(g.partita!.data)}{g.partita!.ora && ` · ${g.partita!.ora}`}</p>
             <p>{g.casa ? `A ${d.sq(d.rif).citta}` : `A ${s.citta}`}: {campo(g.partita!)}</p>
-            {g.esito ? <p><Esito esito={g.esito} /> <a href={urlPartita(g.partita!.id)}>{nomeRif} {g.fatti}-{g.subiti}</a>{g.partita!.stato === 'ufficioso' && ' (ufficioso)'}</p> : <p class="nota">Da giocare</p>}
+            {g.esito ? <p><Esito esito={g.esito} /> <a href={urlPartita(g.partita!.id)}>{nomeRif} {punteggio(g.fatti, g.subiti)}</a>{g.partita!.stato === 'ufficioso' && ' (ufficioso)'}</p> : <p class="nota">Da giocare</p>}
           </li>
         ))}
       </ul>
@@ -139,7 +139,7 @@ const partite = d.partite.filter((p) => p.casa === slug || p.ospite === slug).so
                 <td class="nowrap">{dataBreve(p.data)}</td>
                 <td>{casa ? 'Casa' : 'Trasferta'}</td>
                 <th scope="row"><Squadra squadra={avv} /></th>
-                <td class="num">{f != null ? <a href={urlPartita(p.id)}>{f}-{c}{p.stato === 'ufficioso' && ' *'}</a> : ''}</td>
+                <td class="num">{f != null ? <a href={urlPartita(p.id)}>{punteggio(f, c)}{p.stato === 'ufficioso' && ' *'}</a> : ''}</td>
                 <td>{f != null ? <Esito esito={f > c! ? 'V' : 'P'} /> : ''}</td>
               </tr>
             );

@@ -10,7 +10,7 @@ import { dati } from '../../lib/data.ts';
 import type { Persona } from '../../lib/dataset.ts';
 import { GRUPPI } from '../../lib/categorie.ts';
 import { nomeCategoria } from '../../lib/categorie.ts';
-import { dataBreve, dataEstesa, f1, f0 } from '../../lib/formato.ts';
+import { dataBreve, dataEstesa, f1, f0, punteggio } from '../../lib/formato.ts';
 import { url, urlPartita } from '../../lib/url.ts';
 import { urlPbAllenatore, urlPbGiocatore } from '../../lib/fonti.ts';
 import { sfideConRif } from '../../lib/viste.ts';
@@ -62,7 +62,7 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
   <header class="intestazione">
     <Avatar persona={p} grande credito />
     <div>
-      {p.numero && <p class="maglia" aria-hidden="true">{p.numero}</p>}
+      {p.numero && p.foto && <p class="maglia" aria-hidden="true">{p.numero}</p>}
       <h1>{p.nomeCompleto}{p.numero && <span class="sr-only">, numero {p.numero}</span>}</h1>
       <p class="squadra"><Squadra squadra={p.squadra} completo /></p>
       <p class="meta">{meta.join(' · ')}</p>
@@ -76,6 +76,7 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
   {!p.allenatore && (
     <section class="sezione" aria-labelledby="t-stagione">
       <h2 id="t-stagione">Questa stagione</h2>
+      <div class="affiancati">
       {p.stagione.partite ? (
         <dl class="kpi">
           <div class="card"><dt class="etichetta">Punti a partita</dt><dd class="valore">{f1(p.stagione.media)}</dd></div>
@@ -106,7 +107,7 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
                       <td class="nowrap">{dataBreve(x.partita.data)}</td>
                       <th scope="row">{x.casa ? 'contro' : 'a'} <Squadra squadra={x.avversaria} /></th>
                       <td><Esito esito={x.esito} /></td>
-                      <td class="num"><a href={urlPartita(x.partita.id)}>{x.fatti}-{x.subiti}</a></td>
+                      <td class="num"><a href={urlPartita(x.partita.id)}>{punteggio(x.fatti, x.subiti)}</a></td>
                       <td class="num"><strong>{x.punti}</strong></td>
                     </tr>
                   ))}
@@ -116,6 +117,7 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
           </GraficoBarre>
         </div>
       )}
+      </div>
     </section>
   )}
 
@@ -132,7 +134,7 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
               <li>
                 <span class="nota">G{g.giornata} · {dataBreve(g.partita!.data)} · {g.casa ? `a ${d.sq(d.rif).citta}` : `a ${s.citta}`}</span>
                 {g.esito
-                  ? <span><Esito esito={g.esito === 'V' ? 'P' : 'V'} /> <a href={urlPartita(g.partita!.id)}>{nomeRif} {g.fatti}-{g.subiti}</a> · {x ? `${x.punti} punti` : 'senza tabellino'}</span>
+                  ? <span><Esito esito={g.esito === 'V' ? 'P' : 'V'} /> <a href={urlPartita(g.partita!.id)}>{nomeRif} {punteggio(g.fatti, g.subiti)}</a> · {x ? `${x.punti} punti` : 'senza tabellino'}</span>
                   : <span>da giocare{g.partita!.ora && `, alle ${g.partita!.ora}`}</span>}
               </li>
             );
@@ -146,6 +148,7 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
   {!p.allenatore && (
     <section class="sezione" aria-labelledby="t-carriera">
       <h2 id="t-carriera">Carriera</h2>
+      <div class="affiancati">
       {p.carriera.presenze ? (
         <dl class="kpi">
           <div class="card"><dt class="etichetta">Stagioni</dt><dd class="valore">{f0(p.carriera.stagioni)}</dd></div>
@@ -167,6 +170,7 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
           </GraficoBarre>
         </div>
       )}
+      </div>
 
       {carrieraOrdinata.length > 0 && (
         <div class="tabella-scorre carriera" tabindex="0" role="region" aria-label="Carriera">
@@ -206,7 +210,12 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
   .maglia { font-family: var(--font-titoli); font-weight: 700; font-size: 3.2rem; line-height: 0.9; color: var(--accento-testo); }
   h1 { font-size: clamp(1.9rem, 6vw, 3rem); margin-bottom: 0.4rem; }
   .meta { font-size: 1.05rem; color: var(--inchiostro); }
-  .kpi { margin: 0 0 1rem; }
+  .kpi { margin: 0 0 1rem; align-content: start; }
+  /* numeri a sinistra (2×2) e grafico a destra sugli schermi larghi */
+  @media (min-width: 60rem) {
+    .affiancati { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 1rem; align-items: start; }
+    .affiancati .kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   .kpi dd { margin: 0; }
   .blocco { margin-bottom: 1rem; }
   .nowrap { white-space: nowrap; }
