@@ -1173,7 +1173,7 @@
       "gtt": 1,
       "mn": 1
     },
-    "tabellino": "in_attesa"
+    "tabellino": "assente"
   },
   {
     "id": "000573",
@@ -1341,7 +1341,7 @@
       "gtt": 1,
       "mn": 3
     },
-    "tabellino": "parziale"
+    "tabellino": "completo"
   },
   {
     "id": "000580",
@@ -1375,7 +1375,7 @@
     "ospite": "sennori",
     "pt_casa": 89,
     "pt_ospite": 65,
-    "stato": "ufficioso",
+    "stato": "omologata",
     "palestra": "PALAFERRARIS",
     "citta": "Casale Monferrato",
     "pb": {
@@ -1404,7 +1404,7 @@
       "gtt": 1,
       "mn": 5
     },
-    "tabellino": "parziale"
+    "tabellino": "completo"
   },
   {
     "id": "000586",
@@ -1417,7 +1417,7 @@
     "ospite": "college",
     "pt_casa": 95,
     "pt_ospite": 82,
-    "stato": "ufficioso",
+    "stato": "omologata",
     "palestra": "PALARAVIZZA",
     "citta": "Pavia",
     "pb": {
@@ -1436,9 +1436,9 @@
     "ora": "20:30",
     "casa": "campus",
     "ospite": "cermenate",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 92,
+    "pt_ospite": 93,
+    "stato": "ufficioso",
     "palestra": "C.S. Campus - centrale",
     "citta": "Varese",
     "pb": {
@@ -1446,7 +1446,7 @@
       "gtt": 1,
       "mn": 4
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000581",
