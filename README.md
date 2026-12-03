@@ -47,6 +47,36 @@ Il nuovo sito si sta costruendo sul branch `rebuild`. Finché non viene unito a 
 
 Le parti segnate con 🚧 sono pronte ma non ancora provate sui siti veri o su GitHub.
 
+### Revisione grafica
+
+Branch `design/revisione-grafica` (commit `deb6db0`, non ancora su `main`): ridisegno del layout per dare più gerarchia e leggibilità e togliere l'aspetto generico da modello AI.
+Regole che restano valide: niente `style` inline, colori e font solo in `src/styles/tokens.css`, contrasto AA (`npm test`), ogni grafico con la sua tabella.
+
+| Cosa cambia | Dove | Stato |
+|---|---|---|
+| Home: tabellone «prossima partita», 3 numeri chiave, striscia della stagione con fondi tenui, «Chi segna di più» (primi 8 + link ai marcatori), animazione di caricamento | `src/pages/index.astro`, `src/components/ProssimaPartita.astro` | ✅ fatto |
+| Squadra, Badge (più grandi), card partita, classifica (colonna Pos stretta) | `src/components/*` | ✅ fatto |
+| Scheda giocatore: 4 numeri in griglia 2×2 accanto al grafico, numero di maglia non doppio, etichette di stagione raggruppate | `src/pages/giocatori/[slug].astro`, `GraficoBarre.astro` | ✅ fatto |
+| Calendario, partita, avversarie: punteggi con trattino breve («81–68») | `src/pages/…`, `src/lib/formato.ts` | ✅ fatto |
+| Testata: ricerca più compatta; piede con cerchio di centrocampo accennato | `src/layouts/Base.astro` | ✅ fatto |
+| Link in elenchi e tabelle senza sottolineatura (compare al passaggio) | `src/styles/*` | ✅ fatto |
+| Nuovi colori (testata, fondi vittoria/sconfitta) con test di contrasto | `tokens.css`, `tests/contrasto.test.ts` | ✅ fatto |
+| Controlli: `npm run check`, `npm test`, `npm run valida`, `npm run build` | — | ✅ passati (336 pagine) |
+| Pull request e merge su `main` | — | ⏳ da fare (lo fa Christian) |
+
+*Ultimo aggiornamento del registro: 3 dicembre 2026.*
+
+---|---|---|
+| Nuovi colori della testata: superficie, bordo, accento leggibile sul blu (chiaro e scuro) | `src/styles/tokens.css` | ✅ fatto |
+| Nuovi fondi tenui vittoria/sconfitta per la striscia della stagione | `src/styles/tokens.css` | ✅ fatto |
+| Test di contrasto sui nuovi colori | `tests/contrasto.test.ts` | ✅ fatto |
+| Punteggi con trattino breve («81–68») tramite `punteggio()` | `src/lib/formato.ts` | ✅ fatto |
+| Card partita, calendario, partita, avversarie (elenco e scheda), scheda giocatore | `src/components/CardPartita.astro`, `src/pages/…` | 🚧 in lavorazione |
+| Home, altri componenti, resto degli stili | `src/pages/index.astro`, `src/components/*`, `src/styles/*` | ⏳ da fare |
+| Controlli finali: `npm run check && npm test && npm run valida && npm run build` | — | ⏳ da fare |
+
+*Ultimo aggiornamento del registro: 3 dicembre 2026.*
+
 ---
 
 ## Come è fatto
