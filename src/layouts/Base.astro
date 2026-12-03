@@ -15,7 +15,7 @@ interface Props {
   titolo: string;
   descrizione?: string;
   /** voce di menu attiva */
-  sezione?: 'home' | 'calendario' | 'classifica' | 'nerviano' | 'avversarie' | 'marcatori' | 'guida';
+  sezione?: 'home' | 'calendario' | 'classifica' | 'nerviano' | 'avversarie' | 'marcatori' | 'segnapunti' | 'guida';
 }
 const { titolo, descrizione, sezione } = Astro.props;
 const d = dati();
@@ -28,6 +28,7 @@ const voci = [
   { id: 'nerviano', testo: 'Nerviano', href: url('/nerviano/') },
   { id: 'avversarie', testo: 'Avversarie', href: url('/avversarie/') },
   ...(d.playbasket ? [{ id: 'marcatori', testo: 'Marcatori', href: url('/marcatori/') }] : []),
+  { id: 'segnapunti', testo: 'Segnapunti', href: url('/partita-in-corso/') },
   { id: 'guida', testo: 'Guida', href: url('/guida/') },
 ];
 const aggiornato = [d.meta.fonti.fip.aggiornato, d.meta.fonti.playbasket.aggiornato].sort().at(-1)!;
