@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import Badge from '../../components/Badge.astro';
 import Squadra from '../../components/Squadra.astro';
+import Tiro from '../../components/Tiro.astro';
 import { dati } from '../../lib/data.ts';
 import { giocata } from '../../lib/classifica.ts';
 import { dataEstesa, dataLunga, punteggio } from '../../lib/formato.ts';
@@ -31,14 +32,19 @@ const righe = (sq: string) =>
     .sort((a, b) => b.t.punti - a.t.punti || a.persona.cognome.localeCompare(b.persona.cognome, 'it'));
 const lati = [p.casa, p.ospite].map((sq) => ({ sq, righe: d.playbasket ? righe(sq) : [] }));
 const titolo = `${casa.breve}–${ospite.breve} ${punteggio(p.pt_casa, p.pt_ospite)}`;
+// vittoria di Nerviano: piccola festa sul tabellone (canestro con «ciuff» e cifre che sobbalzano)
+const vinceCasa = p.pt_casa != null && p.pt_ospite != null && p.pt_casa > p.pt_ospite;
+const vinceOspite = p.pt_casa != null && p.pt_ospite != null && p.pt_ospite > p.pt_casa;
+const vinceRif = (p.casa === d.rif && vinceCasa) || (p.ospite === d.rif && vinceOspite);
 ---
 <Base titolo={titolo} descrizione={`${casa.nome}–${ospite.nome} ${punteggio(p.pt_casa, p.pt_ospite)}, ${p.giornata}ª giornata di Serie B Interregionale ${d.stagione.stagione}.`}>
   <p class="etichetta">{p.giornata}ª giornata · {p.fase === 'andata' ? 'andata' : 'ritorno'} · gara n. {p.id}</p>
   <h1 class="sr-only">{casa.nome} – {ospite.nome}, {p.pt_casa} a {p.pt_ospite}</h1>
-  <section class="tabellone led" aria-label="Risultato">
-    <p class="fase" aria-hidden="true">{p.pt_casa != null ? (p.stato === 'ufficioso' ? 'Finale · ufficioso' : 'Finale') : 'Da giocare'}</p>
+  <section class:list={['tabellone', 'led', { festa: vinceRif }]} aria-label="Risultato">
+    <p class="fase" aria-hidden="true">{p.pt_casa != null ? (p.stato === 'ufficioso' ? 'Finale · ufficioso' : 'Finale') : 'Da giocare'}{vinceRif && <span class="vince"> · vince {d.sq(d.rif).breve}</span>}</p>
+    {vinceRif && <Tiro taglia="piccolo" suLed class="canestro-festa" />}
     <div class="lato"><span class="ruolo">Casa</span><Badge squadra={p.casa} grande /><Squadra squadra={p.casa} badge={false} /></div>
-    <p class="punteggio" aria-hidden="true"><span class="cifre">{p.pt_casa ?? '–'}</span><span class="sep">:</span><span class="cifre ciano">{p.pt_ospite ?? '–'}</span>{p.stato === 'ufficioso' && <span class="ast">*</span>}</p>
+    <p class="punteggio" aria-hidden="true"><span class:list={['cifre', { vince: vinceRif && vinceCasa }]} data-palette>{p.pt_casa ?? '–'}</span><span class="sep">:</span><span class:list={['cifre', 'ciano', { vince: vinceRif && vinceOspite }]} data-palette>{p.pt_ospite ?? '–'}</span>{p.stato === 'ufficioso' && <span class="ast">*</span>}</p>
     <div class="lato"><span class="ruolo">Ospiti</span><Badge squadra={p.ospite} grande /><Squadra squadra={p.ospite} badge={false} /></div>
     <p class="info"><span class="data">{dataLunga(p.data)} {p.data.slice(0, 4)}</span>{p.ora && `, ore ${p.ora}`} · {campo(p)}</p>
   </section>
@@ -95,6 +101,14 @@ const titolo = `${casa.breve}–${ospite.breve} ${punteggio(p.pt_casa, p.pt_ospi
   .punteggio .sep { font-family: var(--font-titoli); font-weight: 800; color: var(--led-testo-2); }
   .punteggio .ast { font-size: 0.4em; color: var(--led-testo-2); }
   .info { grid-column: 1 / -1; margin: 0.5rem 0 0; color: var(--led-testo-2); }
+  .fase .vince { color: var(--led); }
+  .punteggio .cifre { display: inline-block; }
+  .tabellone :global(.canestro-festa) { position: absolute; top: 0.4rem; right: 0.6rem; width: 3rem; }
+  @media (max-width: 30rem) { .tabellone :global(.canestro-festa) { width: 2.3rem; top: 0.25rem; right: 0.3rem; } }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.scena-pronta) .festa .cifre.vince { animation: sobbalza 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 1.1s both; }
+  }
+  @keyframes sobbalza { 0% { transform: none; } 35% { transform: translateY(-0.12em) scale(1.12); } 100% { transform: none; } }
   .info .data { display: inline-block; }
   .info .data::first-letter { text-transform: uppercase; }
 
