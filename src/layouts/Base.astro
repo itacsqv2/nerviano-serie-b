@@ -124,7 +124,8 @@ const aggiornato = [d.meta.fonti.fip.aggiornato, d.meta.fonti.playbasket.aggiorn
   .menu a:hover { border-bottom-color: var(--testata-testo-2); }
   .menu a[aria-current='page'] { border-bottom-color: var(--accento); }
   .menu a:focus-visible, .marchio:focus-visible { outline-color: var(--testata-testo); }
-  .cerca { position: relative; flex: 1 1 14rem; max-width: 22rem; }
+  .cerca { position: relative; flex: 0 1 16rem; }
+  @media (max-width: 40rem) { .cerca { flex-grow: 1; } }
   .cerca input { width: 100%; background: var(--superficie); }
   .cerca-risultati {
     position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 0.25rem); margin: 0; padding: 0.25rem; list-style: none;
@@ -134,6 +135,17 @@ const aggiornato = [d.meta.fonti.fip.aggiornato, d.meta.fonti.playbasket.aggiorn
   .cerca-risultati :global(a:hover), .cerca-risultati :global([aria-selected='true'] a) { background: var(--superficie-2); }
   .cerca-risultati :global(.nota) { display: block; font-size: 0.8rem; }
   main:focus { outline: none; }
-  .piede { background: var(--superficie-2); border-top: 1px solid var(--bordo); padding-block: 1.5rem; font-size: 0.92rem; color: var(--testo-2); }
+  .piede {
+    position: relative; overflow: hidden; isolation: isolate;
+    background: var(--superficie-2); border-top: 1px solid var(--bordo); padding-block: 1.5rem; font-size: 0.92rem; color: var(--testo-2);
+  }
+  /* cerchio di centrocampo e linea di metà campo, appena accennati (solo token, niente immagini) */
+  .piede::before {
+    content: ''; position: absolute; z-index: -1; pointer-events: none; right: -4rem; top: 50%; width: 14rem; height: 14rem;
+    transform: translateY(-50%); border: 2px solid var(--bordo); border-radius: 50%;
+  }
+  .piede::after {
+    content: ''; position: absolute; z-index: -1; pointer-events: none; right: 3rem; top: 0; bottom: 0; width: 2px; background: var(--bordo);
+  }
   .piede strong { color: var(--testo); }
 </style>

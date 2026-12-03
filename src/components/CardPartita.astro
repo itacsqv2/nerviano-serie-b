@@ -2,7 +2,7 @@
 /** Una partita del girone in forma di card: data, squadre, risultato, campo. */
 import type { PartitaSito } from '../lib/dataset.ts';
 import { dati } from '../lib/data.ts';
-import { dataBreve } from '../lib/formato.ts';
+import { dataBreve, punteggio } from '../lib/formato.ts';
 import { urlPartita } from '../lib/url.ts';
 import { campo } from '../lib/viste.ts';
 import Squadra from './Squadra.astro';
@@ -18,7 +18,7 @@ const vinceCasa = giocata && p.pt_casa! > p.pt_ospite!;
   <p class="sfida">
     <span class:list={{ vinta: giocata && vinceCasa, persa: giocata && !vinceCasa }}><Squadra squadra={p.casa} /></span>
     {giocata
-      ? <a class="ris" href={urlPartita(p.id)}>{p.pt_casa} - {p.pt_ospite}{p.stato === 'ufficioso' && '*'}<span class="sr-only">, dettagli della partita</span></a>
+      ? <a class="ris" href={urlPartita(p.id)}>{punteggio(p.pt_casa, p.pt_ospite)}{p.stato === 'ufficioso' && '*'}<span class="sr-only">, dettagli della partita</span></a>
       : <span class="ris vs">vs</span>}
     <span class:list={['ospite', { vinta: giocata && !vinceCasa, persa: giocata && vinceCasa }]}><Squadra squadra={p.ospite} /></span>
   </p>
@@ -34,5 +34,7 @@ const vinceCasa = giocata && p.pt_casa! > p.pt_ospite!;
   .vinta { font-weight: 700; }
   .persa { color: var(--testo-2); }
   .ris { font-family: var(--font-titoli); font-weight: 700; font-size: 1.25rem; color: var(--inchiostro); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  a.ris { text-decoration: none; }
+  a.ris:hover, a.ris:focus-visible { text-decoration: underline; }
   .vs { color: var(--testo-2); font-weight: 600; }
 </style>

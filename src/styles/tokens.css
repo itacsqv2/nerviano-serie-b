@@ -23,6 +23,10 @@
   --testata-sfondo: #12203a;
   --testata-testo: #f6f3ec;
   --testata-testo-2: #b9c3d6;
+  --testata-superficie: #1b2c4c;
+  --testata-bordo: #2f4270;
+  /* accento leggibile sul blu della testata (testo, conto alla rovescia) */
+  --testata-accento: #f28a5a;
 
   /* accento: --accento per riempimenti e grafici, --accento-testo per testo e link */
   --accento: #d9561d;
@@ -31,6 +35,9 @@
   /* stati */
   --vittoria: #1d7348;
   --sconfitta: #b3261e;
+  /* fondi tenui delle celle di risultato (striscia della stagione) */
+  --vittoria-sfondo: #e3f1e8;
+  --sconfitta-sfondo: #f8e4e1;
   --avviso: #8a5a00;
   --avviso-sfondo: #fbf0d9;
 
@@ -79,12 +86,17 @@
     --testata-sfondo: #080e1a;
     --testata-testo: #f6f3ec;
     --testata-testo-2: #aab5c8;
+    --testata-superficie: #111b2e;
+    --testata-bordo: #26355a;
+    --testata-accento: #f59a6e;
 
     --accento: #f07a45;
     --accento-testo: #f59a6e;
 
     --vittoria: #52c48c;
     --sconfitta: #f2786e;
+    --vittoria-sfondo: #15302a;
+    --sconfitta-sfondo: #35202a;
     --avviso: #e8b65c;
     --avviso-sfondo: #2f2814;
 

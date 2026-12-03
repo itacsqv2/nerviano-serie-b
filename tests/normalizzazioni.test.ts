@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gruppo, nomeCategoria } from '../src/lib/categorie.ts';
 import { asciiSlug, normalizzaNome, pulisciNome, separaNome, slugGiocatore, stagioneDaPb, stagionePrecedente } from '../src/lib/nomi.ts';
-import { dataBreve, dataDaItaliano, dataEstesa, f1, giorniTra, oggiRoma, segno } from '../src/lib/formato.ts';
+import { dataBreve, dataDaItaliano, dataEstesa, f1, giorniTra, oggiRoma, punteggio, segno } from '../src/lib/formato.ts';
 
 describe('nomi', () => {
   it('separa cognome e nome con il titolo della pagina', () => {
@@ -55,6 +55,8 @@ describe('date e numeri', () => {
     expect(f1(13.5)).toBe('13,5');
     expect(f1(null)).toBe('—');
     expect(segno(-3)).toBe('−3');
+    expect(punteggio(81, 68)).toBe('81–68');
+    expect(punteggio(null, 2)).toBe('—–2');
   });
   it('calcola oggi in Europe/Rome anche da una macchina in UTC', () => {
     expect(oggiRoma(new Date('2026-10-12T22:30:00Z'))).toBe('2026-10-13');

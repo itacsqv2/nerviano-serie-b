@@ -11,6 +11,8 @@ export const MENO = '−';
 export const f1 = (v: number | null | undefined): string => (v == null ? TRATTINO : nf1.format(v));
 export const f0 = (v: number | null | undefined): string => (v == null ? TRATTINO : nf0.format(v));
 export const segno = (v: number): string => (v > 0 ? `+${v}` : v < 0 ? `${MENO}${Math.abs(v)}` : '0');
+/** Punteggio o bilancio vinte–perse con il trattino breve: «81–68». */
+export const punteggio = (a: number | null | undefined, b: number | null | undefined): string => `${a ?? TRATTINO}–${b ?? TRATTINO}`;
 export const ordinale = (n: number): string => `${n}ª`;
 export const plurale = (n: number, uno: string, molti: string): string => (n === 1 ? uno : molti);
 

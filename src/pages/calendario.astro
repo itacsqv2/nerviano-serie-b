@@ -4,7 +4,7 @@ import Squadra from '../components/Squadra.astro';
 import Esito from '../components/Esito.astro';
 import CardPartita from '../components/CardPartita.astro';
 import { dati } from '../lib/data.ts';
-import { dataBreve, dataGiorno } from '../lib/formato.ts';
+import { dataBreve, dataGiorno, punteggio } from '../lib/formato.ts';
 import { urlPartita } from '../lib/url.ts';
 import { campo, partiteGiornata, riepilogoRif, riposa, ultimaGiornata } from '../lib/viste.ts';
 import { urlFipPerGiornata } from '../lib/fonti.ts';
@@ -64,7 +64,7 @@ const tag = (g: (typeof d.calendarioRif)[number]) =>
               <td>{g.riposo ? 'Riposo' : g.casa ? 'Casa' : 'Trasferta'}</td>
               <th scope="row">{g.riposo ? 'Turno di riposo' : <Squadra squadra={g.avversaria!} />}</th>
               <td>{g.partita ? campo(g.partita) : ''}</td>
-              <td class="num">{g.esito && g.partita ? <a href={urlPartita(g.partita.id)}>{g.fatti}-{g.subiti}{g.partita.stato === 'ufficioso' && ' *'}</a> : ''}</td>
+              <td class="num">{g.esito && g.partita ? <a href={urlPartita(g.partita.id)}>{punteggio(g.fatti, g.subiti)}{g.partita.stato === 'ufficioso' && ' *'}</a> : ''}</td>
               <td>{!g.riposo && <Esito esito={g.esito} />}</td>
             </tr>
           ))}

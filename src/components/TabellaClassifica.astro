@@ -20,7 +20,7 @@ const zonaCls = (z: string | null) => (z ? `zona-${z.toLowerCase()}` : '');
     <caption>{titolo}{nota && <span class="nota">{nota}</span>}</caption>
     <thead>
       <tr>
-        <th scope="col" class="num"><abbr title="Posizione">Pos</abbr></th>
+        <th scope="col" class="pos-th"><abbr title="Posizione">Pos</abbr></th>
         <th scope="col">Squadra</th>
         <th scope="col" class="num"><abbr title="Punti in classifica">Pt</abbr></th>
         {!breve && <th scope="col" class="num"><abbr title="Partite giocate">G</abbr></th>}
@@ -35,7 +35,7 @@ const zonaCls = (z: string | null) => (z ? `zona-${z.toLowerCase()}` : '');
     <tbody>
       {righe.map((r) => (
         <tr class:list={{ noi: r.squadra === d.rif }}>
-          <td class:list={['num', 'pos', zonaCls(r.zona)]}>
+          <td class:list={['pos', zonaCls(r.zona)]}>
             {r.posizione}<span class="sr-only">{r.zona ? `, zona ${r.zona.toLowerCase()}` : ''}</span>
           </td>
           <th scope="row"><Squadra squadra={r.squadra} />{r.squadra === d.rif && <span class="tag accento">Noi</span>}</th>
@@ -65,4 +65,6 @@ const zonaCls = (z: string | null) => (z ? `zona-${z.toLowerCase()}` : '');
   .pos-diff { color: var(--vittoria); }
   .neg-diff { color: var(--sconfitta); }
   abbr { text-decoration: none; }
+  /* posizione stretta e vicina al nome, con la barretta della zona a sinistra */
+  .pos-th, td.pos { width: 1%; white-space: nowrap; text-align: center; padding-inline: 0.9rem 0.4rem; }
 </style>
