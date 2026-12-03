@@ -227,7 +227,7 @@ select, input[type='search'] {
 .grafico .asse { stroke: var(--grafico-asse); stroke-width: 1; }
 .grafico .punto { fill: var(--grafico-punto); stroke: var(--superficie); stroke-width: 2; }
 .grafico .punto.noi { fill: var(--accento); }
-.grafico .barra { fill: var(--accento); }
+.grafico .barra { fill: var(--accento); transform-box: fill-box; transform-origin: 50% 100%; }
 .grafico .barra.tenue { fill: var(--grafico-punto); }
 .grafico .liv-c { fill: var(--livello-c); }
 .grafico .liv-bi { fill: var(--livello-bi); }
@@ -249,3 +249,10 @@ details.dati-grafico summary { cursor: pointer; color: var(--accento-testo); fon
   border-top: 1px dashed var(--bordo-forte); padding-top: 0.6rem; margin-top: 0.75rem;
 }
 .ai strong { color: var(--testo); }
+
+/* ---------------------------------------------------------------- animazioni (src/client/animazioni.ts) */
+/* Stato iniziale solo quando lo script è partito e il movimento non è ridotto: senza JS si vede la pagina finale. */
+html.anima-pronta [data-anima]:not(.animato) [data-conta] { opacity: 0; }
+html.anima-pronta [data-anima]:not(.animato) .barra { transform: scaleY(0); }
+html.anima-pronta [data-anima]:not(.animato) .etichetta-dato { opacity: 0; }
+html.anima-pronta [data-anima]:not(.animato) [data-accendi] { opacity: 0.15; }

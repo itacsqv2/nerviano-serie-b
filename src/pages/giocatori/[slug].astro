@@ -53,6 +53,8 @@ const barrePartite: Barra[] = p.presenzePartite.map((x) => ({
   titolo: `G${x.partita.giornata} · ${dataBreve(x.partita.data)} · ${x.casa ? 'contro' : 'a'} ${d.sq(x.avversaria).breve}\n${x.punti} punti`,
   sopra: x.punti === maxPunti && maxPunti > 0 ? String(x.punti) : undefined,
 }));
+// striscia di forma: le ultime 5 partite giocate, dalla meno recente alla più recente
+const ultime = [...p.presenzePartite].sort((a, b) => a.partita.data.localeCompare(b.partita.data)).slice(-5);
 const precedenti = noi || p.allenatore ? [] : sfideConRif(d, p.squadra);
 const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`);
 ---
@@ -60,7 +62,7 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
   <nav class="briciole nota" aria-label="Percorso"><a href={url(noi ? '/nerviano/' : '/avversarie/')}>{noi ? nomeRif : 'Avversarie'}</a>{!noi && <> › <a href={url(`/avversarie/${p.squadra}/`)}>{s.breve}</a></>} › {p.nomeCompleto}</nav>
 
   <header class="intestazione">
-    {p.numero && <span class="numero-fantasma" aria-hidden="true">{p.numero}</span>}
+    {p.numero && <span class="numero-fantasma" aria-hidden="true" data-entrata>{p.numero}</span>}
     <Avatar persona={p} grande credito />
     <div>
       <p class="etichetta">{p.allenatore ? 'Allenatore' : p.numero ? `Numero ${p.numero}` : 'Giocatore'} · {s.breve}</p>
@@ -79,16 +81,34 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
       <h2 id="t-stagione">Questa stagione</h2>
       <div class="affiancati">
       {p.stagione.partite ? (
-        <dl class="kpi-led led">
-          <div><dt class="etichetta">Punti a partita</dt><dd class="cifre">{f1(p.stagione.media)}</dd></div>
-          <div><dt class="etichetta">Punti</dt><dd class="cifre">{f0(p.stagione.punti)}</dd></div>
-          <div><dt class="etichetta">Partite</dt><dd class="cifre ciano">{p.stagione.partite}</dd></div>
-          <div><dt class="etichetta">Massimo</dt><dd class="cifre">{f0(p.stagione.best)}</dd></div>
+        <div>
+        <dl class="kpi-led led" data-anima>
+          <div><dt class="etichetta">Punti a partita</dt><dd class="cifre" data-conta>{f1(p.stagione.media)}</dd></div>
+          <div><dt class="etichetta">Punti</dt><dd class="cifre" data-conta>{f0(p.stagione.punti)}</dd></div>
+          <div><dt class="etichetta">Partite</dt><dd class="cifre ciano" data-conta>{p.stagione.partite}</dd></div>
+          <div><dt class="etichetta">Massimo</dt><dd class="cifre" data-conta>{f0(p.stagione.best)}</dd></div>
         </dl>
+        {ultime.length > 0 && (
+          <div class="forma-giocatore" data-anima>
+            <h3 class="etichetta">Ultime {ultime.length} partite</h3>
+            <ol>
+              {ultime.map((x) => (
+                <li class:list={['luce', x.esito === 'V' ? 'v' : 'p']} data-accendi>
+                  <a href={urlPartita(x.partita.id)}>
+                    <span class="g">G{x.partita.giornata}</span>
+                    <span class="pt cifre">{x.punti}</span>
+                    <span class="es"><span aria-hidden="true">{x.esito}</span><span class="sr-only">{x.esito === 'V' ? ', vinta' : ', persa'} contro {d.sq(x.avversaria).breve}, {punteggio(x.fatti, x.subiti)}, punti segnati: {x.punti}</span></span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        </div>
       ) : <p>Non ancora a referto in B Interregionale.</p>}
 
       {p.presenzePartite.length > 0 && (
-        <div class="card blocco">
+        <div class="card blocco" data-anima>
           <h3>Partita per partita</h3>
           <GraficoBarre id={`pp-${p.id}`} barre={barrePartite} titolo={`Punti di ${p.nomeCompleto} partita per partita`} asseY="Punti">
             {!noi && p.presenzePartite.some((x) => x.avversaria === d.rif) && (
@@ -151,16 +171,16 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
       <h2 id="t-carriera">Carriera</h2>
       <div class="affiancati">
       {p.carriera.presenze ? (
-        <dl class="kpi-led led">
-          <div><dt class="etichetta">Stagioni</dt><dd class="cifre ciano">{f0(p.carriera.stagioni)}</dd></div>
-          <div><dt class="etichetta">Partite</dt><dd class="cifre">{f0(p.carriera.presenze)}</dd></div>
-          <div><dt class="etichetta">Punti</dt><dd class="cifre">{f0(p.carriera.punti)}</dd></div>
-          <div><dt class="etichetta">Punti a partita</dt><dd class="cifre">{f1(p.carriera.media)}</dd></div>
+        <dl class="kpi-led led" data-anima>
+          <div><dt class="etichetta">Stagioni</dt><dd class="cifre ciano" data-conta>{f0(p.carriera.stagioni)}</dd></div>
+          <div><dt class="etichetta">Partite</dt><dd class="cifre" data-conta>{f0(p.carriera.presenze)}</dd></div>
+          <div><dt class="etichetta">Punti</dt><dd class="cifre" data-conta>{f0(p.carriera.punti)}</dd></div>
+          <div><dt class="etichetta">Punti a partita</dt><dd class="cifre" data-conta>{f1(p.carriera.media)}</dd></div>
         </dl>
       ) : <p>Nessuna statistica di carriera su PlayBasket.</p>}
 
       {barreCarriera.length > 0 && (
-        <div class="card blocco">
+        <div class="card blocco" data-anima>
           <h3>Media punti stagione per stagione</h3>
           <p class="nota">Una barra per squadra e stagione, colorata per livello del campionato: più scura, più alto il livello.</p>
           <GraficoBarre id={`car-${p.id}`} barre={barreCarriera} titolo={`Media punti per stagione di ${p.nomeCompleto}`} asseY="Punti a partita" decimali>
@@ -234,6 +254,24 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
   .precedenti .esito { width: 1.3rem; height: 1.3rem; font-size: 0.8rem; }
   .carriera { max-height: 34rem; overflow-y: auto; }
   .carriera thead th { position: sticky; top: 0; }
+  /* striscia di forma: lampadine del tabellone, verde se la squadra ha vinto, rossa se ha perso */
+  .forma-giocatore { margin: 0 0 1rem; }
+  .forma-giocatore h3 { margin: 0 0 0.4rem; }
+  .forma-giocatore ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
+  .luce a {
+    display: flex; flex-direction: column; align-items: center; gap: 0.1rem; padding: 0.5rem 0.25rem 0.45rem;
+    background: var(--led-sfondo); border: 1px solid var(--testata-bordo); border-bottom: 4px solid; border-radius: var(--raggio-piccolo);
+    color: var(--led-testo-2); text-decoration: none;
+  }
+  .luce.v a { border-bottom-color: var(--led-su); }
+  .luce.p a { border-bottom-color: var(--led-giu); }
+  .luce a:hover, .luce a:focus-visible { border-color: var(--led); }
+  .luce a:focus-visible { outline-color: var(--led); }
+  .luce .g { font-size: 0.72rem; letter-spacing: 0.06em; }
+  .luce .pt { font-size: 1.9rem; }
+  .luce .es { font-family: var(--font-titoli); font-weight: 900; font-size: 0.95rem; }
+  .luce.v .es { color: var(--led-su); }
+  .luce.p .es { color: var(--led-giu); }
   .leg-tenue { fill: var(--grafico-punto); }
   .leg-noi { fill: var(--accento); }
   .fonti { margin-top: 2rem; }
