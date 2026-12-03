@@ -2,28 +2,33 @@
  * Segnapunti della pagina «Partita in corso» (src/pages/partita-in-corso.astro).
  * L'HTML c'è già: qui si leggono i dati da <script type="application/json" id="dati-segnapunti">,
  * si tiene lo stato in localStorage (niente cookie, niente richieste di rete) e si aggiornano i testi.
- * I calcoli sono in src/lib/partita-in-corso.ts.
+ * I calcoli sono in src/lib/partita-in-corso.ts (segnapunti) e src/lib/previsioni.ts (stima aggiornata).
  */
 import { f1, oggiRoma } from '../lib/formato.ts';
 import {
-  CHIAVE_ARCHIVIO, aggiungiPunti, bonus, cambiaContatore, controllaRilevazione, durataQuarto, frazione, nomeFrazione,
+  CHIAVE_ARCHIVIO, bonus, cambiaContatore, controllaRilevazione, durataQuarto, frazione, inOrdine, nomeFrazione,
   nomeQuarto, normalizzaStato, parziali, proiezione, riepilogo, ritmo, scarto, statoVuoto, timeoutDisponibili, ultima,
-  type GiocatoreSegnapunti, type Lato, type Parziale, type Stato,
+  type Lato, type Parziale, type Rilevazione, type Stato,
 } from '../lib/partita-in-corso.ts';
+import { simula, stimaInCorso } from '../lib/previsioni.ts';
+
+/** Simulazioni nel browser a ogni punteggio: meno che in build, bastano per l'ordine del punto percentuale. */
+const SIMULAZIONI_BROWSER = 4000;
 
 interface Medie { fatti: number | null; subiti: number | null }
+interface StimaPre { noi: number; loro: number; sigma: number; rho: number; prob: number }
 interface PartitaDati {
   id: string;
   data: string;
   giocata: boolean;
   avversaria: { breve: string; sigla: string };
   medie: Record<Lato, Medie>;
+  stima: StimaPre | null;
 }
 interface DatiPagina {
   predefinita: string | null;
   rif: { breve: string; sigla: string };
   partite: PartitaDati[];
-  giocatori: GiocatoreSegnapunti[];
 }
 
 const radice = document.getElementById('segnapunti');
@@ -38,6 +43,8 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
   const scrivi = (nome: string, testo: string) => v(nome).forEach((el) => (el.textContent = testo));
   const conSegno = (x: number | null) => (x == null ? '—' : `${x > 0 ? '+' : x < 0 ? '−' : ''}${f1(Math.abs(x)).replace(',0', '')}`);
 
+  const pc = (x: number) => (x < 0.01 ? "meno dell'1%" : x > 0.99 ? 'più del 99%' : `${Math.round(x * 100)}%`);
+
   // ---------------------------------------------------------------- stato
   const leggi = (): Stato => {
     try {
@@ -47,6 +54,14 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
     }
   };
   let stato = leggi();
+  // uno stato della versione 1 (con i punti dei giocatori) è già stato migrato da normalizzaStato: lo si riscrive pulito
+  if (stato.partita) {
+    try {
+      localStorage.setItem(CHIAVE_ARCHIVIO, JSON.stringify(stato));
+    } catch {
+      // archivio non disponibile: si continua in memoria
+    }
+  }
   const salva = () => {
     try {
       localStorage.setItem(CHIAVE_ARCHIVIO, JSON.stringify(stato));
@@ -76,7 +91,7 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
     for (const s of $$('.prepartita')) s.hidden = s.dataset.partita !== stato.partita;
     if (scelta) scelta.value = stato.partita ?? '';
   };
-  const haDati = () => stato.rilevazioni.length > 0 || Object.values(stato.punti).some((x) => x > 0);
+  const haDati = () => stato.rilevazioni.length > 0;
   scelta?.addEventListener('change', () => {
     if (scelta.value === stato.partita) return;
     if (haDati() && !confirm('Cambiando partita il segnapunti si azzera. Continuare?')) {
@@ -124,11 +139,6 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
   radice.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLButtonElement>('button');
     if (!b || !radice.contains(b)) return;
-    const riga = b.closest<HTMLElement>('[data-giocatore]');
-    if (riga && b.dataset.punti) {
-      cambia(aggiungiPunti(stato, riga.dataset.giocatore!, Number(b.dataset.punti)));
-      return;
-    }
     const lato = b.closest<HTMLElement>('[data-lato]')?.dataset.lato as Lato | undefined;
     if (lato && b.dataset.contatore) {
       cambia(cambiaContatore(stato, b.dataset.contatore as 'falli' | 'timeout', lato, Number(b.dataset.delta)));
@@ -144,7 +154,7 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
         break;
       case 'riprendi': cambia({ ...stato, finita: false }); break;
       case 'azzera':
-        if (confirm('Azzerare punteggi, punti dei giocatori, falli e sospensioni di questa partita?')) {
+        if (confirm('Azzerare punteggi, falli e sospensioni di questa partita?')) {
           cambia(statoVuoto(stato.partita));
           scegliQuarto(1);
           form.reset();
@@ -174,6 +184,68 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
     );
   };
 
+  // stima aggiornata: si mescola la stima di prima della partita con il ritmo reale (src/lib/previsioni.ts)
+  const cache = new Map<string, { noi: number; loro: number; prob: number; peso: number; restanti: number }>();
+  const stimaDopo = (pre: StimaPre, r: Rilevazione) => {
+    const chiave = `${stato.partita}|${r.quarto}|${r.minuto}|${r.noi}|${r.loro}`;
+    let v = cache.get(chiave);
+    if (!v) {
+      const st = stimaInCorso(pre, r);
+      const sim = simula(st.noi, st.loro, st.sigma, pre.rho, { n: SIMULAZIONI_BROWSER, baseA: r.noi, baseB: r.loro });
+      v = { noi: st.noi, loro: st.loro, prob: sim.prob, peso: st.pesoRitmo, restanti: st.minutiRestanti };
+      cache.set(chiave, v);
+    }
+    return v;
+  };
+  const momento = (r: Rilevazione) => `${nomeQuarto(r.quarto)}, ${r.minuto >= durataQuarto(r.quarto) ? 'fine' : `${f1(r.minuto).replace(',0', '')}'`} (${r.noi}–${r.loro})`;
+  const cella = (testo: string, num = true) => {
+    const td = document.createElement('td');
+    if (num) td.className = 'num';
+    td.textContent = testo;
+    return td;
+  };
+  const disegnaStima = (p: PartitaDati, u: Rilevazione | null) => {
+    const box = v('stima-live');
+    const pre = p.stima;
+    box.forEach((el) => (el.hidden = !pre || !u));
+    if (!pre || !u) return;
+    const ora = stimaDopo(pre, u);
+    const finita = ora.restanti === 0;
+    scrivi('live-finale', `${dati.rif.breve} ${Math.round(ora.noi)}–${Math.round(ora.loro)} ${p.avversaria.breve}`);
+    scrivi('live-prob', pc(ora.prob));
+    v('live-barra-noi').forEach((el) => el.setAttribute('width', (ora.prob * 100).toFixed(1)));
+    v('live-barra-loro').forEach((el) => {
+      el.setAttribute('x', (ora.prob * 100).toFixed(1));
+      el.setAttribute('width', ((1 - ora.prob) * 100).toFixed(1));
+    });
+    const pesoPc = Math.round(ora.peso * 100);
+    scrivi(
+      'live-spiega',
+      finita
+        ? 'Tempo finito: la stima coincide con il punteggio inserito (se è pari si va al supplementare).'
+        : `Per i ${f1(ora.restanti).replace(',0', '')} minuti che mancano conta per il ${pesoPc}% il ritmo visto finora e per il ${100 - pesoPc}% la stima di prima della partita (${dati.rif.breve} ${Math.round(pre.noi)}–${Math.round(pre.loro)}, ${pc(pre.prob)}). È una stima, non un pronostico.`,
+    );
+    const tb = $('[data-v="live-storia"]', radice);
+    if (!tb) return;
+    const righe: HTMLTableRowElement[] = [];
+    const prima = document.createElement('tr');
+    const th0 = document.createElement('th');
+    th0.scope = 'row';
+    th0.textContent = 'Prima della palla a due';
+    prima.append(th0, cella(`${Math.round(pre.noi)}–${Math.round(pre.loro)}`), cella(pc(pre.prob)));
+    righe.push(prima);
+    for (const r of inOrdine(stato.rilevazioni)) {
+      const x = stimaDopo(pre, r);
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = momento(r);
+      tr.append(th, cella(`${Math.round(x.noi)}–${Math.round(x.loro)}`), cella(pc(x.prob)));
+      righe.push(tr);
+    }
+    tb.replaceChildren(...righe);
+  };
+
   function disegna(): void {
     mostraPrepartita();
     const p = partita();
@@ -199,20 +271,7 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
     }
     const tb = $('[data-v="parziali"]', radice);
     if (tb) righeParziali(tb, parziali(stato.rilevazioni));
-
-    // giocatori
-    let somma = 0;
-    for (const riga of $$('[data-giocatore]', radice)) {
-      const g = dati.giocatori.find((x) => x.id === riga.dataset.giocatore);
-      const pt = stato.punti[riga.dataset.giocatore!] ?? 0;
-      somma += pt;
-      const out = $('[data-v-g="punti"]', riga);
-      if (out) out.textContent = String(pt);
-      const sc = $('[data-v-g="scarto"]', riga);
-      if (sc) sc.textContent = pt ? `${conSegno(scarto(pt, g?.media ?? null))} sulla media` : 'non ha ancora segnato';
-      riga.classList.toggle('sopra', g?.media != null && pt > g.media);
-    }
-    scrivi('totale-giocatori', `Somma dei giocatori: ${somma}${u ? ` su ${u.noi} di squadra` : ''}`);
+    disegnaStima(p, u);
 
     // falli e sospensioni del quarto in corso
     scrivi('quarto-corrente', nomeQuarto(stato.quarto));
@@ -233,20 +292,13 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
     // riepilogo
     v('riepilogo').forEach((el) => (el.hidden = !stato.finita));
     if (stato.finita) {
-      const r = riepilogo(stato, dati.giocatori);
+      const r = riepilogo(stato);
       scrivi('r-finale', r.finale ? `${dati.rif.breve} ${r.finale.noi}–${r.finale.loro} ${avv}` : 'Nessun punteggio inserito');
       const tr = $('[data-v="r-parziali"]', radice);
       if (tr) righeParziali(tr, r.parziali);
-      const ol = $('[data-v="r-marcatori"]', radice);
-      ol?.replaceChildren(
-        ...r.marcatori.map((m) => {
-          const li = document.createElement('li');
-          li.textContent = `${m.nome}: ${m.punti} punti${m.scarto != null ? ` (${conSegno(m.scarto)} sulla media di ${f1(m.media)})` : ''}`;
-          return li;
-        }),
-      );
+      const pre = p.stima;
       const note = [
-        r.nonAttribuiti != null && r.nonAttribuiti > 0 ? `${r.nonAttribuiti} punti di squadra non attribuiti a un giocatore.` : '',
+        pre && r.finale ? `Prima della partita la stima era ${dati.rif.breve} ${Math.round(pre.noi)}–${Math.round(pre.loro)} ${avv}.` : '',
         `Falli di squadra: ${dati.rif.breve} ${r.falli.noi}, ${avv} ${r.falli.loro}.`,
         `Sospensioni: ${dati.rif.breve} ${r.timeout.noi}, ${avv} ${r.timeout.loro}.`,
         'Riepilogo dei dati inseriti a mano: il risultato ufficiale è quello della FIP.',

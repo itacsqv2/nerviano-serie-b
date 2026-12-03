@@ -1,0 +1,167 @@
+---
+/**
+ * Come funziona la stima statistica della pagina «Partita in corso» e quanto sbaglia (backtest «lascia fuori una partita»).
+ * Tutto calcolato in build da src/lib/previsioni.ts: se il modello non batte i metodi semplici, la pagina lo dice.
+ */
+import Base from '../../layouts/Base.astro';
+import { dati } from '../../lib/data.ts';
+import { f1, MENO } from '../../lib/formato.ts';
+import { url, urlPartita } from '../../lib/url.ts';
+import { partitePerModello, validazione } from '../../lib/previsioni-sito.ts';
+import { batte, K_QUOTA, LAMBDA, MINUTI_PRIOR, SIMULAZIONI, stimaModello, type ErroriMetodo } from '../../lib/previsioni.ts';
+
+const d = dati();
+const squadre = d.squadre.map((s) => s.slug);
+const modello = stimaModello(partitePerModello(d), squadre);
+const { base, conForma } = validazione(d);
+const pc = (v: number) => `${Math.round(v * 100)}%`;
+const conSegno = (v: number) => (Math.abs(v) < 0.05 ? '0,0' : `${v > 0 ? '+' : MENO}${f1(Math.abs(v))}`);
+const nome = (slug: string) => d.sq(slug).breve;
+
+const rating = modello
+  ? d.squadre
+      .map((s) => ({ slug: s.slug, attacco: modello.attacco.get(s.slug) ?? 0, difesa: modello.difesa.get(s.slug) ?? 0, partite: modello.partitePerSquadra.get(s.slug) ?? 0 }))
+      .sort((a, b) => b.attacco - b.difesa - (a.attacco - a.difesa))
+  : [];
+
+const metodi: { nome: string; spiega: string; e: ErroriMetodo | undefined; copertura?: number }[] = base ? [
+  { nome: 'Modello (quello usato)', spiega: 'attacco, difesa e campo, regolarizzati', e: base.modello, copertura: base.modello.copertura },
+  { nome: 'Modello con forma recente', spiega: 'come sopra, più le ultime 3 partite', e: conForma?.modello, copertura: conForma?.modello.copertura },
+  { nome: 'Media delle squadre', spiega: 'media tra punti fatti da una e subiti dall\'altra', e: base.squadre },
+  { nome: 'Media del girone', spiega: 'tutti segnano la media; vince chi gioca in casa', e: base.girone },
+] : [];
+const battuteGirone = base ? batte(base.modello, base.girone) : false;
+const battuteSquadre = base ? batte(base.modello, base.squadre) : false;
+const formaServe = base && conForma ? batte(conForma.modello, base.modello) : false;
+---
+<Base titolo="Come funziona la stima" sezione="segnapunti" descrizione="Come si calcola la stima statistica del punteggio nella pagina Partita in corso, e quanto sbaglia sulle partite già giocate.">
+  <header class="testa-pagina">
+    <p class="etichetta"><a href={url('/partita-in-corso/')}>Partita in corso</a> · onestà dei numeri</p>
+    <h1>Come funziona la stima</h1>
+    <p class="intro">Una stima statistica semplice, fatta solo con i risultati del girone e i punti dei giocatori già pubblicati qui. Non legge nient'altro e non sa nulla di infortuni, assenze o allenamenti: è un calcolo, non un pronostico.</p>
+    <span class="numero-fantasma" aria-hidden="true">±</span>
+  </header>
+
+  <section class="card verdetto" aria-labelledby="t-verdetto">
+    <h2 id="t-verdetto">In breve: quanto ci si può fidare</h2>
+    {!base ? (
+      <p>Ci sono ancora troppo poche partite giocate per misurare l'errore.</p>
+    ) : (
+      <>
+        <p class="nastro">{battuteGirone && battuteSquadre ? 'Il modello batte i metodi semplici' : 'Il modello per ora non batte i metodi semplici'}</p>
+        {battuteGirone && battuteSquadre ? (
+          <p>Sulle {base.partite} partite giocate il modello sbaglia meno dei due metodi semplici sia sul totale dei punti sia sullo scarto, e indovina almeno altrettanti vincitori.</p>
+        ) : (
+          <p>
+            Detto chiaramente: sulle {base.partite} partite giocate il modello <strong>non è migliore</strong> dei metodi semplici su tutto.
+            Sbaglia il totale dei punti di {f1(base.modello.totale)} in media (la media del girone {f1(base.girone.totale)}, la media delle squadre {f1(base.squadre.totale)}),
+            lo scarto finale di {f1(base.modello.margine)} punti (contro {f1(base.girone.margine)} e {f1(base.squadre.margine)})
+            e indovina il vincitore nel {pc(base.modello.vincitore)} dei casi, mentre «vince chi gioca in casa» ci prende nel {pc(base.girone.vincitore)}.
+            Con circa {Math.round((2 * base.partite) / squadre.length)} partite a squadra nessun metodo può fare molto meglio: le partite di questo girone sono equilibrate e il caso pesa tanto.
+          </p>
+        )}
+        <p>L'intervallo «8 volte su 10» ha contenuto il punteggio vero nel <strong>{pc(base.modello.copertura)}</strong> dei casi{base.modello.copertura < 0.75 ? ': è un po\' troppo stretto, quindi l\'incertezza vera è anche più grande di quella mostrata' : base.modello.copertura > 0.85 ? ': è un po\' largo, quindi prudente' : ': in linea con quanto promesso'}.</p>
+      </>
+    )}
+  </section>
+
+  {base && (
+    <section class="card" aria-labelledby="t-errori">
+      <h2 id="t-errori">Quanto sbaglia, partita per partita</h2>
+      <p>Prova «lascia fuori una partita»: per ognuna delle {base.partite} partite giocate si rifà tutto il calcolo senza quella partita e si confronta la stima con il risultato vero.
+        Usa anche le partite giocate dopo, quindi è un po' più ottimista di una vera stima fatta il giorno prima.</p>
+      <div class="tabella-scorre">
+        <table class="errori">
+          <caption class="sr-only">Errori medi sulle {base.partite} partite giocate</caption>
+          <thead><tr><th scope="col">Metodo</th><th scope="col" class="num">Totale</th><th scope="col" class="num">Scarto</th><th scope="col" class="num">Vincitore</th><th scope="col" class="num">Interv.</th></tr></thead>
+          <tbody>
+            {metodi.map((m) => m.e && (
+              <tr class:list={{ usato: m.nome.startsWith('Modello (') }}>
+                <th scope="row">{m.nome}<span class="nota">{m.spiega}</span></th>
+                <td class="num">{f1(m.e.totale)}</td>
+                <td class="num">{f1(m.e.margine)}</td>
+                <td class="num">{pc(m.e.vincitore)}</td>
+                <td class="num">{m.copertura != null ? pc(m.copertura) : '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="nota"><strong>Totale</strong> e <strong>scarto</strong>: errore medio in punti sul totale della partita e sulla differenza finale (più basso è meglio). <strong>Vincitore</strong>: quante volte ha indicato la squadra che poi ha vinto. <strong>Interv.</strong>: quante volte il punteggio vero è caduto nell'intervallo «8 volte su 10».</p>
+      <p class="nota">La forma recente {formaServe ? 'migliorerebbe le stime, ma è ancora spenta finché non lo conferma un campione più grande' : "non migliora le stime su tutto (meglio su una cosa, peggio su un'altra): per questo nel calcolo vale zero"}.</p>
+      <details class="dati-grafico">
+        <summary>Tutte le {base.partite} partite</summary>
+        <div class="tabella-scorre">
+          <table>
+            <caption class="sr-only">Stima del modello, stima con le medie delle squadre e risultato vero di ogni partita</caption>
+            <thead><tr><th scope="col">Partita</th><th scope="col" class="num">Risultato</th><th scope="col" class="num">Modello</th><th scope="col" class="num">Medie squadre</th></tr></thead>
+            <tbody>
+              {base.righe.map((r) => (
+                <tr>
+                  <th scope="row"><a href={urlPartita(r.id)}>{nome(r.casa)}–{nome(r.ospite)}</a></th>
+                  <td class="num">{r.vero[0]}–{r.vero[1]}</td>
+                  <td class="num">{Math.round(r.modello[0])}–{Math.round(r.modello[1])}</td>
+                  <td class="num">{Math.round(r.squadre[0])}–{Math.round(r.squadre[1])}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  )}
+
+  <section class="card metodo" aria-labelledby="t-metodo">
+    <h2 id="t-metodo">Il calcolo, in parole semplici</h2>
+    <ol>
+      <li><strong>Punti attesi</strong> di una squadra = media del girone + il suo voto di attacco + il voto di difesa dell'avversaria ± metà del vantaggio di giocare in casa.
+        Un voto di attacco di +3 vuol dire «segna 3 punti più della media»; un voto di difesa di +3 vuol dire «ne concede 3 più della media».</li>
+      <li><strong>Voti tirati verso la media.</strong> Con poche partite una vittoria larga conterebbe troppo. Ogni voto viene quindi «tirato» verso zero come se ogni squadra avesse anche {LAMBDA} partite in più giocate esattamente nella media
+        (regressione ridge). Più partite si giocano, meno conta questa spinta. Il valore {LAMBDA} è stato scelto prima di guardare gli errori, per non adattarlo ai dati.</li>
+      <li><strong>Incertezza.</strong> Quanto i risultati veri si sono allontanati dalle stime finora (scarto tipico {modello ? `di circa ${f1(modello.sigma)} punti a squadra` : 'non ancora calcolabile'}) dà la larghezza dell'intervallo.</li>
+      <li><strong>Probabilità di vittoria.</strong> Si simulano {SIMULAZIONI.toLocaleString('it-IT')} partite con quei punti attesi e quell'incertezza e si conta quante ne vince ognuna (un pari ai 40' vale metà: si va al supplementare).
+        Il generatore casuale ha un seme fisso: stessi dati, stessi numeri.</li>
+      <li><strong>Durante la partita</strong> i punti che mancano si stimano mescolando il ritmo previsto e quello reale: il reale pesa minuti giocati ÷ (minuti giocati + {MINUTI_PRIOR}), cioè la metà a fine primo tempo, due terzi a fine partita. L'incertezza cala con i minuti che restano.</li>
+      <li><strong>Chi segna di più.</strong> Per ogni giocatore la quota dei punti di squadra segnati finora, tirata verso la quota tipica come se avesse {K_QUOTA} partite in più nella media, e la frequenza con cui è stato a referto.
+        Si usano solo i punti già pubblicati nelle schede; chi è nascosto dal sito non compare.</li>
+    </ol>
+    <p class="nota">Niente intelligenza artificiale e niente modelli complessi: con così pochi dati imparerebbero il caso, e non si potrebbe spiegare perché dicono quello che dicono.</p>
+  </section>
+
+  {modello && (
+    <section class="card" aria-labelledby="t-voti">
+      <h2 id="t-voti">I voti di oggi</h2>
+      <p>Media del girone <strong>{f1(modello.media)}</strong> punti a squadra · vantaggio di giocare in casa <strong>{conSegno(modello.campo)}</strong> punti di scarto · da {modello.partite} partite.</p>
+      <div class="tabella-scorre">
+        <table>
+          <caption>Voti di attacco e difesa (in punti rispetto alla media; per la difesa, meno è meglio)</caption>
+          <thead><tr><th scope="col">Squadra</th><th scope="col" class="num">Partite</th><th scope="col" class="num">Attacco</th><th scope="col" class="num">Difesa</th><th scope="col" class="num">Saldo</th></tr></thead>
+          <tbody>
+            {rating.map((r) => (
+              <tr class:list={{ noi: r.slug === d.rif }}>
+                <th scope="row">{nome(r.slug)}</th>
+                <td class="num">{r.partite}</td>
+                <td class="num">{conSegno(r.attacco)}</td>
+                <td class="num">{conSegno(r.difesa)}</td>
+                <td class="num">{conSegno(r.attacco - r.difesa)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  <p><a href={url('/partita-in-corso/')}>← Torna alla partita in corso</a></p>
+</Base>
+
+<style>
+  .card { margin-bottom: 1.25rem; }
+  .card h2 { margin-top: 0; }
+  .verdetto .nastro { margin: 0 0 0.75rem; }
+  th .nota { display: block; font-weight: 400; }
+  .errori th[scope='row'] { min-width: 9rem; }
+  tr.usato th, tr.usato td { font-weight: 700; }
+  tr.noi th { color: var(--accento-testo); }
+  .metodo ol { padding-left: 1.3rem; display: grid; gap: 0.6rem; }
+</style>

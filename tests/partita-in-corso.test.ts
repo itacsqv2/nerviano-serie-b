@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  aggiungiPunti, bonus, cambiaContatore, controllaRilevazione, frazione, minutiGiocati, nomeQuarto, normalizzaStato,
+  bonus, cambiaContatore, controllaRilevazione, frazione, minutiGiocati, nomeQuarto, normalizzaStato,
   parziali, proiezione, riepilogo, ritmo, scarto, statoVuoto, stimaSulleMedie, timeoutDisponibili, ultima,
 } from '../src/lib/partita-in-corso.ts';
 
@@ -81,6 +81,7 @@ describe('partita in corso: falli e sospensioni (FIBA)', () => {
 describe('partita in corso: stato salvato e riepilogo', () => {
   it('non si fida di ciò che trova in localStorage', () => {
     expect(normalizzaStato(null)).toEqual(statoVuoto());
+    expect(normalizzaStato({ versione: 3 })).toEqual(statoVuoto());
     expect(normalizzaStato({ versione: 2 })).toEqual(statoVuoto());
     const s = normalizzaStato({
       versione: 1, partita: '<script>', quarto: 3, finita: 'sì',
@@ -91,23 +92,21 @@ describe('partita in corso: stato salvato e riepilogo', () => {
     expect(s.quarto).toBe(3);
     expect(s.finita).toBe(false);
     expect(s.rilevazioni).toEqual([{ quarto: 1, minuto: 10, noi: 20, loro: 18 }]);
-    expect(s.punti).toEqual({ 14016: 12, 15: 0 });
+    // migrazione dalla versione 1: i punti dei giocatori si scartano, il resto resta
+    expect(s.versione).toBe(2);
+    expect('punti' in s).toBe(false);
     expect(s.falli).toEqual({ noi: [1, 2, 0, 0], loro: [0, 0, 0, 0] });
     expect(s.timeout).toEqual({ noi: [0, 0], loro: [0, 0] });
   });
   it('riassume la partita', () => {
     let s = statoVuoto('000517');
-    s = { ...s, rilevazioni: [{ quarto: 4, minuto: 10, noi: 81, loro: 68 }], falli: { noi: [2, 3, 1, 4], loro: [1, 1, 2, 5] } };
-    s = aggiungiPunti(aggiungiPunti(aggiungiPunti(s, '1', 3), '1', 2), '2', 12);
-    s = aggiungiPunti(s, '3', -2);
-    const r = riepilogo(s, [
-      { id: '1', nome: 'Rossi', media: 4.5 },
-      { id: '2', nome: 'Bianchi', media: 16.3 },
-      { id: '3', nome: 'Verdi', media: null },
-    ]);
-    expect(r.marcatori.map((m) => [m.nome, m.punti, m.scarto])).toEqual([['Bianchi', 12, -4.3], ['Rossi', 5, 0.5]]);
-    expect(r.puntiGiocatori).toBe(17);
-    expect(r.nonAttribuiti).toBe(64);
+    s = { ...s, rilevazioni: [{ quarto: 4, minuto: 10, noi: 81, loro: 68 }, { quarto: 2, minuto: 10, noi: 40, loro: 30 }], falli: { noi: [2, 3, 1, 4], loro: [1, 1, 2, 5] } };
+    s = cambiaContatore(s, 'timeout', 'loro', 1);
+    const r = riepilogo(s);
+    expect(r.finale).toEqual({ quarto: 4, minuto: 10, noi: 81, loro: 68 });
+    expect(r.parziali.map((q) => [q.noi, q.loro])).toEqual([[40, 30], [41, 38]]);
     expect(r.falli).toEqual({ noi: 10, loro: 9 });
+    expect(r.timeout).toEqual({ noi: 0, loro: 1 });
+    expect(riepilogo(statoVuoto()).finale).toBeNull();
   });
 });
