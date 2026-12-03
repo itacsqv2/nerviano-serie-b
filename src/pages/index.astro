@@ -28,10 +28,11 @@ const aggiornato = [d.meta.fonti.fip.aggiornato, d.meta.fonti.playbasket.aggiorn
 const nomeRif = d.sq(d.rif).breve;
 ---
 <Base titolo="Home" sezione="home">
-  <section class="apertura">
+  <section class="apertura parquet">
+    <div class="campo-linee" aria-hidden="true"><span class="area"></span><span class="arco"></span><span class="lunetta"></span></div>
     <div class="titolo">
       <p class="etichetta">Serie B Interregionale · Conference Nord · Girone A · {d.stagione.stagione}</p>
-      <h1>Forza {nomeRif}</h1>
+      <h1><span class="forza">Forza</span> {nomeRif}</h1>
       <p class="sintesi">
         {nomeRif} è <strong>{ordinale(pos)}</strong> con {r.riga.v} {plurale(r.riga.v, 'vittoria', 'vittorie')} e {r.riga.p} {plurale(r.riga.p, 'sconfitta', 'sconfitte')}.
         {r.prossima?.partita && r.prossima.avversaria
@@ -40,27 +41,27 @@ const nomeRif = d.sq(d.rif).breve;
       </p>
       <p class="nota">Dati aggiornati al <time datetime={aggiornato}>{dataEstesa(aggiornato)}</time>{ufficiosiRif && ', compresi i risultati non ancora omologati (*)'}.</p>
     </div>
-    <div class="tabellone" data-prossima={r.prossima ? `prossima-g${r.prossima.giornata}` : ''}>
+    <div class="tabellone led" data-prossima={r.prossima ? `prossima-g${r.prossima.giornata}` : ''}>
       <ProssimaPartita g={r.prossima} />
     </div>
   </section>
   {r.daGiocare.map((g) => <template id={`prossima-g${g.giornata}`}><ProssimaPartita g={g} /></template>)}
   <script type="application/json" id="calendario-rif" set:html={JSON.stringify(prossime)} />
 
-  <section class="kpi" aria-label="Numeri chiave">
-    <div class="card">
+  <section class="kpi-led led" aria-label="Numeri chiave">
+    <div>
       <span class="etichetta">Posizione in classifica</span>
-      <span class="valore">{ordinale(pos)}</span>
+      <span class="valore cifre">{ordinale(pos)}</span>
       <span class="sotto">{r.riga.zona && <span class:list={['zona', `zona-${r.riga.zona.toLowerCase()}`]}>{r.riga.zona}</span>} su {r.squadre} squadre</span>
     </div>
-    <div class="card">
+    <div>
       <span class="etichetta">Vinte e perse</span>
-      <span class="valore">{punteggio(r.riga.v, r.riga.p)}</span>
+      <span class="valore cifre">{punteggio(r.riga.v, r.riga.p)}</span>
       <span class="sotto">{r.riga.punti} punti in classifica · {r.giocate} {plurale(r.giocate, 'partita giocata', 'partite giocate')}</span>
     </div>
-    <div class="card">
+    <div>
       <span class="etichetta">Punti segnati a partita</span>
-      <span class="valore">{f1(r.mediaFatti)}</span>
+      <span class="valore cifre ciano">{f1(r.mediaFatti)}</span>
       <span class="sotto">{f1(r.mediaSubiti)} subiti a partita</span>
     </div>
   </section>
@@ -158,29 +159,32 @@ const nomeRif = d.sq(d.rif).breve;
 </Base>
 
 <style>
-  /* apertura: titolo a sinistra, tabellone della prossima partita a destra (sotto, sui telefoni) */
-  .apertura { display: grid; gap: 1.25rem 2rem; align-items: center; margin-bottom: 1.25rem; }
-  @media (min-width: 56rem) { .apertura { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
-  .apertura h1 { margin: 0.25rem 0 0.6rem; font-size: clamp(2.6rem, 7vw, 4.5rem); line-height: 0.95; }
-  .sintesi { font-size: 1.15rem; max-width: 40rem; color: var(--inchiostro); }
-
-  .tabellone {
+  /* apertura: metà campo in parquet, con area dipinta, arco dei tre punti e lunetta; tabellone LED sopra */
+  .apertura {
     position: relative; overflow: hidden; isolation: isolate;
-    background: var(--testata-sfondo); color: var(--testata-testo);
-    border-radius: var(--raggio); border-bottom: 4px solid var(--accento);
-    padding: 1.25rem 1.25rem 1.4rem;
+    display: grid; gap: 1.5rem 2rem; align-items: center; margin-bottom: 1rem;
+    padding: clamp(1.25rem, 4vw, 2.5rem); border-radius: var(--raggio);
+    box-shadow: inset 0 0 0 4px var(--linea-campo);
   }
-  @media (min-width: 40rem) { .tabellone { padding: 1.5rem 1.75rem 1.6rem; } }
-  /* linee del campo (arco dei tre punti e lunetta) disegnate con i soli token, senza immagini */
-  .tabellone::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-    background:
-      radial-gradient(circle at 100% 100%, transparent 0 4rem, var(--testata-bordo) 4rem calc(4rem + 2px), transparent calc(4rem + 2px)),
-      radial-gradient(circle at 100% 100%, transparent 0 8.5rem, var(--testata-bordo) 8.5rem calc(8.5rem + 2px), transparent calc(8.5rem + 2px));
-  }
-  .tabellone :focus-visible { outline-color: var(--testata-testo); }
+  @media (min-width: 58rem) { .apertura { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); min-height: 24rem; } }
+  .campo-linee { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+  .campo-linee span { position: absolute; display: block; }
+  /* area dei tre secondi, attaccata al lato destro */
+  .area { right: 0; top: 50%; width: 30%; height: 42%; transform: translateY(-50%); background: var(--vernice); border: 4px solid var(--linea-campo); border-right: 0; opacity: 0.92; }
+  .lunetta { right: calc(30% - 4.5rem); top: 50%; width: 9rem; height: 9rem; transform: translateY(-50%); border: 4px solid var(--linea-campo); border-radius: 50%; }
+  .arco { right: -26rem; top: 50%; width: 52rem; height: 52rem; transform: translateY(-50%); border: 4px solid var(--linea-campo); border-radius: 50%; }
+  @media (max-width: 58rem) { .area, .lunetta { display: none; } .arco { right: -34rem; } }
+  .apertura .etichetta { color: var(--testo); }
+  .apertura h1 { margin: 0.35rem 0 0.75rem; font-size: clamp(3.4rem, 10vw, 7rem); color: var(--inchiostro); }
+  .forza { display: block; font-size: 0.45em; letter-spacing: 0.08em; }
+  .sintesi { font-size: 1.15rem; max-width: 36rem; color: var(--inchiostro); font-weight: 500; }
+  .apertura .nota { color: var(--testo); }
 
-  .kpi { margin-bottom: 1.5rem; }
+  .tabellone { padding: 1.25rem 1.25rem 1.4rem; box-shadow: 0 18px 40px -18px var(--inchiostro); }
+  @media (min-width: 40rem) { .tabellone { padding: 1.5rem 1.75rem 1.6rem; } }
+
+  .kpi-led { margin-bottom: 1.5rem; }
+  .kpi-led :global(.zona) { color: var(--led); }
 
   .striscia { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); }
   .cella {
@@ -194,7 +198,7 @@ const nomeRif = d.sq(d.rif).breve;
   .cella .g { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--testo-2); }
   .cella .avv { font-weight: 600; color: var(--inchiostro); line-height: 1.2; overflow-wrap: anywhere; }
   .cella.riposo .avv { color: var(--testo-2); font-weight: 400; }
-  .cella .ris { margin-top: auto; font-family: var(--font-titoli); font-weight: 700; font-size: 1.15rem; color: var(--inchiostro); font-variant-numeric: tabular-nums; text-decoration: none; }
+  .cella .ris { margin-top: auto; font-family: var(--font-titoli); font-weight: 900; font-size: 1.35rem; color: var(--inchiostro); font-variant-numeric: tabular-nums; text-decoration: none; }
   .cella a.ris:hover, .cella a.ris:focus-visible { text-decoration: underline; }
   .cella .quando { font-family: var(--font-testo); font-weight: 400; font-size: 0.8rem; color: var(--testo-2); }
   .campione { display: inline-block; width: 1rem; height: 0.8rem; border: 1px solid var(--bordo-forte); border-radius: 2px; }
@@ -206,7 +210,7 @@ const nomeRif = d.sq(d.rif).breve;
   .ultimo { display: flex; gap: 0.75rem; align-items: flex-start; padding-block: 0.6rem; border-top: 1px solid var(--bordo); }
   .ultimo:first-child { border-top: 0; }
   .ultimo p { margin: 0; }
-  .punteggio { font-family: var(--font-titoli); font-size: 1.3rem; font-weight: 700; }
+  .punteggio { font-family: var(--font-titoli); font-size: 1.5rem; font-weight: 800; }
   .punteggio a { color: var(--inchiostro); text-decoration: none; }
   .punteggio a:hover, .punteggio a:focus-visible { text-decoration: underline; }
 
@@ -222,9 +226,9 @@ const nomeRif = d.sq(d.rif).breve;
 
   /* un solo ingresso orchestrato al caricamento: le sezioni salgono una dopo l'altra */
   @media (prefers-reduced-motion: no-preference) {
-    .apertura .titolo, .tabellone, .kpi, .sezione, .griglia-larga { animation: sale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    .apertura .titolo, .tabellone, .kpi-led, .sezione, .griglia-larga { animation: sale 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
     .tabellone { animation-delay: 0.08s; }
-    .kpi { animation-delay: 0.16s; }
+    .kpi-led { animation-delay: 0.16s; }
     .sezione, .griglia-larga { animation-delay: 0.24s; }
   }
   @keyframes sale { from { opacity: 0; transform: translateY(0.75rem); } }

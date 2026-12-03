@@ -2,8 +2,9 @@
 import '@fontsource/barlow/latin-400.css';
 import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow/latin-700.css';
-import '@fontsource/barlow-condensed/latin-600.css';
-import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/big-shoulders-display/latin-700';
+import '@fontsource/big-shoulders-display/latin-800';
+import '@fontsource/big-shoulders-display/latin-900';
 import '../styles/global.css';
 import { dati } from '../lib/data.ts';
 import { url } from '../lib/url.ts';
@@ -40,7 +41,7 @@ const aggiornato = [d.meta.fonti.fip.aggiornato, d.meta.fonti.playbasket.aggiorn
     <meta name="description" content={desc} />
     {!d.sito.indicizzabile && <meta name="robots" content="noindex, nofollow" />}
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#12203a" />
+    <meta name="theme-color" content="#0c0b0f" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     {d.sito.indicizzabile && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
@@ -108,25 +109,32 @@ const aggiornato = [d.meta.fonti.fip.aggiornato, d.meta.fonti.playbasket.aggiorn
 </html>
 
 <style>
-  .testata { background: var(--testata-sfondo); color: var(--testata-testo); border-bottom: 4px solid var(--accento); }
-  .testata-riga { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-block: 0.9rem 0.5rem; }
-  .marchio { display: inline-flex; align-items: center; gap: 0.7rem; color: inherit; text-decoration: none; }
-  .marchio :global(svg) { width: 2.4rem; height: 2.4rem; flex: none; }
-  .marchio-testo { display: flex; flex-direction: column; }
-  .marchio-nome { font-family: var(--font-titoli); font-weight: 700; font-size: 1.6rem; text-transform: uppercase; letter-spacing: 0.04em; line-height: 1; }
-  .marchio-sotto { font-size: 0.8rem; color: var(--testata-testo-2); }
-  .menu ul { display: flex; gap: 0.25rem; list-style: none; margin: 0; padding: 0 0 0.25rem; overflow-x: auto; scrollbar-width: thin; }
-  .menu a {
-    display: block; padding: 0.55rem 0.7rem; color: var(--testata-testo); text-decoration: none; white-space: nowrap;
-    font-family: var(--font-titoli); font-size: 1.1rem; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase;
-    border-bottom: 3px solid transparent;
+  /* testata: l'arena al buio, con la striscia LED ambra sotto */
+  .testata { position: relative; background: var(--testata-sfondo); color: var(--testata-testo); }
+  .testata::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--testata-accento);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--testata-accento) 60%, transparent);
   }
-  .menu a:hover { border-bottom-color: var(--testata-testo-2); }
-  .menu a[aria-current='page'] { border-bottom-color: var(--accento); }
+  .testata-riga { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-block: 0.9rem 0.4rem; }
+  .marchio { display: inline-flex; align-items: center; gap: 0.75rem; color: inherit; text-decoration: none; }
+  .marchio :global(svg) { width: 2.6rem; height: 2.6rem; flex: none; }
+  .marchio-testo { display: flex; flex-direction: column; }
+  .marchio-nome { font-family: var(--font-titoli); font-weight: 900; font-size: 2rem; text-transform: uppercase; letter-spacing: 0.02em; line-height: 0.9; }
+  .marchio-sotto { font-size: 0.78rem; letter-spacing: 0.04em; color: var(--testata-testo-2); margin-top: 0.15rem; }
+  .menu ul { display: flex; gap: 0.15rem; list-style: none; margin: 0; padding: 0 0 0.6rem; overflow-x: auto; scrollbar-width: thin; }
+  .menu a {
+    display: block; padding: 0.35rem 0.7rem; color: var(--testata-testo); text-decoration: none; white-space: nowrap;
+    font-family: var(--font-titoli); font-size: 1.2rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase;
+    border-radius: var(--raggio-piccolo); border: 1px solid transparent;
+  }
+  .menu a:hover { border-color: var(--testata-bordo); }
+  .menu a[aria-current='page'] { color: var(--testata-accento); border-color: var(--testata-accento); box-shadow: inset 0 0 12px color-mix(in srgb, var(--testata-accento) 25%, transparent); }
   .menu a:focus-visible, .marchio:focus-visible { outline-color: var(--testata-testo); }
   .cerca { position: relative; flex: 0 1 16rem; }
   @media (max-width: 40rem) { .cerca { flex-grow: 1; } }
-  .cerca input { width: 100%; background: var(--superficie); }
+  .cerca input { width: 100%; background: var(--testata-superficie); color: var(--testata-testo); border-color: var(--testata-bordo); }
+  .cerca input::placeholder { color: var(--testata-testo-2); }
+  .cerca input:focus-visible { outline-color: var(--testata-accento); }
   .cerca-risultati {
     position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 0.25rem); margin: 0; padding: 0.25rem; list-style: none;
     background: var(--superficie); border: 1px solid var(--bordo-forte); border-radius: var(--raggio); max-height: 20rem; overflow-y: auto;
@@ -135,17 +143,17 @@ const aggiornato = [d.meta.fonti.fip.aggiornato, d.meta.fonti.playbasket.aggiorn
   .cerca-risultati :global(a:hover), .cerca-risultati :global([aria-selected='true'] a) { background: var(--superficie-2); }
   .cerca-risultati :global(.nota) { display: block; font-size: 0.8rem; }
   main:focus { outline: none; }
+  /* piede: di nuovo l'arena, con cerchio di centrocampo e linea di metà campo */
   .piede {
-    position: relative; overflow: hidden; isolation: isolate;
-    background: var(--superficie-2); border-top: 1px solid var(--bordo); padding-block: 1.5rem; font-size: 0.92rem; color: var(--testo-2);
+    position: relative; overflow: hidden; isolation: isolate; margin-top: 2rem;
+    background: var(--testata-sfondo); color: var(--testata-testo-2); padding-block: 2rem; font-size: 0.92rem;
   }
-  /* cerchio di centrocampo e linea di metà campo, appena accennati (solo token, niente immagini) */
   .piede::before {
-    content: ''; position: absolute; z-index: -1; pointer-events: none; right: -4rem; top: 50%; width: 14rem; height: 14rem;
-    transform: translateY(-50%); border: 2px solid var(--bordo); border-radius: 50%;
+    content: ''; position: absolute; z-index: -1; pointer-events: none; right: -5rem; top: 50%; width: 16rem; height: 16rem;
+    transform: translateY(-50%); border: 2px solid var(--testata-bordo); border-radius: 50%;
   }
-  .piede::after {
-    content: ''; position: absolute; z-index: -1; pointer-events: none; right: 3rem; top: 0; bottom: 0; width: 2px; background: var(--bordo);
-  }
-  .piede strong { color: var(--testo); }
+  .piede::after { content: ''; position: absolute; z-index: -1; pointer-events: none; right: 3rem; top: 0; bottom: 0; width: 2px; background: var(--testata-bordo); }
+  .piede strong { color: var(--testata-testo); }
+  .piede a { color: var(--testata-accento); }
+  .piede :focus-visible { outline-color: var(--testata-testo); }
 </style>
