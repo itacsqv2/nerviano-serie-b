@@ -5,6 +5,7 @@ import Avatar from '../../components/Avatar.astro';
 import Squadra from '../../components/Squadra.astro';
 import Esito from '../../components/Esito.astro';
 import Scouting from '../../components/Scouting.astro';
+import Infografica from '../../components/Infografica.astro';
 import GraficoBarre, { type Barra } from '../../components/GraficoBarre.astro';
 import { dati } from '../../lib/data.ts';
 import type { Persona } from '../../lib/dataset.ts';
@@ -75,6 +76,8 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
       {!p.inRosa && <p class="avviso">Non è più nella rosa attuale su PlayBasket.</p>}
     </div>
   </header>
+
+  {!p.allenatore && <Infografica persona={p} />}
 
   {!p.allenatore && (
     <section class="sezione" aria-labelledby="t-stagione">
