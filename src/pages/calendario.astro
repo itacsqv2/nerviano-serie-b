@@ -29,6 +29,10 @@ const maxScarto = Math.max(1, ...scarti.map((x) => Math.abs(x ?? 0)));
 const h = (x: number) => Math.max(3, (Math.abs(x) / maxScarto) * MAXH);
 const larghezzaLinea = d.calendarioRif.length * PASSO;
 const vinte = scarti.filter((x) => x != null && x > 0).length;
+// la palla che saltella di giornata in giornata fino alla prossima partita (src/client/scena.ts)
+const iProssima = r.prossima ? d.calendarioRif.indexOf(r.prossima) : -1;
+const salti = iProssima > 0 ? d.calendarioRif.slice(0, iProssima + 1).map((_, i) => i * PASSO + PASSO / 2) : [];
+const TERRA = BASE - 9;
 const perse = scarti.filter((x) => x != null && x < 0).length;
 ---
 <Base titolo="Calendario" sezione="calendario" descrizione={`Calendario e risultati di ${nomeRif} e di tutte le partite del Girone A di Serie B Interregionale ${d.stagione.stagione}.`}>
@@ -63,6 +67,11 @@ const perse = scarti.filter((x) => x != null && x < 0).length;
               </g>
             );
           })}
+          {salti.length > 0 && (
+            <g class="palla-salti" aria-hidden="true" data-salti={JSON.stringify(salti)} data-terra={TERRA} data-alto={BASE - MAXH - 18}>
+      <g class="sx" transform={`translate(${salti.at(-1)} 0)`}><g class="sy" transform={`translate(0 ${TERRA})`}><circle class="sfera" r="7" /><path class="cuciture" d="M-7 0h14M0-7v14M-4.8-4.8c3 3 3 6.6 0 9.6M4.8-4.8c-3 3-3 6.6 0 9.6" /></g></g>
+            </g>
+          )}
         </svg>
       </div>
       <figcaption class="nota">Sopra la linea le vittorie, sotto le sconfitte: l'altezza è lo scarto di punti. Il cerchio ambra è la prossima partita.</figcaption>
@@ -170,6 +179,8 @@ const perse = scarti.filter((x) => x != null && x < 0).length;
   .linea-stagione .sigla { font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
   .linea-stagione .giornata-n { font-size: 12px; font-weight: 800; }
   .linea-stagione .prossima .sigla, .linea-stagione .prossima .giornata-n { fill: var(--accento-testo); }
+  .palla-salti .sfera { fill: var(--testata-accento); stroke: var(--testata-sfondo); stroke-width: 1.2; }
+  .palla-salti .cuciture { fill: none; stroke: var(--testata-sfondo); stroke-width: 1.2; }
   .fondo-campo figcaption { margin-top: 0.4rem; }
   tr.prossima th, tr.prossima td { font-weight: 600; }
   .passo { font: inherit; font-size: 1.2rem; min-width: 2.5rem; min-height: 2.5rem; border: 1px solid var(--bordo-forte); background: var(--superficie); color: var(--testo); border-radius: var(--raggio); cursor: pointer; }

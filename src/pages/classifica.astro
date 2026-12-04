@@ -7,6 +7,8 @@ import { dataEstesa } from '../lib/formato.ts';
 import { url } from '../lib/url.ts';
 import { urlFipPerGiornata } from '../lib/fonti.ts';
 import { classificaCorrente, ultimaGiornata } from '../lib/viste.ts';
+import { calcolaClassifica } from '../lib/classifica.ts';
+import { movimenti } from '../lib/spettacolo.ts';
 
 const d = dati();
 const ufficiosi = d.ufficiosi;
@@ -14,6 +16,11 @@ const elencoUfficiosi = ufficiosi.map((p) => `${d.sq(p.casa).breve}–${d.sq(p.o
 const zone = d.guida.zone;
 const ug = Math.max(1, ultimaGiornata(d));
 const rigaRif = classificaCorrente(d).find((r) => r.squadra === d.rif);
+// frecce-palla: posizioni rispetto alla classifica (omologata) della giornata precedente
+const precedente = ug > 1
+  ? calcolaClassifica(d.partite.filter((p) => p.giornata < ug), d.squadre.map((s) => s.slug), { stati: ['omologata'], penalizzazioni: d.correzioni.penalizzazioni, zone, nomi: d.nomi })
+  : [];
+const mov = precedente.length ? movimenti(precedente, d.classificaUfficiale) : undefined;
 ---
 <Base titolo="Classifica" sezione="classifica" descrizione={`Classifica ufficiale FIP del Girone A di Serie B Interregionale ${d.stagione.stagione}, con zone playoff, salvezza e playout.`}>
   <header class="testa-pagina">
@@ -30,7 +37,8 @@ const rigaRif = classificaCorrente(d).find((r) => r.squadra === d.rif);
       2 punti a vittoria; a pari punti contano gli scontri diretti, poi la differenza canestri.
       <a href={urlFipPerGiornata(d.stagione, ug)}>Vedi la fonte FIP</a>
     </p>
-    <TabellaClassifica righe={d.classificaUfficiale} titolo="Classifica ufficiale FIP" />
+    <TabellaClassifica righe={d.classificaUfficiale} titolo="Classifica ufficiale FIP" movimenti={mov} podio />
+    {mov && <p class="nota">Le palline accanto alla posizione: verde chi è salito, rossa chi è sceso rispetto alla {ug - 1}ª giornata (il numero dice di quante posizioni).</p>}
     <ul class="legenda zone" aria-label="Zone di classifica">
       {zone.map((z) => <li><span class:list={['zona', `zona-${z.zona.toLowerCase()}`]}>{z.zona}</span> {z.da === z.a ? `${z.da}ª` : `${z.da}ª–${z.a}ª`}</li>)}
     </ul>

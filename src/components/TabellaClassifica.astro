@@ -3,6 +3,7 @@
 import type { RigaClassifica } from '../lib/classifica.ts';
 import { dati } from '../lib/data.ts';
 import { segno } from '../lib/formato.ts';
+import { testoMovimento } from '../lib/spettacolo.ts';
 import Squadra from './Squadra.astro';
 
 interface Props {
@@ -10,12 +11,16 @@ interface Props {
   titolo: string;
   nota?: string;
   breve?: boolean;
+  /** posizioni guadagnate o perse rispetto alla giornata precedente: frecce-palla accanto alla posizione */
+  movimenti?: Map<string, number>;
+  /** il podio si accende quando la tabella entra nello schermo */
+  podio?: boolean;
 }
-const { righe, titolo, nota, breve = false } = Astro.props;
+const { righe, titolo, nota, breve = false, movimenti, podio = false } = Astro.props;
 const d = dati();
 const zonaCls = (z: string | null) => (z ? `zona-${z.toLowerCase()}` : '');
 ---
-<div class="tabella-scorre tabella-led led" tabindex="0" role="region" aria-label={titolo}>
+<div class="tabella-scorre tabella-led led" tabindex="0" role="region" aria-label={titolo} data-anima={podio || movimenti ? '' : undefined}>
   <table>
     <caption>{titolo}{nota && <span class="nota">{nota}</span>}</caption>
     <thead>
@@ -34,9 +39,19 @@ const zonaCls = (z: string | null) => (z ? `zona-${z.toLowerCase()}` : '');
     </thead>
     <tbody>
       {righe.map((r) => (
-        <tr class:list={{ noi: r.squadra === d.rif }}>
+        <tr class:list={{ noi: r.squadra === d.rif, podio: podio && r.posizione <= 3 }} data-accendi={podio && r.posizione <= 3 ? '' : undefined}>
           <td class:list={['pos', zonaCls(r.zona)]}>
             {r.posizione}<span class="sr-only">{r.zona ? `, zona ${r.zona.toLowerCase()}` : ''}</span>
+            {(() => {
+              const m = movimenti?.get(r.squadra);
+              if (m == null || m === 0) return null;
+              return (
+                <>
+                  <span class:list={['mov', m > 0 ? 'su' : 'giu']} aria-hidden="true"><svg viewBox="-8 -8 16 16"><circle r="7" /><path d={m > 0 ? 'M-3.5 1.5L0-2.5L3.5 1.5' : 'M-3.5-1.5L0 2.5L3.5-1.5'} /></svg>{Math.abs(m) > 1 && <span class="quante">{Math.abs(m)}</span>}</span>
+                  <span class="sr-only">, {testoMovimento(m)}</span>
+                </>
+              );
+            })()}
           </td>
           <th scope="row"><Squadra squadra={r.squadra} />{r.squadra === d.rif && <span class="tag accento">Noi</span>}</th>
           <td class="num"><strong class="cifre punti">{r.punti}</strong></td>
@@ -84,4 +99,20 @@ const zonaCls = (z: string | null) => (z ? `zona-${z.toLowerCase()}` : '');
   abbr { text-decoration: none; }
   /* posizione stretta e vicina al nome, con la barretta della zona a sinistra */
   .pos-th, td.pos { width: 1%; white-space: nowrap; text-align: center; padding-inline: 0.9rem 0.4rem; }
+  /* frecce-palla: chi sale ha la palla verde che punta su, chi scende la rossa che punta giù */
+  .mov { display: inline-flex; align-items: center; gap: 0.1rem; margin-left: 0.3rem; vertical-align: middle; font-size: 0.7rem; font-weight: 800; }
+  .mov svg { width: 0.95rem; height: 0.95rem; }
+  .mov path { fill: none; stroke: var(--led-sfondo); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .mov.su circle { fill: var(--led-su); }
+  .mov.giu circle { fill: var(--led-giu); }
+  .mov.su .quante { color: var(--led-su); }
+  .mov.giu .quante { color: var(--led-giu); }
+  /* il podio: le prime tre righe con il bordo ambra a sinistra */
+  .tabella-led tr.podio > :first-child { box-shadow: inset 3px 0 0 var(--led); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.animato) .mov.su svg { animation: mov-su 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.5s both; }
+    :global(.animato) .mov.giu svg { animation: mov-giu 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) 0.5s both; }
+  }
+  @keyframes mov-su { from { opacity: 0; transform: translateY(0.7rem) rotate(-180deg); } }
+  @keyframes mov-giu { from { opacity: 0; transform: translateY(-0.7rem) rotate(180deg); } }
 </style>

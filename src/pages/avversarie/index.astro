@@ -34,7 +34,7 @@ const tutti = d.playbasket ? marcatori(d) : [];
       const top = tutti.filter((p) => p.squadra === s.slug).slice(0, 3);
       const ex = d.playbasket ? d.persone.filter((p) => p.squadra === s.slug && p.inRosa && p.exNerviano) : [];
       return (
-        <li class="card squadra" data-prossima={prossima} data-classifica={riga.posizione} id={`squadra-${s.slug}`}>
+        <li class="card squadra" data-prossima={prossima} data-classifica={riga.posizione} id={`squadra-${s.slug}`} data-scena>
           <header class="testa">
             <svg class="banda" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true" focusable="false">
               {s.colori
@@ -110,4 +110,14 @@ const tutti = d.playbasket ? marcatori(d) : [];
   .top { margin: 0; padding-left: 1.2rem; }
   .top .tabulare { float: right; font-weight: 700; }
   .link { margin-top: auto !important; padding-top: 0.5rem; }
+  /* il badge entra in campo rotolando come un pallone, quando la card arriva sullo schermo (src/client/scena.ts) */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.scena-pronta) .squadra:not(.via) .testa :global(.badge) { opacity: 0; }
+    .squadra:global(.via) .testa :global(.badge) { animation: entra-in-campo 0.75s cubic-bezier(0.25, 1.25, 0.5, 1) both; }
+  }
+  @keyframes entra-in-campo {
+    from { opacity: 0; transform: translateX(-3rem) rotate(-300deg); }
+    60% { opacity: 1; }
+    to { opacity: 1; transform: none; }
+  }
 </style>

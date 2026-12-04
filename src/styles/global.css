@@ -276,6 +276,6 @@ html.anima-pronta [data-anima]:not(.animato) [data-accendi] { opacity: 0.15; }
   /* micro-interazioni: le card si sollevano appena, i pulsanti si schiacciano come un palleggio */
   .partite > .partita, .striscia .cella, .card.giocatore { transition: transform 0.18s ease-out; }
   .partite > .partita:hover, .partite > .partita:focus-within, .card.giocatore:hover, .striscia .cella:has(a):hover { transform: translateY(-2px); }
-  .segmenti button, .rigioca, button.ordina { transition: transform 0.12s ease-out; }
-  .segmenti button:active, .rigioca:active { transform: scale(0.95); }
+  .segmenti button, .tondo, button.ordina { transition: transform 0.12s ease-out; }
+  .segmenti button:active, .tondo:active { transform: scale(0.92); }
 }

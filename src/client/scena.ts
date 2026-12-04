@@ -3,13 +3,18 @@
  * le pagine restano ferme nella loro versione finale). Nessun attributo style: solo classi e Web Animations API
  * su transform e opacity.
  *
- * - [data-scena] (tiro, schiacciata): la classe .via fa partire l'animazione CSS quando la scena è sullo schermo;
- *   fuori dallo schermo la classe .fuori la mette in pausa. [data-rigioca="id"] la fa ripartire.
+ * - [data-scena] (tiro e inserti delle pagine): la classe .via fa partire l'animazione CSS quando la scena è
+ *   sullo schermo; fuori dallo schermo la classe .fuori la mette in pausa.
  * - .sezione e h2.linea: la linea del campo accanto al titolo si disegna quando il titolo entra nello schermo.
  * - [data-palette]: numeri del tabellone che girano come le palette di un tabellone meccanico.
  * - [data-palleggio]: il pallone del piede, da far palleggiare (easter egg).
+ * - [data-salti] (calendario): la palla saltella di giornata in giornata fino alla prossima partita.
+ * - [data-percorso] (guida): la palla percorre le tappe della strada verso la promozione.
  */
-import { fotogrammiPalette, messaggioPalleggi } from '../lib/spettacolo.ts';
+import { fotogrammiPalette, messaggioPalleggi, saltiPalla } from '../lib/spettacolo.ts';
+
+const PALLA_SVG =
+  '<svg viewBox="-8 -8 16 16"><circle class="sfera" r="7"/><path class="cuciture" d="M-7 0h14M0-7v14M-4.8-4.8c3 3 3 6.6 0 9.6M4.8-4.8c-3 3-3 6.6 0 9.6"/></svg>';
 
 const PASSO_PALETTA = 55;
 
@@ -53,6 +58,55 @@ function giraPalette(el: HTMLElement): void {
   setTimeout(avanti, 120);
 }
 
+/** Calendario: la palla parte dalla prima giornata e tocca ogni tacca fino alla prossima partita. */
+function saltella(g: SVGGElement): void {
+  const xs = JSON.parse(g.dataset.salti ?? '[]') as number[];
+  const sx = g.querySelector<SVGGElement>('.sx');
+  const sy = g.querySelector<SVGGElement>('.sy');
+  if (xs.length < 2 || !sx || !sy) return;
+  const { x, y } = saltiPalla(xs, Number(g.dataset.terra), Number(g.dataset.alto));
+  // circa un quinto di secondo per salto, al massimo tre secondi in tutto
+  const durata = Math.min(3000, xs.length * 200);
+  sx.animate(x, { duration: durata, fill: 'backwards' });
+  sy.animate(y, { duration: durata, fill: 'backwards' });
+}
+
+/** Guida: la palla rimbalza da una tappa all'altra; ogni tappa toccata si accende. */
+function percorri(ol: HTMLElement): void {
+  const tappe = [...ol.querySelectorAll<HTMLElement>('.ordine')];
+  if (tappe.length < 2) return;
+  const box = ol.getBoundingClientRect();
+  const palla = document.createElement('span');
+  palla.className = 'palla-percorso';
+  palla.setAttribute('aria-hidden', 'true');
+  palla.innerHTML = PALLA_SVG;
+  ol.append(palla);
+  const lato = palla.getBoundingClientRect().width;
+  // centro di ogni cerchio, in coordinate dell'elenco; la palla si appoggia sopra il cerchio
+  const punti = tappe.map((t) => {
+    const r = t.getBoundingClientRect();
+    return { x: r.left - box.left + r.width / 2 - lato / 2, y: r.top - box.top - lato * 0.7 };
+  });
+  const passo = 650;
+  const k: Keyframe[] = [];
+  punti.forEach((p, i) => {
+    k.push({ offset: i / (punti.length - 1), transform: `translate(${p.x}px, ${p.y}px)`, easing: 'cubic-bezier(0.33, 0.66, 0.66, 1)' });
+    const q = punti[i + 1];
+    if (q) {
+      const alto = Math.min(p.y, q.y) - 30;
+      k.push({ offset: (i + 0.5) / (punti.length - 1), transform: `translate(${(p.x + q.x) / 2}px, ${alto}px)`, easing: 'cubic-bezier(0.33, 0, 0.66, 0.34)' });
+    }
+  });
+  const durata = passo * (punti.length - 1);
+  palla.animate(k, { duration: durata, fill: 'forwards' });
+  tappe.forEach((t, i) => {
+    setTimeout(() => {
+      t.classList.add('toccata');
+      t.animate([{ transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(0.3, 1.6, 0.5, 1)' });
+    }, i * passo);
+  });
+}
+
 function attivaPalleggio(): void {
   for (const b of document.querySelectorAll<HTMLButtonElement>('[data-palleggio]')) {
     const palla = b.querySelector<SVGElement>('svg');
@@ -89,6 +143,8 @@ export function attivaScene(): void {
   const scene = [...document.querySelectorAll<HTMLElement>('[data-scena]')];
   const titoli = [...document.querySelectorAll<HTMLElement>('.sezione, h2.linea')];
   const palette = [...document.querySelectorAll<HTMLElement>('[data-palette]')];
+  const salti = [...document.querySelectorAll<SVGGElement>('[data-salti]')];
+  const percorsi = [...document.querySelectorAll<HTMLElement>('[data-percorso]')];
 
   const unaVolta = new IntersectionObserver(
     (voci) => {
@@ -97,12 +153,26 @@ export function attivaScene(): void {
         unaVolta.unobserve(v.target);
         const el = v.target as HTMLElement;
         if (el.hasAttribute('data-palette')) giraPalette(el);
+        else if (el.hasAttribute('data-salti')) saltella(el as unknown as SVGGElement);
+        else if (el.hasAttribute('data-percorso')) percorri(el);
         else el.classList.add('via');
       }
     },
     { threshold: 0.1 },
   );
-  for (const el of [...titoli, ...palette]) unaVolta.observe(el);
+  for (const el of [...titoli, ...palette, ...(salti as unknown as HTMLElement[])]) unaVolta.observe(el);
+  // il percorso parte quando se ne vede buona parte
+  const percorso = new IntersectionObserver(
+    (voci) => {
+      for (const v of voci) {
+        if (!v.isIntersecting) continue;
+        percorso.unobserve(v.target);
+        percorri(v.target as HTMLElement);
+      }
+    },
+    { threshold: 0.6 },
+  );
+  for (const el of percorsi) percorso.observe(el);
 
   // le scene partono quando se ne vede buona parte, e restano in pausa mentre sono fuori dallo schermo
   const visibili = new IntersectionObserver(
@@ -116,14 +186,4 @@ export function attivaScene(): void {
     { threshold: [0, 0.5] },
   );
   for (const s of scene) visibili.observe(s);
-
-  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-rigioca]')) {
-    b.addEventListener('click', () => {
-      const s = document.getElementById(b.dataset.rigioca!);
-      if (!s) return;
-      s.classList.remove('via');
-      void s.getBoundingClientRect(); // ricalcolo: senza, l'animazione CSS non riparte
-      s.classList.add('via');
-    });
-  }
 }

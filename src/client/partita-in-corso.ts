@@ -11,6 +11,7 @@ import {
   type Lato, type Parziale, type Rilevazione, type Stato,
 } from '../lib/partita-in-corso.ts';
 import { simula, stimaInCorso } from '../lib/previsioni.ts';
+import { quartoVinto } from '../lib/spettacolo.ts';
 
 /** Simulazioni nel browser a ogni punteggio: meno che in build, bastano per l'ordine del punto percentuale. */
 const SIMULAZIONI_BROWSER = 4000;
@@ -131,9 +132,26 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
     if (errore) return;
     // a fine quarto si passa al successivo, così falli e sospensioni seguono la partita
     const prossimo = nuova.minuto >= durataQuarto(nuova.quarto) && nuova.quarto < 6 ? nuova.quarto + 1 : nuova.quarto;
+    const prima = stato.rilevazioni;
     cambia({ ...stato, rilevazioni: [...stato.rilevazioni, nuova], quarto: Math.max(stato.quarto, nuova.quarto), finita: false });
+    festeggia(quartoVinto(prima, stato.rilevazioni));
     if (prossimo !== nuova.quarto) scegliQuarto(prossimo);
   });
+
+  // esultanza sobria: un quarto appena chiuso con Nerviano avanti nel parziale (il canestro con «ciuff» e una riga)
+  function festeggia(q: { quarto: number; scarto: number } | null): void {
+    const box = $<HTMLElement>('[data-v="festa-quarto"]', radice);
+    if (!box) return;
+    box.hidden = !q;
+    if (!q) return;
+    scrivi('festa-testo', `${nomeQuarto(q.quarto)} vinto da ${dati.rif.breve}: +${q.scarto}`);
+    const tiro = $<HTMLElement>('.tiro', box);
+    if (tiro) {
+      tiro.classList.remove('via');
+      void tiro.getBoundingClientRect();
+      tiro.classList.add('via');
+    }
+  }
 
   // ---------------------------------------------------------------- pulsanti
   radice.addEventListener('click', (e) => {

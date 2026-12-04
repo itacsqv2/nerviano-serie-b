@@ -6,6 +6,7 @@
  * Le stime statistiche (src/lib/previsioni.ts) si calcolano in build con seme fisso: senza JavaScript si vedono lo stesso.
  * Nessun dato nuovo: solo risultati e punti dei giocatori già pubblicati nelle altre pagine.
  */
+import Tiro from '../components/Tiro.astro';
 import Base from '../layouts/Base.astro';
 import Badge from '../components/Badge.astro';
 import Squadra from '../components/Squadra.astro';
@@ -242,6 +243,10 @@ const nomeBreveQuarto = (q: number) => (q <= 4 ? `${q}° Q` : `${q - 4}° S`);
           <button type="submit" class="grande">Salva punteggio</button>
           <p class="errore" data-v="errore" role="alert"></p>
         </form>
+        <div class="festa-quarto" data-v="festa-quarto" hidden>
+          <Tiro taglia="piccolo" class="tiro-quarto" />
+          <p role="status" data-v="festa-testo"></p>
+        </div>
 
         <section class="analisi card" aria-labelledby="t-analisi">
           <h3 id="t-analisi">Come sta andando</h3>
@@ -454,4 +459,10 @@ const nomeBreveQuarto = (q: number) => (q <= 4 ? `${q}° Q` : `${q - 4}° S`);
 
   .riepilogo:focus { outline: none; }
   .finale { margin: 0 0 0.75rem; font-family: var(--font-titoli); font-weight: 900; font-size: clamp(2rem, 8vw, 3rem); color: var(--inchiostro); }
+  /* esultanza sobria quando un quarto finisce con Nerviano avanti nel parziale */
+  .festa-quarto {
+    display: flex; align-items: center; gap: 0.75rem; margin-block: 0.5rem; padding: 0.5rem 0.75rem;
+    border: 2px solid var(--vittoria); border-radius: var(--raggio); background: var(--vittoria-sfondo);
+  }
+  .festa-quarto p { margin: 0; font-family: var(--font-titoli); font-weight: 800; font-size: 1.25rem; text-transform: uppercase; color: var(--inchiostro); }
 </style>
