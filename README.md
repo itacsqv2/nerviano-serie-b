@@ -204,7 +204,32 @@ sintesi automatica dei giocatori…) **non** è salvato: lo calcola il sito a og
 3. Alla fine, nel riepilogo della workflow trovi il report: nuovi risultati, variazioni di classifica, marcatori della giornata, avvisi.
 4. Se ci sono novità, GitHub apre una pull request «dati/aggiornamento». Vedi il punto successivo.
 
-**Dal PC:**
+**Dal PC, in automatico ogni martedì (Windows):**
+
+GitHub non può leggere PlayBasket (risponde 403 ai suoi server), ma dal PC di casa funziona. Lo script
+`scripts/windows/aggiorna-settimanale.ps1` fa da solo tutto il giro e apre la pull request.
+Lavora in una copia di lavoro separata (`%LOCALAPPDATA%\nerviano-basket\aggiornamento`): non tocca la cartella del progetto né i branch.
+
+1. Una volta sola: `gh auth login` (GitHub CLI) e Git con le credenziali salvate.
+2. Una volta sola, per pianificare il martedì alle 07:30:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\windows\installa-attivita-martedi.ps1
+   ```
+
+   Opzioni: `-Ora 08:00` per cambiare orario, `-Unisci` per far unire la PR da sola se i controlli sono verdi
+   (pubblica il sito: di default è spento, il merge lo fai tu), `-Rimuovi` per togliere l'attività.
+3. Cosa fa ogni martedì: copia pulita di `origin/main` → `npm ci` → `npm run aggiorna` → `npm run valida` → `npm run build`
+   → commit dei soli file di `data/auto/` → push → pull request con il report. Se non ci sono novità non apre niente.
+   Se c'è già una PR di aggiornamento aperta non ne apre un'altra.
+4. Se il PC era spento il martedì, parte appena viene riacceso (e c'è la rete). Serve l'utente collegato.
+5. Com'è andata: `%LOCALAPPDATA%\nerviano-basket\log\ultimo-esito.txt` (e il log del giorno, nella stessa cartella).
+   Se una fonte blocca (403, anti-bot) o i dati non sono validi, lo script non scrive né pubblica nulla e segna l'errore.
+
+Prove a mano: `powershell -ExecutionPolicy Bypass -File scripts\windows\aggiorna-settimanale.ps1 -Prova` (legge i siti, non scrive nulla)
+oppure senza `-Prova` per fare subito il giro vero. Per lanciare l'attività pianificata subito: `Start-ScheduledTask -TaskName NervianoBasket-AggiornaDati`.
+
+**Dal PC, a mano:**
 
 ```powershell
 git switch main
