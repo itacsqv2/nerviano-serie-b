@@ -24,11 +24,11 @@ const desc = descrizione ?? `Calendario, classifica, giocatori e avversarie di N
 const voci = [
   { id: 'home', testo: 'Home', href: url('/') },
   { id: 'calendario', testo: 'Calendario', href: url('/calendario/') },
+  { id: 'segnapunti', testo: 'Segnapunti', href: url('/partita-in-corso/') },
   { id: 'classifica', testo: 'Classifica', href: url('/classifica/') },
   { id: 'nerviano', testo: 'Nerviano', href: url('/nerviano/') },
   { id: 'avversarie', testo: 'Avversarie', href: url('/avversarie/') },
   ...(d.playbasket ? [{ id: 'marcatori', testo: 'Marcatori', href: url('/marcatori/') }] : []),
-  { id: 'segnapunti', testo: 'Segnapunti', href: url('/partita-in-corso/') },
   { id: 'guida', testo: 'Guida', href: url('/guida/') },
 ];
 const aggiornato = [d.meta.fonti.fip.aggiornato, d.meta.fonti.playbasket.aggiornato].sort().at(-1)!;

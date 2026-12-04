@@ -8,12 +8,18 @@
  * - mentre scorre da solo la regione è aria-live="off", da fermo «polite»: chi usa un lettore di schermo sente
  *   la scena nuova solo quando l'ha scelta lui;
  * - le scene non attive sono inert e nascoste;
- * - con «riduci movimento» non scorre da solo e le scene restano nel fermo immagine.
+ * - con «riduci movimento» le scene restano nel fermo immagine (nessun movimento dentro le scene), ma le scene
+ *   continuano a cambiare da sole, con una sosta più lunga, finché non si preme pausa: è un cambio di immagine
+ *   senza movimento e il pulsante di pausa resta sempre disponibile;
+ * - il mouse sopra o il focus da tastiera fermano lo scorrimento; il tocco sul telefono e il focus rimasto su un
+ *   pulsante dopo un clic con il mouse no (altrimenti la sequenza non ripartirebbe più).
  */
 import { SCENE, fotogrammi, fotogrammiForma, tracciaPosa, type Attore, type Fotogramma, type Scena } from '../lib/scene.ts';
 
 /** quanto resta ferma la scena finita prima della successiva */
 const SOSTA = 2600;
+/** con «riduci movimento» non c'è animazione da aspettare: ogni scena resta ferma più a lungo */
+const SOSTA_RIDOTTA = 6500;
 
 const ridotto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -45,7 +51,7 @@ function attivaReel(reel: HTMLElement): void {
   const scene = slides.map((el) => SCENE.find((s) => s.id === el.dataset.reelSlide)!);
 
   let attuale = 0;
-  let automatico = !ridotto();
+  let automatico = true;
   /** l'utente ha premuto pausa: anche l'animazione della scena resta ferma finché non sceglie altro */
   let inPausa = false;
   let sopra = false;
@@ -85,6 +91,7 @@ function attivaReel(reel: HTMLElement): void {
   }
   /** tempo che manca alla scena successiva: il resto dell'animazione più la sosta */
   function rimasto(): number {
+    if (ridotto()) return SOSTA_RIDOTTA;
     const fatto = Number(animazioni[0]?.currentTime ?? 0);
     return Math.max(0, scene[attuale]!.durata - fatto) + SOSTA;
   }
@@ -147,9 +154,11 @@ function attivaReel(reel: HTMLElement): void {
   reel.querySelector('[data-reel-succ]')?.addEventListener('click', () => vai(attuale + 1, true));
   pallini.forEach((p, i) => p.addEventListener('click', () => vai(i, true)));
 
-  reel.addEventListener('pointerenter', () => { sopra = true; sincronizza(); });
-  reel.addEventListener('pointerleave', () => { sopra = false; sincronizza(); });
-  reel.addEventListener('focusin', () => { dentro = true; sincronizza(); });
+  // solo il mouse ferma lo scorrimento: sul telefono il «pointerleave» può non arrivare mai
+  reel.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { sopra = true; sincronizza(); } });
+  reel.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { sopra = false; sincronizza(); } });
+  // solo il focus da tastiera: dopo un clic il pulsante resta «in focus» ma l'utente non sta navigando da tastiera
+  reel.addEventListener('focusin', (e) => { dentro = (e.target as HTMLElement).matches(':focus-visible'); sincronizza(); });
   reel.addEventListener('focusout', (e) => {
     if (!reel.contains(e.relatedTarget as Node | null)) {
       dentro = false;

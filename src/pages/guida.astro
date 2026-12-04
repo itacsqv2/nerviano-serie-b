@@ -12,7 +12,8 @@ const info = (id: string) => g.info.find((x) => x.id === id);
 const livello = info('livello');
 const struttura = info('struttura');
 const nomeRif = d.sq(d.rif).breve;
-const pos = classificaCorrente(d).find((r) => r.squadra === d.rif)!.posizione;
+const rigaRif = classificaCorrente(d).find((r) => r.squadra === d.rif)!;
+const pos = rigaRif.posizione;
 const n = Math.max(...g.zone.map((z) => z.a));
 const zonaDi = (i: number) => g.zone.find((z) => z.da <= i && i <= z.a)?.zona ?? null;
 const sintesi = d.storia.sintesi;
@@ -30,9 +31,9 @@ const GLOSSARIO: [string, string][] = [
   ['Risultato a tavolino', 'Un risultato deciso dal giudice sportivo e non sul campo: conta in classifica, ma qui non entra nelle medie punti.'],
 ];
 ---
-<Base titolo="Guida" sezione="guida" descrizione="Come funziona la Serie B Interregionale: formula, zone di classifica, date da segnare, glossario e fonti dei dati.">
+<Base titolo="Guida" sezione="guida" descrizione="Come funziona la Serie B Interregionale: formula, zone di classifica, come si calcolano i punti, date da segnare, glossario e fonti dei dati.">
   <header class="testa-pagina">
-    <p class="etichetta">Formula, zone, date e glossario</p>
+    <p class="etichetta">Formula, zone, punti, date e glossario</p>
     <h1>Guida al campionato</h1>
     <span class="numero-fantasma" aria-hidden="true">B</span>
   </header>
@@ -63,6 +64,40 @@ const GLOSSARIO: [string, string][] = [
         <li class="tappa"><span class="ordine" aria-hidden="true">{t.ordine}</span><strong>{t.titolo}</strong><p>{t.descrizione}</p></li>
       ))}
     </ol>
+  </section>
+
+  <section class="sezione card" id="punti" aria-labelledby="t-punti">
+    <h2 id="t-punti">Come si calcolano i punti</h2>
+    <p class="intro">In questo sito «punti» vuol dire tre cose diverse: quelli segnati in campo, quelli che una squadra ha in classifica e quelli di un giocatore.</p>
+    <dl class="glossario">
+      <div>
+        <dt>In campo</dt>
+        <dd>Un canestro vale <strong>2 punti</strong> se il tiro parte da dentro l'arco, <strong>3 punti</strong> se parte da fuori, <strong>1 punto</strong> per ogni tiro libero. Il risultato è la somma dei punti segnati: nel basket non si pareggia, se dopo 40 minuti è parità si gioca un supplementare di 5 minuti, e poi altri se serve.</dd>
+      </div>
+      <div>
+        <dt>In classifica</dt>
+        <dd>Ogni <strong>vittoria vale 2 punti</strong>, ogni <strong>sconfitta 0</strong>. Non esistono pareggi. I punti segnati in campo (80–70, 92–93…) non contano per la classifica: conta solo chi ha vinto.
+          Esempio: {nomeRif} ha {rigaRif.v} {rigaRif.v === 1 ? 'vittoria' : 'vittorie'} e {rigaRif.p} {rigaRif.p === 1 ? 'sconfitta' : 'sconfitte'}, quindi {rigaRif.v} × 2 = {rigaRif.v * 2} punti{rigaRif.punti !== rigaRif.v * 2 ? ` (in classifica ne ha ${rigaRif.punti}, per una penalizzazione)` : ''}.
+          La FIP può togliere punti con una penalizzazione.</dd>
+      </div>
+      <div>
+        <dt>A pari punti</dt>
+        <dd>Quando due o più squadre hanno gli stessi punti si guarda, nell'ordine: 1) i punti negli <strong>scontri diretti</strong> tra loro; 2) la <strong>differenza canestri</strong> negli stessi scontri; 3) la differenza canestri su tutto il campionato; 4) i punti segnati in totale. Nel sito è così che si ordina la classifica provvisoria; la classifica ufficiale è quella pubblicata dalla FIP.</dd>
+      </div>
+      <div>
+        <dt>Differenza canestri</dt>
+        <dd>Punti segnati meno punti subiti da una squadra in tutte le partite giocate. Nelle tabelle è la colonna «Diff»: più è alta, meglio la squadra ha giocato (+25 vuol dire 25 punti in più degli avversari, in totale).</dd>
+      </div>
+      <div>
+        <dt>Punti di un giocatore</dt>
+        <dd>Sono i punti scritti nel suo <strong>tabellino</strong>, partita per partita. Le <strong>presenze</strong> sono le partite in cui compare nel tabellino, e la <strong>media</strong> è punti totali ÷ presenze, come la riporta PlayBasket. I tabellini arrivano con qualche giorno di ritardo (a volte mai): la media può cambiare quando ne arriva uno nuovo.</dd>
+      </div>
+      <div>
+        <dt>Nelle medie delle squadre</dt>
+        <dd>Le medie «punti segnati e subiti a partita» contano solo le gare giocate in campo: i <strong>risultati a tavolino</strong> contano in classifica ma non entrano nelle medie.</dd>
+      </div>
+    </dl>
+    <p class="nota">Vedi anche <a href={url('/partita-in-corso/come-funziona/')}>come si calcola la stima nella pagina Segnapunti</a>.</p>
   </section>
 
   <div class="griglia-larga">
