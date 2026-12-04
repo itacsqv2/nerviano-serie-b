@@ -1,4 +1,5 @@
 ---
+import Tiro from '../components/Tiro.astro';
 import type { GetStaticPaths } from 'astro';
 import Base from '../layouts/Base.astro';
 import Squadra from '../components/Squadra.astro';
@@ -33,13 +34,14 @@ const maxMedia = Math.max(1, ...elenco.map((p) => p.stagione.media ?? 0));
       <ol class="podio">
         {podio.map((p, i) => (
           <li class="led">
+            {i === 0 && <Tiro taglia="piccolo" suLed class="canestro-primo" />}
             <span class="rango cifre" aria-hidden="true">{i + 1}</span>
             <Avatar persona={p} />
             <div class="chi">
               <a href={urlGiocatore(p.slug)}>{p.nomeCompleto}</a>
               <span class="etichetta">{d.sq(p.squadra).breve} · {p.stagione.partite} partite</span>
             </div>
-            <span class="media-podio"><span class="cifre">{f1(p.stagione.media)}</span><span class="etichetta">a partita</span></span>
+            <span class="media-podio"><span class="cifre" data-palette>{f1(p.stagione.media)}</span><span class="etichetta">a partita</span></span>
           </li>
         ))}
       </ol>
@@ -124,4 +126,7 @@ const maxMedia = Math.max(1, ...elenco.map((p) => p.stagione.media ?? 0));
   .tiro { display: block; width: 4.5rem; height: 4px; margin: 0.2rem 0 0 auto; }
   .tiro .pista { fill: var(--grafico-griglia); }
   .tiro .fatto { fill: var(--accento); }
+  .podio li { position: relative; }
+  .podio :global(.canestro-primo) { position: absolute; top: -1.55rem; right: 0.75rem; width: 2rem; }
+  .podio { margin-top: 1.9rem; }
 </style>

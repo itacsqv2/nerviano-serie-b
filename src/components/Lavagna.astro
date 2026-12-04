@@ -1,0 +1,76 @@
+---
+/**
+ * La lavagna dell'allenatore: metà campo col gesso, cinque cerchi (le posizioni 1–5, non giocatori veri)
+ * e uno schema che si disegna da solo: passaggio, taglio verso il ferro, passaggio, canestro.
+ * Decorativa (aria-hidden). Senza JavaScript o con «riduci movimento» lo schema è già tutto disegnato.
+ * Parte quando entra nello schermo (src/client/scena.ts aggiunge .via); solo transform e opacity.
+ */
+const posizioni: [number, number, number][] = [[1, 100, 102], [2, 38, 76], [3, 162, 76], [4, 56, 40], [5, 146, 44]];
+---
+<span class="lavagna led" data-scena aria-hidden="true">
+  <svg viewBox="0 0 200 120" focusable="false">
+    <!-- campo col gesso: fondo, area, lunetta, arco dei tre punti, ferro -->
+    <g class="gesso">
+      <path d="M6 8H194M76 8V58H124V8M80 58a20 20 0 0 0 40 0M28 8V28A72 72 0 0 0 172 28V8" />
+      <path class="ferro-l" d="M90 16H110" />
+      <circle class="ferro-l" cx="100" cy="21" r="5" />
+    </g>
+    <!-- lo schema: passaggio 1→2, taglio di 4 verso il ferro, passaggio 2→4 -->
+    <path class="mossa m1" d="M100 94L46 80" />
+    <path class="mossa m2 taglio" d="M56 48Q64 36 86 30" />
+    <path class="mossa m3" d="M44 70L84 36" />
+    <path class="punta m2" d="M86 30l-7-1l3 6z" />
+    {posizioni.map(([n, x, y]) => (
+      <g class="pos">
+        <circle cx={x} cy={y} r="8" />
+        <text x={x} y={y + 0.5} text-anchor="middle" dominant-baseline="middle">{n}</text>
+      </g>
+    ))}
+    <g class="pl-x"><g class="pl-y"><circle class="sfera" r="4.5" /></g></g>
+  </svg>
+</span>
+
+<style>
+  .lavagna { display: block; padding: 0.4rem; line-height: 0; }
+  .lavagna svg { width: 100%; height: auto; }
+  .gesso path, .gesso circle { fill: none; stroke: var(--led-testo-2); stroke-width: 1.4; opacity: 0.75; }
+  .gesso .ferro-l { stroke: var(--led-giu); opacity: 1; stroke-width: 1.8; }
+  .mossa { fill: none; stroke: var(--led); stroke-width: 2; stroke-dasharray: 4 3; stroke-linecap: round; }
+  .taglio { stroke: var(--led-2); stroke-dasharray: none; }
+  .punta { fill: var(--led-2); }
+  .pos circle { fill: var(--led-sfondo); stroke: var(--testata-testo); stroke-width: 1.6; }
+  .pos text { font-family: var(--font-titoli); font-weight: 800; font-size: 10px; fill: var(--testata-testo); }
+  .sfera { fill: var(--led); }
+  /* fermo immagine: palla nel ferro */
+  .pl-x { transform: translateX(100px); }
+  .pl-y { transform: translateY(21px); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.scena-pronta) .lavagna:not(.via) :is(.mossa, .punta) { opacity: 0; }
+    :global(html.scena-pronta) .lavagna:not(.via) .pl-x { transform: translateX(100px); }
+    :global(html.scena-pronta) .lavagna:not(.via) .pl-y { transform: translateY(102px); }
+    .via .m1 { animation: appare-1 3.2s both; }
+    .via .m2 { animation: appare-2 3.2s both; }
+    .via .m3 { animation: appare-3 3.2s both; }
+    .via .pl-x { animation: palla-x 3.2s both; }
+    .via .pl-y { animation: palla-y 3.2s both; }
+    .lavagna.fuori * { animation-play-state: paused; }
+  }
+  @keyframes appare-1 { 0%, 8% { opacity: 0; } 14%, 100% { opacity: 1; } }
+  @keyframes appare-2 { 0%, 30% { opacity: 0; } 38%, 100% { opacity: 1; } }
+  @keyframes appare-3 { 0%, 50% { opacity: 0; } 56%, 100% { opacity: 1; } }
+  /* la palla segue lo schema: da 1 a 2, da 2 a 4 (che ha tagliato sotto canestro), poi dentro */
+  @keyframes palla-x {
+    0%, 10% { transform: translateX(100px); animation-timing-function: ease-in-out; }
+    24%, 50% { transform: translateX(42px); animation-timing-function: ease-in-out; }
+    64% { transform: translateX(86px); animation-timing-function: ease-out; }
+    76%, 100% { transform: translateX(100px); }
+  }
+  @keyframes palla-y {
+    0%, 10% { transform: translateY(102px); animation-timing-function: ease-in-out; }
+    24%, 50% { transform: translateY(74px); animation-timing-function: ease-in-out; }
+    64% { transform: translateY(32px); animation-timing-function: cubic-bezier(0.33, 0.66, 0.66, 1); }
+    70% { transform: translateY(12px); animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
+    76%, 100% { transform: translateY(21px); }
+  }
+</style>

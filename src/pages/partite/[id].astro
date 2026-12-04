@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import Badge from '../../components/Badge.astro';
 import Squadra from '../../components/Squadra.astro';
 import Tiro from '../../components/Tiro.astro';
+import { alFotofinish } from '../../lib/spettacolo.ts';
 import { dati } from '../../lib/data.ts';
 import { giocata } from '../../lib/classifica.ts';
 import { dataEstesa, dataLunga, punteggio } from '../../lib/formato.ts';
@@ -36,6 +37,9 @@ const titolo = `${casa.breve}–${ospite.breve} ${punteggio(p.pt_casa, p.pt_ospi
 const vinceCasa = p.pt_casa != null && p.pt_ospite != null && p.pt_casa > p.pt_ospite;
 const vinceOspite = p.pt_casa != null && p.pt_ospite != null && p.pt_ospite > p.pt_casa;
 const vinceRif = (p.casa === d.rif && vinceCasa) || (p.ospite === d.rif && vinceOspite);
+// finale al fotofinish (scarto di 3 punti al massimo): il cronometro dei 24 secondi che si svuota sopra il punteggio
+const fotofinish = alFotofinish(p.pt_casa, p.pt_ospite);
+const scartoFinale = fotofinish ? Math.abs(p.pt_casa! - p.pt_ospite!) : 0;
 ---
 <Base titolo={titolo} descrizione={`${casa.nome}–${ospite.nome} ${punteggio(p.pt_casa, p.pt_ospite)}, ${p.giornata}ª giornata di Serie B Interregionale ${d.stagione.stagione}.`}>
   <p class="etichetta">{p.giornata}ª giornata · {p.fase === 'andata' ? 'andata' : 'ritorno'} · gara n. {p.id}</p>
@@ -46,6 +50,12 @@ const vinceRif = (p.casa === d.rif && vinceCasa) || (p.ospite === d.rif && vince
     <div class="lato"><span class="ruolo">Casa</span><Badge squadra={p.casa} grande /><Squadra squadra={p.casa} badge={false} /></div>
     <p class="punteggio" aria-hidden="true"><span class:list={['cifre', { vince: vinceRif && vinceCasa }]} data-palette>{p.pt_casa ?? '–'}</span><span class="sep">:</span><span class:list={['cifre', 'ciano', { vince: vinceRif && vinceOspite }]} data-palette>{p.pt_ospite ?? '–'}</span>{p.stato === 'ufficioso' && <span class="ast">*</span>}</p>
     <div class="lato"><span class="ruolo">Ospiti</span><Badge squadra={p.ospite} grande /><Squadra squadra={p.ospite} badge={false} /></div>
+    {fotofinish && (
+      <p class="sirena" data-scena>
+        <span class="cronometro" aria-hidden="true"><span class="riempie"></span></span>
+        <span class="testo-sirena">Al fotofinish: deciso di {scartoFinale} {scartoFinale === 1 ? 'punto' : 'punti'}</span>
+      </p>
+    )}
     <p class="info"><span class="data">{dataLunga(p.data)} {p.data.slice(0, 4)}</span>{p.ora && `, ore ${p.ora}`} · {campo(p)}</p>
   </section>
   <p class="nota">{typeof p.stato === 'string' && (STATI[p.stato] ?? p.stato)}{p.nota && ` · ${p.nota}`}{p.escludi_medie && ' · esclusa dalle medie punti'}</p>
@@ -102,6 +112,19 @@ const vinceRif = (p.casa === d.rif && vinceCasa) || (p.ospite === d.rif && vince
   .punteggio .ast { font-size: 0.4em; color: var(--led-testo-2); }
   .info { grid-column: 1 / -1; margin: 0.5rem 0 0; color: var(--led-testo-2); }
   .fase .vince { color: var(--led); }
+  /* fotofinish: la barra del cronometro si svuota, poi compare la scritta */
+  .sirena { grid-column: 1 / -1; margin: 0.25rem auto 0; display: grid; justify-items: center; gap: 0.35rem; width: min(100%, 20rem); }
+  .cronometro { display: block; width: 100%; height: 0.4rem; background: var(--led-spento); border-radius: 0.2rem; overflow: hidden; }
+  .riempie { display: block; height: 100%; background: var(--led-giu); transform-origin: 0 50%; transform: scaleX(0); }
+  .testo-sirena { font-family: var(--font-titoli); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--led-giu); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.scena-pronta) .sirena:not(.via) .riempie { transform: none; }
+    :global(html.scena-pronta) .sirena:not(.via) .testo-sirena { opacity: 0; }
+    .sirena:global(.via) .riempie { animation: svuota 1.6s linear 0.3s both; }
+    .sirena:global(.via) .testo-sirena { animation: sirena 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) 1.9s both; }
+  }
+  @keyframes svuota { from { transform: none; } to { transform: scaleX(0); } }
+  @keyframes sirena { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
   .punteggio .cifre { display: inline-block; }
   .tabellone :global(.canestro-festa) { position: absolute; top: 0.4rem; right: 0.6rem; width: 3rem; }
   @media (max-width: 30rem) { .tabellone :global(.canestro-festa) { width: 2.3rem; top: 0.25rem; right: 0.3rem; } }

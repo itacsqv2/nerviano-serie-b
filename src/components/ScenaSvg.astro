@@ -1,0 +1,114 @@
+---
+/**
+ * Disegna una scena di src/lib/scene.ts nel suo fermo immagine (attributi transform e opacity, niente style).
+ * Ogni attore è fatto di tre gruppi annidati: spostamento orizzontale, verticale e forma (rotazione e scala),
+ * marcati con data-a="attore:x|y|f"; le pose delle figure con data-a="attore:posa:nome".
+ * src/client/sequenza.ts li anima con le Web Animations partendo dagli stessi dati. Decorativa: aria-hidden.
+ */
+import { POSE, type NomePosa } from '../lib/sagome.ts';
+import { fermoAttore, type Attore, type Scena } from '../lib/scene.ts';
+
+interface Props { scena: Scena }
+const { scena } = Astro.props;
+const t = scena.fermo;
+
+const posaDi = (a: Attore): NomePosa[] => [...new Set((a.pose ?? []).map(([, n]) => n))];
+const cuciture = 'M-6 0h12M0-6v12M-4-4c2.4 2.4 2.4 5.6 0 8M4-4c-2.4 2.4-2.4 5.6 0 8';
+// retina da 0 a 32 (larghezza del ferro); si disegna spostata di −16 così la scala parte dal centro
+const rete = [
+  'M0 0L6 26M8 0L11 26M16 0L16 26M24 0L21 26M32 0L26 26',
+  'M0 0L11 26M8 0L6 26M8 0L16 26M16 0L11 26M16 0L21 26M24 0L16 26M24 0L26 26M32 0L21 26',
+  'M3 13H29M6 26H26',
+].join('');
+const strati: Record<string, number> = { lampo: 0, polvere: 1, atleta: 3, palla: 3, onda: 5, scritta: 6 };
+const ordinati = scena.attori
+  .filter((a) => a.tipo !== 'ferro' && a.tipo !== 'rete')
+  .map((a, i) => ({ a, i }))
+  .sort((p, q) => strati[p.a.tipo]! - strati[q.a.tipo]! || p.i - q.i)
+  .map((p) => p.a);
+const ferro = scena.attori.find((a) => a.tipo === 'ferro')!;
+const laRete = scena.attori.find((a) => a.tipo === 'rete')!;
+const prima = ordinati.filter((a) => strati[a.tipo]! < 5);
+const dopo = ordinati.filter((a) => strati[a.tipo]! >= 5);
+const f = (a: Attore) => fermoAttore(a, t);
+---
+<svg class="scena" viewBox="0 0 320 150" aria-hidden="true" focusable="false" data-scena-svg={scena.id}>
+  <line class="pavimento" x1="0" y1="142.5" x2="320" y2="142.5" />
+  <path class="palo" d="M288 30H306V142" />
+  <rect class="tabellone-tiro" x="283" y="12" width="5" height="50" rx="1" />
+  {/* attori: gruppi annidati x → y → forma */}
+  {[
+    ...prima.filter((a) => a.tipo === 'lampo' || a.tipo === 'polvere'),
+    ferro,
+    ...prima.filter((a) => a.tipo === 'atleta' || a.tipo === 'palla'),
+    { ...ferro, id: 'ferro', tipo: 'ferro' as const, davanti: true },
+    ...dopo,
+  ].map((a) => {
+    const v = f(a);
+    const davanti = 'davanti' in a;
+    return (
+      <g data-a={`${a.id}:x`} transform={`translate(${v.x} 0)`}>
+        <g data-a={`${a.id}:y`} transform={`translate(0 ${v.y})`}>
+          <g data-a={`${a.id}:f`} transform={v.forma} opacity={v.o === 1 ? undefined : v.o} class:list={[`a-${a.tipo}`, a.colore && `c-${a.colore}`]}>
+            {a.tipo === 'lampo' && <circle r="40" />}
+            {a.tipo === 'polvere' && <><ellipse cx="-8" rx="7" ry="2.5" /><ellipse cx="8" rx="5" ry="2" /></>}
+            {a.tipo === 'onda' && <circle r="12" />}
+            {a.tipo === 'scritta' && <text text-anchor="middle" dominant-baseline="middle">{a.testo}</text>}
+            {a.tipo === 'palla' && <><circle class="sfera" r="6" /><path class="cuciture" d={cuciture} /></>}
+            {a.tipo === 'ferro' && !davanti && <path class="cerchio dietro" d="M-33 0a16 4 0 0 1 32 0" />}
+            {a.tipo === 'ferro' && davanti && (
+              <>
+                {(() => {
+                  const r = f(laRete);
+                  return (
+                    <g data-a="rete:x" transform={`translate(${r.x} 0)`}><g data-a="rete:y" transform={`translate(0 ${r.y})`}>
+                      <g data-a="rete:f" transform={r.forma} class="a-rete"><path transform="translate(-16 0)" d={rete} /></g>
+                    </g></g>
+                  );
+                })()}
+                <path class="cerchio" d="M-33 0a16 4 0 0 0 32 0M-1 0h1.5" />
+              </>
+            )}
+            {a.tipo === 'atleta' && posaDi(a).map((nome) => {
+              const p = POSE[nome];
+              return (
+                <g data-a={`${a.id}:posa:${nome}`} opacity={v.posa === nome ? undefined : 0}>
+                  <path class="arti" d={p.arti} />
+                  <path class="busto" d={p.busto} />
+                  <circle class="testa" cx={p.testa[0]} cy={p.testa[1]} r="6.5" />
+                  {'palla' in p && p.palla && <g transform={`translate(${p.palla[0]} ${p.palla[1]})`}><circle class="sfera" r="6" /><path class="cuciture" d={cuciture} /></g>}
+                </g>
+              );
+            })}
+          </g>
+        </g>
+      </g>
+    );
+  })}
+</svg>
+
+<style>
+  .scena { display: block; width: 100%; height: auto; overflow: hidden; }
+  .pavimento { stroke: var(--linea-campo); stroke-width: 3; }
+  .palo { fill: none; stroke: var(--inchiostro); stroke-width: 5; stroke-linejoin: round; }
+  .tabellone-tiro { fill: var(--superficie); stroke: var(--inchiostro); stroke-width: 1.6; }
+  .cerchio { fill: none; stroke: var(--vernice); stroke-width: 2.8; stroke-linecap: round; }
+  .cerchio.dietro { opacity: 0.7; }
+  .a-rete path { fill: none; stroke: var(--linea-campo); stroke-width: 1; stroke-linecap: round; }
+  .arti, .busto { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+  .arti { stroke-width: 7; }
+  .busto { stroke-width: 13; }
+  .testa { fill: currentColor; }
+  .c-scuro { color: var(--inchiostro); }
+  .c-rosso { color: var(--sconfitta); }
+  .c-tenue { color: var(--testo-2); }
+  .sfera { fill: var(--testata-accento); stroke: var(--testata-sfondo); stroke-width: 1; }
+  .cuciture { fill: none; stroke: var(--testata-sfondo); stroke-width: 1; }
+  .a-lampo circle { fill: var(--testata-accento); }
+  .a-onda circle { fill: none; stroke: var(--testata-accento); stroke-width: 2.5; }
+  .a-polvere ellipse { fill: var(--parquet-giunto); }
+  .a-scritta text {
+    font-family: var(--font-titoli); font-weight: 900; font-size: 24px; text-transform: uppercase; letter-spacing: 0.04em;
+    fill: var(--sconfitta); paint-order: stroke; stroke: var(--sfondo); stroke-width: 4px; stroke-linejoin: round;
+  }
+</style>

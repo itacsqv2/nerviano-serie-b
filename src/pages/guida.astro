@@ -58,7 +58,7 @@ const GLOSSARIO: [string, string][] = [
       ))}
     </ul>
     <h3>La strada verso la promozione</h3>
-    <ol class="tappe parquet">
+    <ol class="tappe parquet" data-percorso>
       {[...g.tappe].sort((a, b) => a.ordine - b.ordine).map((t) => (
         <li class="tappa"><span class="ordine" aria-hidden="true">{t.ordine}</span><strong>{t.titolo}</strong><p>{t.descrizione}</p></li>
       ))}
@@ -135,10 +135,17 @@ const GLOSSARIO: [string, string][] = [
 
   /* la strada verso la promozione disegnata sul parquet: cerchi numerati come in uno schema, uniti dalla linea tratteggiata */
   .tappe {
-    position: relative; list-style: none; margin: 0.75rem 0 0; padding: 1.5rem; display: grid; gap: 1rem;
+    position: relative; list-style: none; margin: 0.75rem 0 0; padding: 2.75rem 1.5rem 1.5rem; display: grid; gap: 1rem;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); border-radius: var(--raggio);
     box-shadow: inset 0 0 0 4px var(--linea-campo);
   }
+  /* la palla che percorre le tappe (src/client/scena.ts la crea e la muove; senza JS non c'è) */
+  .tappe :global(.palla-percorso) { position: absolute; left: 0; top: 0; width: 1.4rem; height: 1.4rem; z-index: 2; pointer-events: none; }
+  .tappe :global(.palla-percorso svg) { display: block; width: 100%; height: 100%; }
+  .tappe :global(.palla-percorso .sfera) { fill: var(--testata-accento); stroke: var(--testata-sfondo); stroke-width: 1.2; }
+  .tappe :global(.palla-percorso .cuciture) { fill: none; stroke: var(--testata-sfondo); stroke-width: 1.2; }
+  .ordine { transition: none; }
+  .tappe :global(.ordine.toccata) { box-shadow: 0 0 0 4px var(--led); }
   .tappa { position: relative; background: var(--superficie); color: var(--testo); padding: 2.2rem 1rem 1rem; border-radius: var(--raggio-piccolo); margin-top: 1.4rem; }
   .tappa strong { font-family: var(--font-titoli); font-weight: 800; font-size: 1.3rem; text-transform: uppercase; color: var(--inchiostro); }
   .tappa p { margin: 0.3rem 0 0; font-size: 0.95rem; }

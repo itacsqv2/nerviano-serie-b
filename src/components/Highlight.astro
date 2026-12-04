@@ -1,0 +1,87 @@
+---
+/**
+ * «Highlight»: le scene di src/lib/scene.ts una dopo l'altra, come i momenti migliori a fine partita.
+ * Carosello accessibile (schema WAI-ARIA «carousel»): pulsante per fermare e riprendere, scena precedente e
+ * successiva, un pallino per scena; la sequenza si ferma da sola con il mouse sopra, con lo stato attivo
+ * della tastiera dentro, fuori dallo schermo o con la scheda nascosta.
+ *
+ * Senza JavaScript si vede la prima scena ferma; con «riduci movimento» niente scorrimento automatico
+ * e ogni scena resta nel suo fermo immagine, ma si può passare da una all'altra con i pulsanti.
+ */
+import ScenaSvg from './ScenaSvg.astro';
+import { SCENE } from '../lib/scene.ts';
+
+const n = SCENE.length;
+---
+<section class="reel parquet" aria-roledescription="carosello" aria-label="Highlight: azioni di basket illustrate" data-reel>
+  <div class="scene" aria-live="polite" data-reel-scene>
+    {SCENE.map((s, i) => (
+      <figure class:list={['slide', { attiva: i === 0 }]} role="group" aria-roledescription="scena" aria-label={`${i + 1} di ${n}: ${s.titolo}`} hidden={i > 0} data-reel-slide={s.id}>
+        <figcaption>
+          <span class="conta" aria-hidden="true">Highlight {i + 1}/{n}</span>
+          <strong class="titolo-scena">{s.titolo}</strong>
+          <span class="descrizione">{s.descrizione}</span>
+        </figcaption>
+        <ScenaSvg scena={s} />
+      </figure>
+    ))}
+  </div>
+  <div class="comandi solo-js">
+    <button type="button" class="tondo" data-reel-gioca aria-label="Ferma la sequenza"><span class="icona" aria-hidden="true"></span></button>
+    <button type="button" class="tondo" data-reel-prec aria-label="Scena precedente"><span aria-hidden="true">‹</span></button>
+    <button type="button" class="tondo" data-reel-succ aria-label="Scena successiva"><span aria-hidden="true">›</span></button>
+    <div class="pallini" role="group" aria-label="Scegli la scena">
+      {SCENE.map((s, i) => (
+        <button type="button" class="pallino" data-reel-vai={i} aria-label={`Scena ${i + 1}: ${s.titolo}`} aria-current={i === 0 ? 'true' : undefined}></button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import '../client/sequenza.ts';
+</script>
+
+<style>
+  .reel {
+    position: relative; margin-block: 0 1.5rem; padding: clamp(0.9rem, 3vw, 1.5rem) clamp(1rem, 3vw, 2rem) 0.9rem;
+    border-radius: var(--raggio); box-shadow: inset 0 0 0 4px var(--linea-campo); overflow: hidden;
+  }
+  /* le scene sono impilate nella stessa cella: si passa dall'una all'altra in dissolvenza */
+  .scene { display: grid; }
+  .slide { grid-area: 1 / 1; margin: 0; display: grid; gap: 0.25rem 1.5rem; align-items: end; min-width: 0; }
+  @media (min-width: 46rem) { .slide { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); } }
+  figcaption { align-self: center; display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+  .conta { font-family: var(--font-titoli); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.95rem; color: var(--inchiostro); }
+  .titolo-scena {
+    font-family: var(--font-titoli); font-weight: 900; text-transform: uppercase; line-height: 0.92;
+    font-size: clamp(2.2rem, 6vw, 3.8rem); color: var(--sconfitta);
+  }
+  .descrizione { color: var(--inchiostro); font-weight: 500; max-width: 24rem; }
+
+  /* i comandi esistono solo con JavaScript (.solo-js li nasconde senza) */
+  :global(.js) .comandi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.6rem; }
+  .tondo {
+    display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; cursor: pointer;
+    font: inherit; font-size: 1.6rem; font-weight: 700; line-height: 1; color: var(--testata-testo);
+    background: var(--testata-sfondo); border: 2px solid var(--testata-sfondo); border-radius: 50%;
+  }
+  .tondo:hover { border-color: var(--testata-accento); }
+  .tondo:focus-visible, .pallino:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  /* icona pausa / gioca disegnata con i bordi, senza immagini */
+  .icona { display: block; width: 0.8rem; height: 0.9rem; border-inline: 0.27rem solid currentColor; }
+  [data-stato='fermo'] .icona { width: 0; height: 0; border-inline: 0; border-block: 0.5rem solid transparent; border-left: 0.8rem solid currentColor; margin-left: 0.2rem; }
+  .pallini { display: flex; gap: 0.1rem; margin-left: 0.4rem; }
+  .pallino { display: grid; place-items: center; width: 1.9rem; height: 2.75rem; padding: 0; background: none; border: 0; cursor: pointer; }
+  .pallino::before { content: ''; width: 0.7rem; height: 0.7rem; border-radius: 50%; border: 2px solid var(--inchiostro); }
+  .pallino[aria-current='true']::before { background: var(--testata-accento); transform: scaleX(1.8); }
+
+  /* con JavaScript tutte le scene sono nel DOM: si vede solo quella attiva */
+  :global(.js) .reel.pronto .slide { opacity: 0; visibility: hidden; }
+  :global(.js) .reel.pronto .slide.attiva { opacity: 1; visibility: visible; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .reel.pronto .slide { transition: opacity 0.6s ease, visibility 0s linear 0.6s; }
+    :global(.js) .reel.pronto .slide.attiva { transition: opacity 0.6s ease 0.15s, visibility 0s; }
+    .pallino::before { transition: transform 0.25s ease-out; }
+  }
+</style>
