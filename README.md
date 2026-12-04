@@ -211,7 +211,7 @@ GitHub non può leggere PlayBasket (risponde 403 ai suoi server), ma dal PC di c
 Lavora in una copia di lavoro separata (`%LOCALAPPDATA%\nerviano-basket\aggiornamento`): non tocca la cartella del progetto né i branch.
 
 1. Una volta sola: `gh auth login` (GitHub CLI) e Git con le credenziali salvate.
-2. Una volta sola, per pianificare il martedì alle 07:30:
+2. Una volta sola, per pianificare il martedì alle 11:30:
 
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts\windows\installa-attivita-martedi.ps1
