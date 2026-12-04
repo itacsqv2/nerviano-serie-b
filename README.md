@@ -33,19 +33,17 @@ Niente database, niente server, niente cookie. Vercel pubblica il sito a ogni mo
 
 ## Stato dei lavori
 
-Il nuovo sito si sta costruendo sul branch `rebuild`. Finché non viene unito a `main`, il sito online resta quello vecchio.
+Il sito è online (Vercel) e si pubblica a ogni merge su `main`. Si lavora su branch separati e pull request.
 
 | Fase | Cosa | Stato |
 |---|---|---|
 | 1 | Progetto Astro, schemi dei dati, migrazione dal vecchio sito, `npm run valida` | ✅ fatto |
 | 2 | Tutte le pagine (home, calendario, classifica, Nerviano, avversarie, giocatori, partite, marcatori, guida, note legali) | ✅ fatto |
 | 3 | Grafica: palette, caratteri, tema chiaro e scuro, badge e avatar | ✅ fatto |
-| 4 | Pipeline di aggiornamento da FIP e PlayBasket (`npm run aggiorna`) | ✅ scritta e testata; manca la prima prova sui siti veri (servono email e URL in `sito.json`) |
+| 4 | Pipeline di aggiornamento da FIP e PlayBasket (`npm run aggiorna`) | ✅ fatto e provato dal PC (dai server di GitHub PlayBasket risponde 403, vedi «Aggiornare i dati») |
 | 5 | Foto dei giocatori (`npm run foto`) | ✅ fatto |
-| 6 | Controlli automatici su GitHub, header di sicurezza, `CLAUDE.md` | ✅ fatto (da provare su GitHub dopo il push) |
-| 7 | Prima prova di «Aggiorna dati» da GitHub, dopo il merge | ⏳ da fare |
-
-Le parti segnate con 🚧 sono pronte ma non ancora provate sui siti veri o su GitHub.
+| 6 | Controlli automatici su GitHub, header di sicurezza, `CLAUDE.md` | ✅ fatto |
+| 7 | Aggiornamento automatico dei dati ogni martedì alle 11:30, dal PC (Task Scheduler) | ✅ attivo |
 
 ### Revisione grafica
 
@@ -74,7 +72,7 @@ Regole che restano valide: niente `style` inline né script inline, colori e fon
 | Previsioni statistiche (branch `design/previsioni`) | Nella pagina «Partita in corso»: punteggio atteso con rating di attacco e difesa regolarizzati (ridge) e fattore campo, intervallo «8 volte su 10» e probabilità di vittoria con 10.000 simulazioni a seme fisso; cascata dei fattori con tabella; chi può segnare di più (quota dei punti con regolarizzazione e presenze); stima che si aggiorna con il punteggio inserito. Nuova pagina «Come funziona la stima» con backtest «lascia fuori una partita» contro due metodi semplici, che dice chiaramente se il modello non li batte. Tolto il segnapunti per giocatore (stato salvato migrato) | ✅ PR #11 unita |
 | Animazioni a tema basket (branch `design/animazioni-wow`) | Scene SVG originali animate solo con CSS (transform e opacity): schiacciata in home (rincorsa, stacco, ferro che vibra, onda d'urto, si può rivedere), tiro con «ciuff» della retina, versione piccola accanto all'ultima vittoria e sul tabellone delle partite vinte, tiro sul ferro nella pagina 404. Tabellone a palette sui numeri chiave e sul punteggio, linea del campo che si disegna accanto ai titoli, «tiro da tre» sul primo dei marcatori, serie di vittorie evidenziata, card e pulsanti vivi, pallone del piede da far palleggiare. Partono quando sono sullo schermo e vanno in pausa fuori; senza JS o con «riduci movimento» resta un fermo immagine | ✅ PR #12 unita |
 | Animazioni a tema basket 2 (branch `design/animazioni-wow-2`) | Home: «highlight» con cinque scene SVG originali in sequenza (schiacciata, tripla, stoppata, alley-oop, tap-in) con figure generiche (niente volti, nomi o numeri), dissolvenza tra una scena e l'altra, comandi pausa/avanti/indietro e pallini accessibili da tastiera e screen reader, pausa automatica fuori dallo schermo o con la scheda nascosta; senza JavaScript o con «riduci movimento» un fermo immagine. Un inserto per pagina: palla che rimbalza di giornata in giornata fino alla prossima (calendario), frecce-palla per chi sale e scende e podio che si accende (classifica), lavagna dell'allenatore con lo schema che si disegna (Nerviano), badge che entra in campo (avversarie), sirena dei 24" quando la partita finisce di 3 punti o meno (partita), canestro sul primo marcatore (marcatori), palla che percorre la strada verso la promozione (guida), festa sobria per un quarto vinto (partita in corso). Solo transform e opacity, nessuna libreria | ✅ PR #13 unita |
-| Infografica del giocatore (branch `design/infografica-giocatore`) | Nella scheda giocatore, un pannello del tabellone nei colori della maglia (accento calcolato in `src/lib/infografica.ts` per avere contrasto AA sul nero, anche con maglie nere, bianche o gialle): anello delle presenze, «codice a barre» dei punti con una barra per partita della squadra (assenze e tabellini mancanti segnati), carriera stagione per stagione con le tappe, profilo a 4–5 assi normalizzato sul girone (solo maggiorenni con almeno 4 partite, con avvertenza) e un dettaglio del giocatore: altezza in scala contro il ferro, serie in doppia cifra o partita migliore. Per i minorenni nessun confronto né profilo; niente download o condivisione. Tabelle con gli stessi dati; senza JS e con «riduci movimento» è statico | 🚧 PR aperta |
+| Infografica del giocatore (branch `design/infografica-giocatore`) | Nella scheda giocatore, un pannello del tabellone nei colori della maglia (accento calcolato in `src/lib/infografica.ts` per avere contrasto AA sul nero, anche con maglie nere, bianche o gialle): anello delle presenze, «codice a barre» dei punti con una barra per partita della squadra (assenze e tabellini mancanti segnati), carriera stagione per stagione con le tappe, profilo a 4–5 assi normalizzato sul girone (solo maggiorenni con almeno 4 partite, con avvertenza) e un dettaglio del giocatore: altezza in scala contro il ferro, serie in doppia cifra o partita migliore. Per i minorenni nessun confronto né profilo; niente download o condivisione. Tabelle con gli stessi dati; senza JS e con «riduci movimento» è statico | ✅ PR #19 unita |
 
 *Ultimo aggiornamento del registro: 4 dicembre 2026.*
 
@@ -119,7 +117,6 @@ Servono [Node.js 24](https://nodejs.org/) e Git.
 ```powershell
 git clone https://github.com/itacsqv2/nerviano-serie-b.git
 cd nerviano-serie-b
-git switch rebuild        # finché il nuovo sito non è su main
 npm ci                    # installa le dipendenze (la prima volta ci mette un po')
 npm run dev               # apre il sito in locale
 ```
@@ -139,7 +136,7 @@ Per fermare il sito premi `Ctrl+C` nel terminale.
 | `npm run valida` | Controlla tutti i JSON e la coerenza dei dati (vedi sotto) |
 | `npm test` | Lancia i test automatici |
 | `npm run check` | Controlla i tipi del codice |
-| `npm run aggiorna` 🚧 | Legge FIP e PlayBasket e aggiorna `data/auto/` |
+| `npm run aggiorna` | Legge FIP e PlayBasket e aggiorna `data/auto/` |
 | `npm run foto` | Prepara le foto dei giocatori |
 | `npm run migra` | Una tantum, già fatto: ricreava i dati dal vecchio progetto in `legacy/`. Si rifiuta di partire se `data/manuale/` esiste (con `-- --force` lo sovrascrive: non farlo) |
 
@@ -194,7 +191,7 @@ sintesi automatica dei giocatori…) **non** è salvato: lo calcola il sito a og
 
 ### Aggiornare i dati
 
-🚧 *La pipeline è pronta ma non è ancora stata provata sui siti veri: prima vanno compilati `url` ed `email` in `data/config/sito.json`.*
+*La pipeline è provata dal PC. Dai server di GitHub PlayBasket risponde 403 (accesso negato): per questo l'aggiornamento automatico gira sul PC, vedi sotto. L'avvio da GitHub (Actions) resta disponibile ma, finché il blocco c'è, si ferma da solo.*
 
 **Una volta sola, prima della GitHub Action:** nelle impostazioni del repository (Settings → Actions → General) attiva «Allow GitHub Actions to create and approve pull requests».
 
@@ -373,7 +370,7 @@ Cosa fare:
    i parametri `regione_codice`, `comitato_codice`, `codice_campionato`, `codice_fase` e `codice_girone` in `config/stagione.json`.
 3. **Codici PlayBasket:** nel menu del campionato su playbasket.it, apri il calendario del girone e copia dall'indirizzo `season` e `lg`.
 4. **Squadre:** aggiorna `config/squadre.json`. L'`obj` PlayBasket di una squadra si legge nell'indirizzo della sua pagina (`club.php?obj=…`).
-   `npm run aggiorna -- --proponi-config` 🚧 propone nomi FIP, maglie e varianti dei nomi PlayBasket in `.cache/squadre-proposta.json`.
+   `npm run aggiorna -- --proponi-config` propone nomi FIP, maglie e varianti dei nomi PlayBasket in `.cache/squadre-proposta.json`.
 5. Aggiorna `stagione` in `config/stagione.json`, svuota le schede in `manuale/scouting.json` e aggiorna guida e storia.
 6. Lancia `npm run aggiorna -- --completo`, poi `npm run valida` e `npm run build`.
 
@@ -382,7 +379,7 @@ Cosa fare:
 ## Prima di rendere pubblico il sito
 
 - [ ] **Chiedere il permesso a PlayBasket** per usare i loro dati (lo chiedono per email: info@playbasket.it).
-- [ ] Compilare `url` ed `email` veri in `data/config/sito.json` (oggi sono segnaposto e la pipeline non parte).
+- [x] `url` ed `email` veri in `data/config/sito.json` (fatto).
 - [ ] Valutare di rendere **privato** il repository: oggi è pubblico e chiunque può scaricare i JSON con rose e carriere, anche di minorenni.
 - [ ] Rileggere le note legali (`src/pages/note-legali.astro`).
 - [ ] Decidere se il sito deve comparire su Google: `"indicizzabile": true` in `sito.json` toglie il `noindex` e pubblica la sitemap.
