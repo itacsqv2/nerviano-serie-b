@@ -4,14 +4,14 @@
 
 .DESCRIPTION
   Registra «NervianoBasket-AggiornaDati» nel Task Scheduler, per l'utente corrente:
-    - ogni martedì alle 07:30 (ora del PC);
+    - ogni martedì alle 11:30 (ora del PC);
     - se il PC era spento o in stop a quell'ora, parte appena possibile (StartWhenAvailable);
     - solo con la rete disponibile; si ferma dopo 1 ora;
     - gira solo con l'utente collegato (servono le credenziali di Git e di GitHub CLI).
   Non servono diritti di amministratore.
 
 .PARAMETER Ora
-  Orario di avvio, formato HH:mm. Default 07:30.
+  Orario di avvio, formato HH:mm. Default 11:30.
 
 .PARAMETER Unisci
   Passa -Unisci allo script: la PR viene unita da sola se i controlli sono verdi (pubblica il sito).
@@ -27,7 +27,7 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$Ora = '07:30',
+  [string]$Ora = '11:30',
   [switch]$Unisci,
   [switch]$Rimuovi
 )
@@ -45,7 +45,7 @@ if ($Rimuovi) {
   return
 }
 
-if ($Ora -notmatch '^\d{2}:\d{2}$') { throw 'Formato ora non valido: usa HH:mm, per esempio 07:30.' }
+if ($Ora -notmatch '^\d{2}:\d{2}$') { throw 'Formato ora non valido: usa HH:mm, per esempio 11:30.' }
 $script = (Resolve-Path (Join-Path $PSScriptRoot 'aggiorna-settimanale.ps1')).Path
 $argomenti = "-NoProfile -ExecutionPolicy Bypass -File `"$script`""
 if ($Unisci) { $argomenti += ' -Unisci' }
