@@ -1,0 +1,400 @@
+---
+/**
+ * Infografica della scheda giocatore: un pannello del tabellone nei colori della maglia.
+ * - anello delle presenze; «codice a barre» dei punti (una barra per partita della squadra);
+ * - percorso di carriera (media per stagione e tappe); profilo sul girone (solo maggiorenni con almeno 4 partite);
+ * - un dettaglio del giocatore (altezza contro il ferro, serie in doppia cifra o partita migliore).
+ * Tutto è disegnato in build: senza JavaScript si vede uguale. I colori della squadra arrivano dai dati e vanno
+ * negli attributi fill/stroke (mai style: CSP senza 'unsafe-inline'); il contrasto è calcolato in src/lib/infografica.ts.
+ * Sotto il pannello, le tabelle con gli stessi dati. Niente pulsanti per scaricare o condividere.
+ */
+import { dati } from '../lib/data.ts';
+import type { Persona } from '../lib/dataset.ts';
+import { infografica } from '../lib/infografica-sito.ts';
+import { ALTEZZA_FERRO, arcoAnello, MINIMO_PROFILO, puntiRadar, siglaGruppo } from '../lib/infografica.ts';
+import { f1, plurale } from '../lib/formato.ts';
+import { urlPartita } from '../lib/url.ts';
+
+interface Props { persona: Persona }
+const { persona: p } = Astro.props;
+const d = dati();
+const s = d.sq(p.squadra);
+const nome = (slug: string) => d.sq(slug).breve;
+const { barre: cb, carriera, profilo, dettaglio: det, colori, altrove } = infografica(d, p);
+// accento della squadra (leggibile sul nero); senza colori di squadra si usa l'ambra del tabellone (classe .senza-colori)
+const A = colori?.accento;
+const giocate = cb.slot.filter((x) => x.stato === 'giocata');
+const pochi = cb.presenze > 0 && cb.presenze < 3;
+
+// ---- anello delle presenze
+const R = 46;
+const arco = arcoAnello(cb.quota, R);
+const senzaTab = cb.giocate - cb.conTabellino;
+const testoAnello = `A referto in ${cb.presenze} ${plurale(cb.presenze, 'partita', 'partite')} su ${cb.conTabellino} di ${s.breve}`;
+
+// ---- codice a barre
+const BW = 440, BH = 132, BASE = 108, CIMA = 22;
+/** coordinate a un decimale: HTML più leggero, nessuna differenza visibile */
+const r1 = (v: number) => Math.round(v * 10) / 10;
+const passo = cb.slot.length ? BW / cb.slot.length : BW;
+const larga = r1(Math.min(passo * 0.62, 16));
+const scala = Math.max(10, cb.massimo ?? 0);
+const yPunti = (v: number) => r1(BASE - (v / scala) * (BASE - CIMA));
+const xSlot = (i: number) => r1(i * passo + passo / 2);
+const tutteLeEtichette = cb.slot.length <= 12;
+const testoBarre = giocate.length
+  ? `Punti partita per partita: media ${f1(cb.media)}, massimo ${cb.massimo}${cb.slot.find((x) => x.migliore) ? ` alla giornata ${cb.slot.find((x) => x.migliore)!.giornata}` : ''}.`
+  : 'Nessuna partita a referto.';
+
+// ---- carriera
+const CW = 440, CH = 132, CB = 104, CT = 28, CP = 16;
+const st = carriera.stagioni;
+const scalaC = Math.max(5, carriera.massimo);
+const xC = (i: number) => r1(st.length === 1 ? CW / 2 : CP + (i * (CW - 2 * CP)) / (st.length - 1));
+const yC = (v: number) => r1(CB - (v / scalaC) * (CB - CT));
+const tratti: string[] = [];
+let tratto = '';
+st.forEach((x, i) => {
+  if (x.media == null) { if (tratto) tratti.push(tratto); tratto = ''; return; }
+  tratto += `${tratto ? 'L' : 'M'}${xC(i)},${yC(x.media)}`;
+});
+if (tratto) tratti.push(tratto);
+const iMax = st.reduce((m, x, i) => ((x.media ?? -1) > (st[m]?.media ?? -1) ? i : m), 0);
+const etichettaStagione = (i: number) => st.length <= 7 || i === 0 || i === st.length - 1;
+const conMedia = st.filter((x) => x.media != null);
+const breveSt = (x: string) => x.slice(2);
+const testoCarriera = conMedia.length
+  ? `Carriera: ${st.length} ${plurale(st.length, 'stagione', 'stagioni')} dal ${st[0]!.stagione} al ${st.at(-1)!.stagione}, media più alta ${f1(st[iMax]!.media)} nel ${st[iMax]!.stagione}.`
+  : '';
+
+// ---- profilo
+const RR = 74;
+const assi = profilo.assi;
+const vertici = assi ? puntiRadar(assi.map((a) => a.percentile), RR) : [];
+const anelli = [25, 50, 75, 100].map((k) => puntiRadar(assi?.map(() => k) ?? [], RR).map((v) => v.join(',')).join(' '));
+const raggi = assi ? puntiRadar(assi.map(() => 100), RR) : [];
+const etichette = assi ? puntiRadar(assi.map(() => 100), RR + 13) : [];
+const testoProfilo = assi ? `Profilo nel girone: ${assi.map((a) => `${a.nome.toLowerCase()} ${a.percentile} su 100`).join(', ')}.` : '';
+
+// ---- dettaglio: altezza
+const SUOLO = 320;
+const h = det?.tipo === 'altezza' ? det.cm : 0;
+const figura = h ? {
+  testa: { cy: SUOLO - h + h * 0.065, r: h * 0.065 },
+  busto: { x: 48 - h * 0.115, y: SUOLO - h * 0.83, w: h * 0.23, h: h * 0.38 },
+  gambe: [48 - h * 0.1, 48 + h * 0.025].map((x) => ({ x, y: SUOLO - h * 0.5, w: h * 0.075, h: h * 0.5 })),
+  braccia: [48 - h * 0.115 - h * 0.065, 48 + h * 0.115 + h * 0.005].map((x) => ({ x, y: SUOLO - h * 0.81, w: h * 0.06, h: h * 0.36 })),
+} : null;
+const migliore = det?.tipo === 'migliore' ? det : null;
+// ultima riga del pannello largo: profilo (1 colonna) e dettaglio (le altre); se ne manca uno, l'altro prende tutta la riga
+const conProfilo = !p.minorenne;
+const dettaglioLargo = conProfilo ? 'due' : 'tre';
+const volteMedia = migliore && cb.media ? migliore.punti / cb.media : null;
+---
+<section class="sezione info" aria-labelledby="t-info">
+  <h2 id="t-info">Infografica</h2>
+  <p class="intro">La stagione di {p.nomeCompleto} in un colpo d'occhio, nei colori di {s.breve}.</p>
+
+  <div class:list={['poster', 'led', { 'senza-colori': !colori }]}>
+    <svg class="fascia" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <rect class="af" width="100" height="10" fill={colori?.maglia} />
+      <rect class="af" y="6.4" width="100" height="1.3" fill={colori?.filetto} />
+      <rect class="af" y="8.6" width="100" height="0.6" fill={colori?.filetto} />
+    </svg>
+
+    <div class="tessere">
+      <!-- anello delle presenze -->
+      <figure class="tessera anello" data-anima>
+        <h3 class="etichetta">Presenze</h3>
+        <svg viewBox="0 0 120 120" role="img" aria-label={`${testoAnello}.`} focusable="false">
+          <circle class="traccia" cx="60" cy="60" r={R} />
+          {cb.presenze > 0 && (
+            <circle class="arco as" cx="60" cy="60" r={R} stroke={A} stroke-dasharray={`${arco.pieno.toFixed(2)} ${arco.giro.toFixed(2)}`} transform="rotate(-90 60 60)" data-arco={arco.pieno.toFixed(2)} />
+          )}
+          <text class="anello-n" x="60" y="66" text-anchor="middle">{cb.presenze}</text>
+          <text class="anello-su" x="60" y="86" text-anchor="middle">su {cb.conTabellino}</text>
+        </svg>
+        <figcaption>
+          {cb.presenze ? <>A referto in <strong>{cb.presenze}</strong> {plurale(cb.presenze, 'partita', 'partite')} su {cb.conTabellino} di {s.breve}.</> : <>Ancora nessuna partita a referto con {s.breve}.</>}
+          {senzaTab > 0 && <span class="nota"> {senzaTab} {plurale(senzaTab, 'partita', 'partite')} della squadra senza tabellino non {plurale(senzaTab, 'è contata', 'sono contate')}.</span>}
+          {altrove > 0 && <span class="nota"> In più {altrove} {plurale(altrove, 'partita', 'partite')} con un'altra squadra.</span>}
+        </figcaption>
+      </figure>
+
+      <!-- codice a barre dei punti -->
+      <figure class="tessera barre" data-anima>
+        <h3 class="etichetta">Punti, partita per partita</h3>
+        {giocate.length ? (
+          <>
+            <svg viewBox={`0 0 ${BW} ${BH}`} role="img" aria-label={testoBarre} focusable="false">
+              <line class="base" x1="0" x2={BW} y1={BASE + 0.5} y2={BASE + 0.5} />
+              {cb.media != null && cb.presenze > 1 && (
+                <>
+                  <line class="media" x1="0" x2={BW} y1={yPunti(cb.media)} y2={yPunti(cb.media)} />
+                </>
+              )}
+              {cb.slot.map((x, i) => (
+                <g>
+                  <title>{`G${x.giornata} · ${x.casa ? 'contro' : 'a'} ${nome(x.avversaria)}: ${x.stato === 'giocata' ? `${x.punti} punti` : x.stato === 'assente' ? 'non a referto' : 'tabellino non disponibile'}`}</title>
+                  {x.stato === 'giocata' && x.punti! > 0 && (
+                    x.migliore
+                      ? <rect class:list={['cresce', 'top', { chiaro: colori?.comeLed }]} x={r1(xSlot(i) - larga / 2)} y={yPunti(x.punti!)} width={larga} height={r1(BASE - yPunti(x.punti!))} rx="1.5" />
+                      : <rect class="cresce af" x={r1(xSlot(i) - larga / 2)} y={yPunti(x.punti!)} width={larga} height={r1(BASE - yPunti(x.punti!))} rx="1.5" fill={A} />
+                  )}
+                  {x.stato === 'giocata' && x.punti === 0 && <rect class="af" x={r1(xSlot(i) - larga / 2)} y={BASE - 2} width={larga} height="2" fill={A} />}
+                  {x.stato === 'assente' && <circle class="assente" cx={xSlot(i)} cy={BASE - 4} r="2.6" />}
+                  {x.stato === 'senza-tabellino' && <text class="ignota" x={xSlot(i)} y={BASE - 2} text-anchor="middle">?</text>}
+                  {x.migliore && <text class="top-n" x={xSlot(i)} y={yPunti(x.punti!) - 5} text-anchor="middle">{x.punti}</text>}
+                  {(tutteLeEtichette || x.migliore || i === 0 || i === cb.slot.length - 1) && (
+                    <text class="g" x={xSlot(i)} y={BASE + 15} text-anchor="middle">G{x.giornata}</text>
+                  )}
+                </g>
+              ))}
+            </svg>
+            <ul class="legenda-info">
+              <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="af" x="2" width="6" height="10" rx="1" fill={A} /></svg>punti</li>
+              <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class:list={['top', { chiaro: colori?.comeLed }]} x="2" width="6" height="10" rx="1" /></svg>partita migliore</li>
+              {cb.media != null && cb.presenze > 1 && <li><svg viewBox="0 0 10 10" aria-hidden="true"><line class="media" x1="0" x2="10" y1="5" y2="5" /></svg>media {f1(cb.media)}</li>}
+              {cb.slot.some((x) => x.stato === 'assente') && <li><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="assente" cx="5" cy="5" r="2.6" /></svg>non a referto</li>}
+              {cb.slot.some((x) => x.stato === 'senza-tabellino') && <li><span class="ignota-l" aria-hidden="true">?</span>tabellino non disponibile</li>}
+            </ul>
+            {pochi && <p class="nota">Solo {cb.presenze} {plurale(cb.presenze, 'partita', 'partite')} a referto: ancora pochi dati per parlare di regolarità.</p>}
+          </>
+        ) : <p class="vuoto">Ancora nessuna partita a referto in B Interregionale: qui compariranno i suoi punti, una barra per partita.</p>}
+      </figure>
+
+      <!-- percorso di carriera -->
+      <figure class="tessera carriera" data-anima>
+        <h3 class="etichetta">Carriera, stagione per stagione</h3>
+        {conMedia.length ? (
+          <>
+            <svg viewBox={`0 0 ${CW} ${CH}`} role="img" aria-label={testoCarriera} focusable="false">
+              <line class="base" x1="0" x2={CW} y1={CB + 0.5} y2={CB + 0.5} />
+              {tratti.map((t) => <path class="linea as" d={t} stroke={A} pathLength="1" />)}
+              {st.map((x, i) => (
+                <g>
+                  <title>{`${x.stagione} · ${x.squadra} · ${x.gruppo}${x.media != null ? ` · ${f1(x.media)} punti di media in ${x.presenze} partite` : ' · nessuna partita'}`}</title>
+                  {x.media != null && (x.senior
+                    ? <circle class:list={['af', { ora: x.stagione === d.stagione.stagione }]} cx={xC(i)} cy={yC(x.media)} r={x.stagione === d.stagione.stagione ? 5.5 : 4} fill={A} />
+                    : <circle class="giovanili as" cx={xC(i)} cy={yC(x.media)} r="3.6" stroke={A} />)}
+                  {x.media == null && <circle class="assente" cx={xC(i)} cy={CB - 4} r="2.4" />}
+                  {i === iMax && x.media != null && <text class="top-n" x={xC(i)} y={yC(x.media) - 9} text-anchor="middle">{f1(x.media)}</text>}
+                  {etichettaStagione(i) && <text class="g" x={xC(i)} y={CB + 15} text-anchor={st.length > 1 && i === 0 ? 'start' : st.length > 1 && i === st.length - 1 ? 'end' : 'middle'}>{breveSt(x.stagione)}</text>}
+                </g>
+              ))}
+            </svg>
+            <ol class="tappe-c">
+              {carriera.tappe.map((t) => (
+                <li>
+                  <span class="periodo">{t.da === t.a ? breveSt(t.da) : `${breveSt(t.da)}–${breveSt(t.a)}`}</span>
+                  <span class="squadra-t">{t.squadra}</span>
+                  <span class="livelli">{t.gruppi.map(siglaGruppo).join(' · ')}{t.presenze > 0 && ` · ${t.presenze} ${plurale(t.presenze, 'partita', 'partite')}`}</span>
+                </li>
+              ))}
+            </ol>
+            <p class="nota">Pallino pieno: campionato senior; vuoto: giovanili. La linea si interrompe nelle stagioni senza partite.</p>
+          </>
+        ) : <p class="vuoto">Nessuna stagione con partite su PlayBasket prima di questa.</p>}
+      </figure>
+
+      <!-- profilo sul girone: mai per i minorenni -->
+      {!p.minorenne && (
+        <figure class:list={['tessera', 'profilo', { tre: !det }]} data-anima>
+          <h3 class="etichetta">Profilo nel girone</h3>
+          {assi ? (
+            <>
+              <svg viewBox="-118 -100 236 200" role="img" aria-label={testoProfilo} focusable="false">
+                {anelli.map((a) => <polygon class="rete-r" points={a} />)}
+                {raggi.map(([x, y]) => <line class="rete-r" x1="0" y1="0" x2={x} y2={y} />)}
+                <polygon class="forma as" points={vertici.map((v) => v.join(',')).join(' ')} stroke={A} fill={A} />
+                {vertici.map(([x, y]) => <circle class="af" cx={x} cy={y} r="3" fill={A} />)}
+                {assi.map((a, i) => {
+                  const [x, y] = etichette[i]!;
+                  return <text class="asse-t" x={x} y={y + 4} text-anchor={Math.abs(x) < 4 ? 'middle' : x > 0 ? 'start' : 'end'}>{a.nome}</text>;
+                })}
+              </svg>
+              <p class="nota">Più lontano dal centro, più in alto tra i {profilo.confronto} giocatori del girone con almeno {MINIMO_PROFILO} partite a referto. Con così poche partite basta una serata per spostare un asse: è una fotografia dei numeri, non un giudizio.</p>
+            </>
+          ) : (
+            <p class="vuoto">Il profilo compare con almeno {MINIMO_PROFILO} partite a referto{cb.presenze ? ` (per ora ${cb.presenze})` : ''}: con meno partite il confronto con il girone non direbbe nulla.</p>
+          )}
+        </figure>
+      )}
+
+      <!-- il dettaglio del giocatore -->
+      {det && (
+        <figure class:list={['tessera', 'dettaglio', dettaglioLargo]} data-anima>
+          {det.tipo === 'altezza' && figura && (
+            <>
+              <h3 class="etichetta">Contro il ferro</h3>
+              <div class="altezza">
+                <svg viewBox="0 -12 150 342" role="img" aria-label={`${det.cm} centimetri: al ferro, a ${ALTEZZA_FERRO} centimetri, mancano ${det.mancano} centimetri.`} focusable="false">
+                  <rect class="tabellone-f" x="128" y="-12" width="5" height={SUOLO - 290 + 12} />
+                  <line class="ferro-f" x1="100" x2="128" y1={SUOLO - ALTEZZA_FERRO} y2={SUOLO - ALTEZZA_FERRO} />
+                  <path class="retina-f" d={`M101 ${SUOLO - ALTEZZA_FERRO}l4 16h18l4 -16M106 ${SUOLO - ALTEZZA_FERRO + 2}l5 14M114 ${SUOLO - ALTEZZA_FERRO + 2}v14M122 ${SUOLO - ALTEZZA_FERRO + 2}l-5 14`} />
+                  <line class="quota" x1="76" x2="146" y1={SUOLO - h} y2={SUOLO - h} />
+                  <line class="base" x1="0" x2="150" y1={SUOLO + 0.5} y2={SUOLO + 0.5} />
+                  <g class="sagoma af" fill={A}>
+                    <circle cx="48" cy={figura.testa.cy} r={figura.testa.r} />
+                    <rect x={figura.busto.x} y={figura.busto.y} width={figura.busto.w} height={figura.busto.h} rx={h * 0.05} />
+                    {figura.gambe.map((g) => <rect x={g.x} y={g.y} width={g.w} height={g.h} rx={g.w / 2} />)}
+                    {figura.braccia.map((b) => <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={b.w / 2} />)}
+                  </g>
+                  <text class="quota-t" x="146" y={SUOLO - h - 5} text-anchor="end">{det.cm} cm</text>
+                  <text class="quota-t" x="98" y={SUOLO - ALTEZZA_FERRO + 4} text-anchor="end">{ALTEZZA_FERRO}</text>
+                </svg>
+                <p><span class="cifre grande" data-conta>{det.mancano}</span> <span class="sotto">centimetri sotto il ferro, che sta a {ALTEZZA_FERRO} cm da terra. Figura in scala, generica.</span></p>
+              </div>
+            </>
+          )}
+          {det.tipo === 'serie' && (
+            <>
+              <h3 class="etichetta">In doppia cifra</h3>
+              <p><span class="cifre grande" data-conta>{det.lunghezza}</span> <span class="sotto">partite di fila con almeno 10 punti, dalla giornata {det.da} alla {det.a}.</span></p>
+              <ol class="lampade" aria-hidden="true">
+                {Array.from({ length: Math.min(det.lunghezza, 12) }, () => <li data-accendi><svg viewBox="0 0 10 10"><circle class="af" cx="5" cy="5" r="4.2" fill={A} /></svg></li>)}
+              </ol>
+            </>
+          )}
+          {migliore && (
+            <>
+              <h3 class="etichetta">La partita migliore</h3>
+              <p><span class="cifre grande" data-conta>{migliore.punti}</span> <span class="sotto">punti {migliore.volte > 1 ? `in ${migliore.volte} partite, la prima` : ''} alla giornata {migliore.giornata} contro <a href={urlPartita(migliore.partita)}>{nome(migliore.avversaria)}</a>{!p.minorenne && volteMedia && volteMedia >= 1.5 ? `: ${f1(volteMedia)} volte la sua media` : ''}.</span></p>
+            </>
+          )}
+        </figure>
+      )}
+    </div>
+  </div>
+
+  <details class="dati-grafico">
+    <summary>Mostra i dati dell'infografica</summary>
+    <div class="tabella-scorre">
+      <table>
+        <caption>Presenze e punti partita per partita, con {s.breve}</caption>
+        <thead><tr><th scope="col">G</th><th scope="col">Avversaria</th><th scope="col" class="num">Punti</th></tr></thead>
+        <tbody>
+          {cb.slot.map((x) => (
+            <tr>
+              <td>{x.giornata}</td>
+              <th scope="row">{x.casa ? 'contro' : 'a'} {nome(x.avversaria)}</th>
+              <td class="num">{x.stato === 'giocata' ? <>{x.punti}{x.migliore && ' (migliore)'}</> : x.stato === 'assente' ? 'non a referto' : 'tabellino non disponibile'}</td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot><tr><th scope="row" colspan="2">Partite a referto</th><td class="num">{cb.presenze} su {cb.conTabellino}</td></tr></tfoot>
+      </table>
+    </div>
+    {st.length > 0 && (
+      <div class="tabella-scorre">
+        <table>
+          <caption>Carriera stagione per stagione (squadra con più partite)</caption>
+          <thead><tr><th scope="col">Stagione</th><th scope="col">Squadra</th><th scope="col">Livello</th><th scope="col" class="num">Partite</th><th scope="col" class="num">Media</th></tr></thead>
+          <tbody>
+            {st.map((x) => (
+              <tr><td>{x.stagione}</td><th scope="row">{x.squadra}</th><td>{x.gruppo}</td><td class="num">{x.presenze}</td><td class="num">{f1(x.media)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+    {assi && (
+      <div class="tabella-scorre">
+        <table>
+          <caption>Profilo nel girone: posizione da 0 (valore più basso) a 100 (più alto), su {profilo.confronto} giocatori</caption>
+          <thead><tr><th scope="col">Asse</th><th scope="col">Valore</th><th scope="col" class="num">Posizione</th><th scope="col">Che cosa misura</th></tr></thead>
+          <tbody>
+            {assi.map((a) => <tr><th scope="row">{a.nome}</th><td>{a.testo}</td><td class="num">{a.percentile}</td><td>{a.spiega}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </details>
+  <p class="nota">Punti e presenze dai tabellini FIP, carriera da PlayBasket. Falli, tiri e minuti non sono nei dati del sito.</p>
+</section>
+
+<style>
+  .poster { overflow: hidden; padding: 0; }
+  .fascia { display: block; width: 100%; height: 0.85rem; }
+  /* le tessere si dividono con un filo; il margine negativo nasconde i fili sui bordi esterni */
+  .tessere { display: grid; grid-template-columns: minmax(0, 1fr); margin: -1px 0 0 -1px; }
+  @media (min-width: 46rem) {
+    .tessere { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .barre, .due { grid-column: span 2; }
+    .carriera, .tre { grid-column: 1 / -1; }
+  }
+  .tessera svg[role='img'] { max-height: 19rem; }
+  .tessera { margin: 0; padding: 1rem 1.1rem 1.1rem; border-top: 1px solid var(--testata-bordo); border-left: 1px solid var(--testata-bordo); min-width: 0; }
+  .tessera h3 { margin: 0 0 0.6rem; }
+  .tessera svg[role='img'] { display: block; width: 100%; height: auto; overflow: visible; }
+  .tessera p { margin: 0.5rem 0 0; }
+  .tessera figcaption { margin-top: 0.4rem; color: var(--testata-testo); }
+  .tessera strong { color: var(--led); }
+  .vuoto { color: var(--led-testo-2); max-width: 32rem; }
+  .anello svg[role='img'] { max-width: 10rem; margin-inline: auto; }
+
+  /* senza colori di squadra: ambra del tabellone (con i colori, fill e stroke arrivano dagli attributi) */
+  .senza-colori .af { fill: var(--led); }
+  .senza-colori .as { stroke: var(--led); }
+
+  svg text { font-family: var(--font-testo); }
+  .traccia { fill: none; stroke: var(--led-spento); stroke-width: 12; }
+  .arco { fill: none; stroke-width: 12; stroke-linecap: round; }
+  .anello-n { font-family: var(--font-titoli); font-weight: 800; font-size: 34px; fill: var(--led); }
+  .anello-su { font-size: 12px; fill: var(--led-testo-2); letter-spacing: 0.04em; }
+  .base { stroke: var(--led-testo-2); stroke-width: 1; }
+  .media { stroke: var(--led-testo-2); stroke-width: 1; stroke-dasharray: 3 3; }
+  /* testi dei grafici in unità del viewBox: più grandi sul telefono (grafico rimpicciolito), più piccoli sul largo */
+  .g { font-size: 15px; fill: var(--led-testo-2); }
+  .quota-t { font-size: 17px; fill: var(--led-testo-2); }
+  @media (min-width: 46rem) {
+    .barre .g { font-size: 9px; }
+    .carriera .g { font-size: 7px; }
+    .barre .top-n { font-size: 12px; }
+    .carriera .top-n { font-size: 9px; }
+  }
+  .top { fill: var(--led); }
+  .top.chiaro { fill: var(--testata-testo); }
+  .top-n { font-family: var(--font-titoli); font-weight: 800; font-size: 19px; fill: var(--led); }
+  .assente { fill: none; stroke: var(--led-testo-2); stroke-width: 1.2; }
+  .ignota { font-size: 9px; fill: var(--led-testo-2); }
+  .cresce { transform-box: fill-box; transform-origin: 50% 100%; }
+  .legenda-info { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; margin: 0.5rem 0 0; padding: 0; list-style: none; font-size: 0.8rem; color: var(--led-testo-2); }
+  .legenda-info li { display: inline-flex; align-items: center; gap: 0.3rem; }
+  .legenda-info svg { width: 0.7rem; height: 0.7rem; }
+  .ignota-l { font-size: 0.75rem; }
+
+  .linea { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .giovanili { fill: var(--led-sfondo); stroke-width: 1.6; }
+  .ora { stroke: var(--led); stroke-width: 2; }
+  .tappe-c { list-style: none; margin: 0.75rem 0 0; padding: 0; display: grid; gap: 0.35rem 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); }
+  .tappe-c li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; padding-left: 0.5rem; border-left: 2px solid var(--testata-bordo); font-size: 0.85rem; }
+  .periodo { font-family: var(--font-titoli); font-weight: 800; color: var(--led); font-variant-numeric: tabular-nums; }
+  .squadra-t { color: var(--testata-testo); overflow-wrap: anywhere; }
+  .livelli { flex-basis: 100%; color: var(--led-testo-2); font-size: 0.78rem; }
+
+  .forma { transform-box: view-box; transform-origin: 0 0; }
+  /* stato iniziale delle animazioni (src/client/animazioni.ts): solo con JS e senza «riduci movimento» */
+  :global(html.anima-pronta) [data-anima]:not(:global(.animato)) :is(.cresce) { transform: scaleY(0); }
+  :global(html.anima-pronta) [data-anima]:not(:global(.animato)) :is([data-arco], .linea, .forma) { opacity: 0; }
+  .rete-r { fill: none; stroke: var(--testata-bordo); stroke-width: 1; }
+  .forma { fill-opacity: 0.28; stroke-width: 2; stroke-linejoin: round; }
+  .senza-colori .forma { fill: var(--led); }
+  .asse-t { font-size: 11px; fill: var(--testata-testo); }
+  .profilo svg[role='img'] { max-width: 17rem; margin-inline: auto; }
+
+  .grande { font-size: clamp(2.6rem, 6vw, 3.4rem); }
+  .dettaglio .sotto { color: var(--testata-testo); }
+  .dettaglio a { color: var(--led); }
+  .altezza { display: grid; grid-template-columns: minmax(0, 6.5rem) 1fr; gap: 0.75rem; align-items: end; }
+  .altezza p { margin: 0; }
+  .tabellone-f { fill: var(--testata-testo); }
+  .ferro-f { stroke: var(--led-giu); stroke-width: 3; stroke-linecap: round; }
+  .retina-f { fill: none; stroke: var(--led-testo-2); stroke-width: 1; }
+  .quota { stroke: var(--led-testo-2); stroke-width: 1; stroke-dasharray: 2 3; }
+  .lampade { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.6rem 0 0; padding: 0; }
+  .lampade svg { width: 1.1rem; height: 1.1rem; display: block; }
+
+  details.dati-grafico { margin-top: 0.75rem; }
+  details .tabella-scorre { margin-top: 0.75rem; }
+</style>
