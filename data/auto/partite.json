@@ -1478,9 +1478,9 @@
     "ora": "18:00",
     "casa": "bocconi",
     "ospite": "college",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 124,
+    "pt_ospite": 83,
+    "stato": "omologata",
     "palestra": "Bocconi Sport Center",
     "citta": "Milano",
     "pb": {
@@ -1488,7 +1488,7 @@
       "gtt": 1,
       "mn": 1
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000588",
@@ -1499,9 +1499,9 @@
     "ora": "18:00",
     "casa": "crocetta",
     "ospite": "cermenate",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 86,
+    "pt_ospite": 70,
+    "stato": "omologata",
     "palestra": "PALA BALLIN",
     "citta": "Torino",
     "pb": {
@@ -1509,7 +1509,7 @@
       "gtt": 1,
       "mn": 2
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000593",
@@ -1520,9 +1520,9 @@
     "ora": "18:00",
     "casa": "cagliari",
     "ospite": "campus",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 88,
+    "pt_ospite": 91,
+    "stato": "omologata",
     "palestra": "PalaPirastu",
     "citta": "Cagliari",
     "pb": {
@@ -1530,7 +1530,7 @@
       "gtt": 1,
       "mn": 4
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000589",
@@ -1541,9 +1541,9 @@
     "ora": "21:00",
     "casa": "saronno",
     "ospite": "oleggio",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 72,
+    "pt_ospite": 68,
+    "stato": "omologata",
     "palestra": "C.G. mons. 'U. RONCHI'",
     "citta": "Saronno",
     "pb": {
@@ -1551,7 +1551,7 @@
       "gtt": 1,
       "mn": 3
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000592",
@@ -1562,9 +1562,9 @@
     "ora": "17:30",
     "casa": "sennori",
     "ospite": "7laghi",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 74,
+    "pt_ospite": 78,
+    "stato": "omologata",
     "palestra": "Palestra Montigeddu",
     "citta": "Sennori",
     "pb": {
@@ -1572,7 +1572,7 @@
       "gtt": 1,
       "mn": 7
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000590",
@@ -1583,9 +1583,9 @@
     "ora": "18:00",
     "casa": "nerviano",
     "ospite": "academy",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 98,
+    "pt_ospite": 85,
+    "stato": "omologata",
     "palestra": "PALESTRA SC.ELEMENTARI",
     "citta": "Nerviano",
     "pb": {
@@ -1593,7 +1593,7 @@
       "gtt": 1,
       "mn": 5
     },
-    "tabellino": null
+    "tabellino": "parziale"
   },
   {
     "id": "000591",
@@ -1604,15 +1604,36 @@
     "ora": "18:00",
     "casa": "gallarate",
     "ospite": "pavia",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 78,
+    "pt_ospite": 67,
+    "stato": "omologata",
     "palestra": "PALESTRA COMUNALE",
     "citta": "Gallarate",
     "pb": {
       "gtn": 11,
       "gtt": 1,
       "mn": 6
+    },
+    "tabellino": "completo"
+  },
+  {
+    "id": "000594",
+    "giornata": 12,
+    "fase": "andata",
+    "turno": 12,
+    "data": "2026-12-09",
+    "ora": "20:30",
+    "casa": "cagliari",
+    "ospite": "sennori",
+    "pt_casa": null,
+    "pt_ospite": null,
+    "stato": "da_giocare",
+    "palestra": "PalaPirastu",
+    "citta": "Cagliari",
+    "pb": {
+      "gtn": 12,
+      "gtt": 1,
+      "mn": 1
     },
     "tabellino": null
   },
@@ -1655,27 +1676,6 @@
       "gtn": 12,
       "gtt": 1,
       "mn": 6
-    },
-    "tabellino": null
-  },
-  {
-    "id": "000594",
-    "giornata": 12,
-    "fase": "andata",
-    "turno": 12,
-    "data": "2026-12-09",
-    "ora": "21:00",
-    "casa": "cagliari",
-    "ospite": "sennori",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
-    "palestra": "PalaPirastu",
-    "citta": "Cagliari",
-    "pb": {
-      "gtn": 12,
-      "gtt": 1,
-      "mn": 1
     },
     "tabellino": null
   },
@@ -1848,6 +1848,27 @@
     "tabellino": null
   },
   {
+    "id": "000605",
+    "giornata": 13,
+    "fase": "andata",
+    "turno": 13,
+    "data": "2026-12-13",
+    "ora": "17:00",
+    "casa": "college",
+    "ospite": "campus",
+    "pt_casa": null,
+    "pt_ospite": null,
+    "stato": "da_giocare",
+    "palestra": "PALADONBOSCO",
+    "citta": "Borgomanero",
+    "pb": {
+      "gtn": 13,
+      "gtt": 1,
+      "mn": 7
+    },
+    "tabellino": null
+  },
+  {
     "id": "000602",
     "giornata": 13,
     "fase": "andata",
@@ -1886,27 +1907,6 @@
       "gtn": 13,
       "gtt": 1,
       "mn": 3
-    },
-    "tabellino": null
-  },
-  {
-    "id": "000605",
-    "giornata": 13,
-    "fase": "andata",
-    "turno": 13,
-    "data": "2026-12-13",
-    "ora": "18:00",
-    "casa": "college",
-    "ospite": "campus",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
-    "palestra": "PALADONBOSCO",
-    "citta": "Borgomanero",
-    "pb": {
-      "gtn": 13,
-      "gtt": 1,
-      "mn": 7
     },
     "tabellino": null
   },

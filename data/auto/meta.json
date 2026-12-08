@@ -1,18 +1,18 @@
 {
   "fonti": {
     "fip": {
-      "aggiornato": "2026-12-04"
+      "aggiornato": "2026-12-08"
     },
     "playbasket": {
-      "aggiornato": "2026-12-03"
+      "aggiornato": "2026-12-08"
     }
   },
   "conteggi": {
     "partite": 210,
     "classifica_fip": 15,
-    "giocatori": 245,
-    "rose": 245,
-    "tabellini": 1515,
-    "carriere": 2215
+    "giocatori": 248,
+    "rose": 248,
+    "tabellini": 1662,
+    "carriere": 2246
   }
 }
