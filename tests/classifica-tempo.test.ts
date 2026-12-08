@@ -290,3 +290,42 @@ describe('etichette senza sovrapposizioni', () => {
     expect(posizionaEtichette([{ id: 'a', x: 10, y: 10, testo: 'Nome lungo', obbligatoria: true }], stretta).has('a')).toBe(true);
   });
 });
+
+describe('testi della pagina', async () => {
+  const { motivazioni, motiviBrevi, originiVerifica, percentuale } = await import('../src/lib/classifica-tempo-sito.ts');
+  const nome = (s: string) => s.toUpperCase();
+  const base = { forza: 2.4, rangoForza: 5, posizione: 5, restanti: 10, inCasa: 5, calendario: 0, rivali: [] as string[] };
+
+  it('percentuali mai finte allo 0% o al 100%, tranne quando è certo', () => {
+    expect(percentuale(0)).toBe('<1%');
+    expect(percentuale(0.004)).toBe('<1%');
+    expect(percentuale(1)).toBe('>99%');
+    expect(percentuale(0.996)).toBe('>99%');
+    expect(percentuale(0.426)).toBe('43%');
+    expect(percentuale(1, true)).toBe('100%');
+    expect(percentuale(0, true)).toBe('0%');
+  });
+
+  it('motivi: forza rispetto alla classifica, calendario, rivali', () => {
+    expect(motivazioni(base, nome, 15)[0]).toBe('Forza stimata 5ª su 15 (+2,4 punti contro una squadra media), in linea con la classifica.');
+    expect(motivazioni({ ...base, rangoForza: 2 }, nome, 15)[0]).toMatch(/risalire/);
+    expect(motivazioni({ ...base, rangoForza: 9, forza: -1 }, nome, 15)[0]).toMatch(/^Forza stimata 9ª su 15 \(−1,0 punti.*scendere/);
+    expect(motivazioni({ ...base, calendario: 1.2 }, nome, 15)[1]).toBe('Calendario che resta più duro della media (avversarie +1,2 punti): 10 partite da giocare, 5 in casa.');
+    expect(motivazioni({ ...base, calendario: -0.9 }, nome, 15)[1]).toMatch(/più facile.*−0,9/);
+    expect(motivazioni({ ...base, restanti: 1, inCasa: 0 }, nome, 15)[1]).toBe('Calendario nella media: 1 partita da giocare, 0 in casa.');
+    expect(motivazioni({ ...base, rivali: ['x', 'y', 'z'] }, nome, 15)[2]).toBe('Vicine nella stima e ancora da affrontare: X e Y (contano gli scontri diretti).');
+    expect(motivazioni({ ...base, restanti: 0 }, nome, 15)).toEqual(['Nessuna partita da giocare: la posizione è quella di oggi.']);
+  });
+
+  it('motivi brevi per la tabella', () => {
+    expect(motiviBrevi({ ...base, rivali: ['x'] }, nome)).toEqual(['forza 5ª (+2,4), come in classifica', 'calendario medio, 5 in casa su 10', 'vicine: X']);
+    expect(motiviBrevi({ ...base, rangoForza: 1, calendario: 1 }, nome)[0]).toBe('forza 1ª (+2,4), meglio della classifica');
+    expect(motiviBrevi({ ...base, restanti: 0 }, nome)).toEqual(['nessuna partita da giocare']);
+  });
+
+  it('giornate della verifica a ritroso: ogni 2, dalla 4ª alla penultima', () => {
+    expect(originiVerifica([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11])).toEqual([4, 6, 8, 10]);
+    expect(originiVerifica([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])).toEqual([5, 7, 9]);
+    expect(originiVerifica([1, 2, 3])).toEqual([]);
+  });
+});
