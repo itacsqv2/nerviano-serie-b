@@ -864,6 +864,15 @@
     "allenatore": false
   },
   {
+    "id": 147773,
+    "cognome": "Brussino",
+    "nome": "Gregorio",
+    "ruolo": "Ala piccola",
+    "eta": 20,
+    "eta_fascia": null,
+    "allenatore": false
+  },
+  {
     "id": 148104,
     "cognome": "Kamate",
     "nome": "Youssouf",
@@ -969,6 +978,15 @@
     "ruolo": "Centro",
     "eta": 18,
     "eta_fascia": null,
+    "allenatore": false
+  },
+  {
+    "id": 150851,
+    "cognome": "Tornese",
+    "nome": "Francesco Giorgio",
+    "ruolo": "Ala piccola",
+    "eta": null,
+    "eta_fascia": "U19",
     "allenatore": false
   },
   {
@@ -2064,6 +2082,15 @@
     "id": 224409,
     "cognome": "Ravera",
     "nome": "Leonardo",
+    "ruolo": null,
+    "eta": null,
+    "eta_fascia": null,
+    "allenatore": false
+  },
+  {
+    "id": 224410,
+    "cognome": "Pach",
+    "nome": "Emmanuel Deng Majur",
     "ruolo": null,
     "eta": null,
     "eta_fascia": null,
