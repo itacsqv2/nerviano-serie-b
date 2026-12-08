@@ -1,56 +1,84 @@
 ---
 /**
- * Punti segnati (x) e subiti (y, in alto chi ne subisce meno) a partita per squadra, gare giocate in campo.
+ * Punti segnati (x) e subiti (y, in alto chi ne subisce meno) a partita per squadra, gare giocate in campo,
+ * giornata dopo giornata: le medie sono quelle accumulate fino a ogni giornata (src/lib/classifica-tempo.ts).
  * SVG generato in build con d3-scale; ogni punto è un link alla squadra con tooltip nativo (<title>).
- * Sotto c'è la tabella con gli stessi dati.
+ *
+ * Senza JavaScript si vede l'ultima giornata ferma, con la scia di Nerviano dall'inizio. Con JavaScript
+ * (src/client/bolle.ts) le bolle si spostano da sole una giornata dopo l'altra, in loop; i dati di ogni giornata
+ * sono in <script type="application/json">. Sotto ci sono le tabelle con gli stessi dati.
  */
 import { extent } from 'd3-array';
 import { scaleLinear } from 'd3-scale';
-import type { RigaClassifica } from '../lib/classifica.ts';
+import { posizionaEtichette, type Tappa } from '../lib/classifica-tempo.ts';
 import { dati } from '../lib/data.ts';
-import { f1, ordinale } from '../lib/formato.ts';
+import { dataLunga, f1, ordinale } from '../lib/formato.ts';
 import { url, urlSquadra } from '../lib/url.ts';
 
-interface Props { righe: RigaClassifica[] }
+interface Props { tappe: Tappa[] }
 const d = dati();
-const righe = Astro.props.righe.filter((r) => r.pf_media != null && r.ps_media != null);
+const { tappe } = Astro.props;
 const W = 480, H = 340, M = { t: 16, r: 16, b: 46, l: 50 };
+const tutti = tappe.flatMap((t) => t.classifica.filter((r) => r.pf_media != null && r.ps_media != null));
 const dominio = (v: number[]): [number, number] => {
   const [a, b] = extent(v) as [number, number];
-  const pad = a === b ? 2 : (b - a) * 0.08;
+  const pad = a === b ? 2 : (b - a) * 0.06;
   return [a - pad, b + pad];
 };
-const x = scaleLinear().domain(dominio(righe.map((r) => r.pf_media!))).range([M.l, W - M.r]).nice(5);
-const y = scaleLinear().domain(dominio(righe.map((r) => r.ps_media!))).range([M.t, H - M.b]).nice(5);
+// stessa scala per tutte le giornate: si vedono le medie stabilizzarsi
+const x = scaleLinear().domain(dominio(tutti.map((r) => r.pf_media!))).range([M.l, W - M.r]).nice(5);
+const y = scaleLinear().domain(dominio(tutti.map((r) => r.ps_media!))).range([M.t, H - M.b]).nice(5);
+const r1 = (v: number) => Math.round(v * 10) / 10;
+const ANCORE = ['start', 'middle', 'end'] as const;
 
-// etichette: Nerviano per prima, poi in ordine di classifica; si prova una posizione libera tra 8
-const ordine = [...righe].sort((a, b) => Number(b.squadra === d.rif) - Number(a.squadra === d.rif) || a.posizione - b.posizione);
-type Box = { x0: number; y0: number; x1: number; y1: number };
-const occupati: Box[] = righe.map((r) => ({ x0: x(r.pf_media!) - 7, y0: y(r.ps_media!) - 7, x1: x(r.pf_media!) + 7, y1: y(r.ps_media!) + 7 }));
-const scontra = (b: Box) => occupati.some((o) => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0) || b.x0 < M.l || b.x1 > W - M.r || b.y0 < M.t - 4 || b.y1 > H - M.b;
-const etichette = new Map<string, { x: number; y: number; anchor: string }>();
-for (const r of ordine) {
-  const px = x(r.pf_media!), py = y(r.ps_media!);
-  const testo = d.sq(r.squadra).breve;
-  const w = testo.length * 6.6, h = 13;
-  const prove: [number, number, string][] = [[10, 4, 'start'], [-10, 4, 'end'], [0, -11, 'middle'], [0, 19, 'middle'], [8, -8, 'start'], [-8, -8, 'end'], [8, 15, 'start'], [-8, 15, 'end']];
-  const box = ([dx, dy, anchor]: [number, number, string]): Box => {
-    const x0 = anchor === 'start' ? px + dx : anchor === 'end' ? px + dx - w : px - w / 2;
-    return { x0, y0: py + dy - h + 2, x1: x0 + w, y1: py + dy + 2 };
-  };
-  // la prima posizione libera; per Nerviano l'etichetta c'è sempre (al limite sovrapposta)
-  const scelta = prove.find((p) => !scontra(box(p))) ?? (r.squadra === d.rif ? prove[0] : undefined);
-  if (scelta) {
-    etichette.set(r.squadra, { x: px + scelta[0], y: py + scelta[1], anchor: scelta[2] });
-    occupati.push(box(scelta));
+const squadre = d.squadre.map((s) => s.slug);
+const breve = (s: string) => d.sq(s).breve;
+const titolo = (t: Tappa, s: string) => {
+  const r = t.classifica.find((c) => c.squadra === s)!;
+  return `${breve(s)} dopo la ${ordinale(t.giornata)} giornata: ${f1(r.pf_media)} punti segnati e ${f1(r.ps_media)} subiti a partita\n${ordinale(r.posizione)} in classifica, vinte ${r.v} e perse ${r.p}`;
+};
+const risultato = (p: Tappa['partite'][number]) => `${breve(p.casa)}–${breve(p.ospite)} ${p.pt_casa}-${p.pt_ospite}`;
+
+/** Una giornata: punti, etichette e testi. */
+const fotogrammi = tappe.map((t) => {
+  const presenti = t.classifica.filter((r) => r.pf_media != null && r.ps_media != null);
+  const ordine = [...presenti].sort((a, b) => Number(b.squadra === d.rif) - Number(a.squadra === d.rif) || a.posizione - b.posizione);
+  const etichette = posizionaEtichette(
+    ordine.map((r) => ({ id: r.squadra, x: x(r.pf_media!), y: y(r.ps_media!), testo: breve(r.squadra), obbligatoria: r.squadra === d.rif })),
+    { x0: M.l, y0: M.t, x1: W - M.r, y1: H - M.b },
+  );
+  const punti: Record<string, [number, number, number, number, number] | [number, number]> = {};
+  for (const r of presenti) {
+    const e = etichette.get(r.squadra);
+    const px = r1(x(r.pf_media!)), py = r1(y(r.ps_media!));
+    punti[r.squadra] = e ? [px, py, r1(e.x), r1(e.y), ANCORE.indexOf(e.anchor)] : [px, py];
   }
-}
+  return {
+    g: t.giornata,
+    titolo: `${ordinale(t.giornata)} giornata`,
+    periodo: `partite fino a ${dataLunga(t.fino)}`,
+    partite: t.partite.map(risultato),
+    punti,
+    /** per il tooltip: segnati, subiti, posizione, vinte, perse */
+    numeri: Object.fromEntries(presenti.map((r) => [r.squadra, [r1(r.pf_media!), r1(r.ps_media!), r.posizione, r.v, r.p]])),
+  };
+});
+const ultimo = fotogrammi.at(-1);
+const ultimaTappa = tappe.at(-1);
+const scia = fotogrammi.map((f) => f.punti[d.rif]).filter((p) => p != null).map((p) => `${p[0]},${p[1]}`).join(' ');
 const tick = (n: number) => f1(n).replace(',0', '');
 const href = (s: string) => (s === d.rif ? url('/nerviano/') : urlSquadra(s));
+const datiJson = JSON.stringify({ rif: d.rif, nomi: Object.fromEntries(squadre.map((s) => [s, breve(s)])), fotogrammi });
+// Nerviano disegnata per ultima (sopra le altre)
+const ordineDisegno = [...squadre].sort((a, b) => Number(a === d.rif) - Number(b === d.rif));
 ---
-<figure class="figura">
+{ultimo && ultimaTappa && (
+<figure class="figura bolle" data-bolle aria-roledescription="grafico animato" aria-label="Attacco e difesa giornata per giornata">
+  <div class="testa-tappa" data-bolle-annuncio aria-live="polite">
+    <p class="tappa"><strong data-bolle-titolo>{ultimo.titolo}</strong> <span class="periodo" data-bolle-periodo>{ultimo.periodo}</span></p>
+  </div>
   <svg class="grafico" viewBox={`0 0 ${W} ${H}`} role="group" aria-labelledby="ad-titolo">
-    <title id="ad-titolo">Punti segnati e subiti a partita per squadra</title>
+    <title id="ad-titolo">Punti segnati e subiti a partita per squadra, giornata per giornata</title>
     {x.ticks(5).map((t) => <line class="griglia" x1={x(t)} x2={x(t)} y1={M.t} y2={H - M.b} />)}
     {y.ticks(5).map((t) => <line class="griglia" x1={M.l} x2={W - M.r} y1={y(t)} y2={y(t)} />)}
     <line class="asse" x1={M.l} x2={W - M.r} y1={H - M.b} y2={H - M.b} />
@@ -59,36 +87,116 @@ const href = (s: string) => (s === d.rif ? url('/nerviano/') : urlSquadra(s));
     {y.ticks(5).map((t) => <text x={M.l - 6} y={y(t) + 4} text-anchor="end">{tick(t)}</text>)}
     <text x={(M.l + W - M.r) / 2} y={H - 6} text-anchor="middle">Punti segnati a partita →</text>
     <text transform={`translate(13 ${(M.t + H - M.b) / 2}) rotate(-90)`} text-anchor="middle">Punti subiti (in alto meno) →</text>
-    {[...righe].sort((a, b) => Number(a.squadra === d.rif) - Number(b.squadra === d.rif)).map((r) => {
-      const noi = r.squadra === d.rif;
-      const e = etichette.get(r.squadra);
-      const s = d.sq(r.squadra);
+    <polyline class="scia" points={scia} data-bolle-scia-linea />
+    {ordineDisegno.map((s) => {
+      const p = ultimo.punti[s];
+      const noi = s === d.rif;
       return (
-        <a href={href(r.squadra)}>
-          <title>{`${s.breve}: ${f1(r.pf_media)} punti segnati e ${f1(r.ps_media)} subiti a partita\n${ordinale(r.posizione)} in classifica, vinte ${r.v} e perse ${r.p}`}</title>
-          <circle class:list={['punto', { noi }]} cx={x(r.pf_media!)} cy={y(r.ps_media!)} r={noi ? 8 : 5.5} />
-          {e && <text class:list={{ 'etichetta-dato': noi }} x={e.x} y={e.y} text-anchor={e.anchor}>{s.breve}</text>}
+        <a href={href(s)} data-squadra={s} class:list={{ assente: !p }}>
+          <title>{p ? titolo(ultimaTappa!, s) : breve(s)}</title>
+          <circle class:list={['punto', { noi }]} cx={p?.[0] ?? 0} cy={p?.[1] ?? 0} r={noi ? 8 : 5.5} />
+          <text class:list={['etichetta-bolla', { 'etichetta-dato': noi, nascosta: !p || p.length < 4 }]} x={p?.[2] ?? 0} y={p?.[3] ?? 0} text-anchor={p && p.length > 4 ? ANCORE[p[4]!] : 'start'}>{breve(s)}</text>
         </a>
       );
     })}
   </svg>
-  <figcaption class="nota">In alto a destra chi segna tanto e subisce poco; in basso a sinistra il contrario. Nerviano è il punto arancione.</figcaption>
+  <div class="comandi solo-js">
+    <button type="button" class="tondo" data-bolle-gioca aria-label="Ferma l'animazione"><span class="icona" aria-hidden="true"></span></button>
+    <label class="scelta"><input type="checkbox" checked data-bolle-scia /> Scia di {breve(d.rif)}</label>
+  </div>
+  <div class="linea-tempo solo-js">
+    <label class="cursore">
+      <span class="sr-only">Giornata</span>
+      <input type="range" min="0" max={fotogrammi.length - 1} step="1" value={fotogrammi.length - 1} data-bolle-cursore aria-valuetext={ultimo.titolo} />
+    </label>
+    <ol class="tacche" aria-hidden="true">
+      {fotogrammi.map((f) => <li>{f.g}ª</li>)}
+    </ol>
+  </div>
+  <div class="risultati-tappa">
+    <p class="nota">Partite entrate in classifica in questa giornata (compresi eventuali recuperi):</p>
+    <ul class="risultati" data-bolle-partite>
+      {ultimo.partite.map((p) => <li>{p}</li>)}
+    </ul>
+  </div>
+  <figcaption class="nota">
+    In alto a destra chi segna tanto e subisce poco; in basso a sinistra il contrario. {breve(d.rif)} è il punto arancione, più grande,
+    con la sua scia dalla prima giornata. Le medie di inizio stagione si basano su una o due partite: per questo all'inizio i punti sono così sparsi.
+  </figcaption>
+  <script type="application/json" data-bolle-dati set:html={datiJson.replace(/</g, '\\u003c')} />
   <details class="dati-grafico">
     <summary>Mostra i dati del grafico</summary>
-    <div class="tabella-scorre">
+    <div class="tabella-scorre" tabindex="0">
       <table data-ordinabile>
-        <caption class="sr-only">Punti segnati e subiti a partita per squadra</caption>
+        <caption class="sr-only">Punti segnati e subiti a partita per squadra dopo la {ordinale(ultimaTappa.giornata)} giornata</caption>
         <thead><tr><th scope="col" data-tipo="testo">Squadra</th><th scope="col" class="num" data-tipo="num">Segnati</th><th scope="col" class="num" data-tipo="num">Subiti</th></tr></thead>
         <tbody>
-          {righe.map((r) => <tr class:list={{ noi: r.squadra === d.rif }}><th scope="row">{d.sq(r.squadra).breve}</th><td class="num" data-valore={r.pf_media}>{f1(r.pf_media)}</td><td class="num" data-valore={r.ps_media}>{f1(r.ps_media)}</td></tr>)}
+          {ultimaTappa.classifica.filter((r) => r.pf_media != null).map((r) => <tr class:list={{ noi: r.squadra === d.rif }}><th scope="row">{breve(r.squadra)}</th><td class="num" data-valore={r.pf_media}>{f1(r.pf_media)}</td><td class="num" data-valore={r.ps_media}>{f1(r.ps_media)}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">Giornata per giornata: punti segnati / subiti a partita accumulati fino a quella giornata.</p>
+    <div class="tabella-scorre" tabindex="0">
+      <table>
+        <caption class="sr-only">Punti segnati e subiti a partita, giornata per giornata</caption>
+        <thead><tr><th scope="col">Squadra</th>{tappe.map((t) => <th scope="col" class="num">{ordinale(t.giornata)}</th>)}</tr></thead>
+        <tbody>
+          {squadre.map((s) => (
+            <tr class:list={{ noi: s === d.rif }}>
+              <th scope="row">{breve(s)}</th>
+              {tappe.map((t) => {
+                const r = t.classifica.find((c) => c.squadra === s);
+                return <td class="num coppia">{r?.pf_media != null ? `${f1(r.pf_media)} / ${f1(r.ps_media)}` : '–'}</td>;
+              })}
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>
   </details>
 </figure>
+)}
 
-<style>
-  .figura { margin: 0; }
-  .grafico { max-width: 44rem; }
-  .grafico text { font-size: 12.5px; }
+<script>
+  import '../client/bolle.ts';
+</script>
+
+<style is:global>
+  /* globale ma limitato a .bolle: niente attributi data-astro-cid sugli elementi SVG */
+  .bolle { margin: 0; }
+  .bolle .grafico { max-width: 44rem; }
+  .bolle .grafico text { font-size: 12.5px; }
+  .bolle .tappa { margin: 0 0 0.25rem; font-size: 1rem; }
+  .bolle .tappa strong { font-family: var(--font-titoli); font-size: 1.5rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; color: var(--inchiostro); }
+  .bolle .periodo { color: var(--testo-2); font-size: 0.9rem; }
+  .bolle .scia { fill: none; stroke: var(--accento); stroke-width: 2; stroke-dasharray: 3 3; stroke-linejoin: round; opacity: 0.8; }
+  .bolle.senza-scia .scia { display: none; }
+  .bolle .assente { visibility: hidden; }
+  .bolle .nascosta { visibility: hidden; }
+  @media (prefers-reduced-motion: no-preference) {
+    .bolle .etichetta-bolla { transition: opacity 0.15s ease; }
+  }
+  .bolle.in-moto .etichetta-bolla { opacity: 0; }
+  .js .bolle .comandi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin-top: 0.5rem; max-width: 44rem; }
+  .bolle .tondo {
+    display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; cursor: pointer; flex: none;
+    color: var(--testata-testo); background: var(--testata-sfondo); border: 2px solid var(--testata-sfondo); border-radius: 50%;
+  }
+  .bolle .tondo:hover { border-color: var(--testata-accento); }
+  .bolle .tondo:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .bolle .icona { display: block; width: 0.8rem; height: 0.9rem; border-inline: 0.27rem solid currentColor; }
+  .bolle [data-stato='fermo'] .icona { width: 0; height: 0; border-inline: 0; border-block: 0.5rem solid transparent; border-left: 0.8rem solid currentColor; margin-left: 0.2rem; }
+  .bolle .scelta { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; font-size: 0.95rem; color: var(--testo); }
+  .bolle .scelta input { width: 1.2rem; height: 1.2rem; accent-color: var(--accento); }
+  /* la linea del tempo: il cursore delle giornate con i numeri sotto */
+  .js .bolle .linea-tempo { display: block; max-width: 44rem; margin-top: 0.25rem; }
+  .bolle .cursore { display: flex; align-items: center; min-height: 2.75rem; }
+  .bolle .cursore input { width: 100%; margin: 0; accent-color: var(--accento); }
+  .bolle .cursore input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  /* numeri decorativi: la giornata è già nel titolo e nel valore del cursore; mezzo cursore di margine ai lati */
+  .bolle .tacche { display: flex; justify-content: space-between; margin: -0.4rem 0 0; padding: 0 0.15rem; list-style: none; font-size: 0.75rem; color: var(--testo-2); font-variant-numeric: tabular-nums; }
+  .bolle .risultati-tappa { max-width: 44rem; margin-top: 0.5rem; }
+  .bolle .risultati-tappa .nota { margin: 0; }
+  .bolle .risultati { display: flex; flex-wrap: wrap; gap: 0.15rem 1rem; margin: 0.2rem 0 0; padding: 0; list-style: none; font-size: 0.9rem; font-variant-numeric: tabular-nums; color: var(--testo); }
+  .bolle .coppia { white-space: nowrap; }
 </style>
