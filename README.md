@@ -212,11 +212,11 @@ Lavora in una copia di lavoro separata (`%LOCALAPPDATA%\nerviano-basket\aggiorna
 2. Una volta sola, per pianificare il martedì alle 11:30:
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts\windows\installa-attivita-martedi.ps1
+   powershell -ExecutionPolicy Bypass -File scripts\windows\installa-attivita-martedi.ps1 -Unisci
    ```
 
-   Opzioni: `-Ora 08:00` per cambiare orario, `-Unisci` per far unire la PR da sola se i controlli sono verdi
-   (pubblica il sito: di default è spento, il merge lo fai tu), `-Rimuovi` per togliere l'attività.
+   Opzioni: `-Ora 08:00` per cambiare orario, `-Unisci` (attivo dal 2026-12-08, deciso da Christian): la PR si unisce da sola se i controlli sono verdi
+   e pubblica il sito; senza `-Unisci` il merge resta manuale, `-Rimuovi` per togliere l'attività.
 3. Cosa fa ogni martedì: copia pulita di `origin/main` → `npm ci` → `npm run aggiorna` → `npm run valida` → `npm run build`
    → commit dei soli file di `data/auto/` → push → pull request con il report. Se non ci sono novità non apre niente.
    Se c'è già una PR di aggiornamento aperta non ne apre un'altra.

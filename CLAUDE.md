@@ -54,7 +54,7 @@ Prima di ogni commit: `npm run check && npm test && npm run valida && npm run bu
 1. `git switch main && git pull`, poi `git switch -c dati/aggiornamento-AAAA-MM-GG`.
 2. `npm run aggiorna` (o `-- --completo` se la classifica non torna). Leggere il report (`.cache/report.md`): errori, avvisi, schede da rivedere.
 3. `npm run valida && npm run build`.
-4. Commit dei soli file di `data/auto/`, push e pull request con il report nella descrizione. Il merge su `main` lo fa Christian.
+4. Commit dei soli file di `data/auto/`, push e pull request con il report nella descrizione. Il merge su `main` lo fa Christian, tranne la PR dell'aggiornamento settimanale dal PC, che si unisce da sola (`-Unisci`) se i controlli sono verdi.
 
 ## CSP e frontend
 
@@ -65,5 +65,5 @@ Prima di ogni commit: `npm run check && npm test && npm run valida && npm run bu
 
 ## Git
 
-- Lavoro su branch, mai push su `main` senza OK di Christian (il merge pubblica su Vercel).
+- Lavoro su branch, mai push su `main` senza OK di Christian (il merge pubblica su Vercel). Eccezione autorizzata: PR di `data/auto/` dell'aggiornamento settimanale.
 - `legacy/` (vecchio progetto) è solo locale e in `.gitignore`.
