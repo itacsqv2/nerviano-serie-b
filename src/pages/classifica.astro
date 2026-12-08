@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import TabellaClassifica from '../components/TabellaClassifica.astro';
 import GraficoAttaccoDifesa from '../components/GraficoAttaccoDifesa.astro';
+import GraficoFlussoClassifica from '../components/GraficoFlussoClassifica.astro';
 import { dati } from '../lib/data.ts';
 import { dataEstesa } from '../lib/formato.ts';
 import { url } from '../lib/url.ts';
@@ -62,6 +63,12 @@ const ct = classificaNelTempo(d);
     <h2 id="t-ad">Attacco e difesa</h2>
     <p class="intro">Punti segnati e subiti a partita da ogni squadra, nelle gare giocate in campo (esclusi i risultati a tavolino{ufficiosi.length ? ', compresi quelli non ancora omologati' : ''}), giornata dopo giornata: le bolle si spostano da sole, con il cursore si sceglie una giornata. Tocca un punto per la scheda della squadra.</p>
     <GraficoAttaccoDifesa tappe={ct.tappe} />
+  </section>
+
+  <section class="sezione card" aria-labelledby="t-tempo">
+    <h2 id="t-tempo">La classifica nel tempo</h2>
+    <p class="intro">Come si sono spostate le squadre in classifica giornata dopo giornata{ct.previsione ? ', e dove potrebbero finire secondo una stima statistica' : ''}{ufficiosi.length ? ' (compresi i risultati non ancora omologati)' : ''}.</p>
+    <GraficoFlussoClassifica ct={ct} />
   </section>
 </Base>
 

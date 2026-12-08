@@ -1,0 +1,307 @@
+---
+/**
+ * La classifica nel tempo come flusso (Sankey a posizioni): una colonna per giornata, ogni squadra è un nastro che
+ * scorre dalla sua posizione di una giornata a quella della successiva. In coda la colonna «Fine (stima)»: le squadre
+ * in ordine di posizione media prevista, con la distribuzione delle posizioni finali (una casella per posizione,
+ * più scura = più probabile) e l'intervallo all'80%.
+ * SVG generato in build, nessun JS: il passaggio del mouse o il focus evidenziano una squadra solo con il CSS.
+ * Sotto ci sono le tabelle con gli stessi dati, i motivi della stima e il confronto dei modelli.
+ */
+import type { ClassificaNelTempo } from '../lib/classifica-tempo-sito.ts';
+import { motivazioni, motiviBrevi, percentuale } from '../lib/classifica-tempo-sito.ts';
+import { dati } from '../lib/data.ts';
+import { PRIMA_GIORNATA_TEST } from '../lib/modelli-classifica.ts';
+import { f1, ordinale } from '../lib/formato.ts';
+import { url, urlSquadra } from '../lib/url.ts';
+
+interface Props { ct: ClassificaNelTempo }
+const { ct } = Astro.props;
+const d = dati();
+const { tappe, previsione: prev } = ct;
+const squadre = d.squadre.map((s) => s.slug);
+const N = squadre.length;
+const breve = (s: string) => d.sq(s).breve;
+const href = (s: string) => (s === d.rif ? url('/nerviano/') : urlSquadra(s));
+const zone = d.guida.zone;
+
+// ---------------------------------------------------------------- geometria
+const RIGA = 22, NASTRO = 14, NODO = 8, TOP = 40;
+const L = 124;
+const COL = Math.max(36, Math.min(52, 560 / Math.max(1, tappe.length - 1)));
+const xT = (k: number) => L + k * COL;
+const xUltima = xT(tappe.length - 1);
+const xF = xUltima + COL * 1.7;
+const xNomi = xF + NODO + 8;
+const CELLA = 8;
+const xStrip = xNomi + 118;
+const xInt = xStrip + N * CELLA + 8;
+const W = Math.ceil(prev ? xInt + 58 : xUltima + NODO + 130);
+const H = TOP + N * RIGA + 6;
+const yP = (pos: number) => TOP + (pos - 1) * RIGA + RIGA / 2;
+
+const posizioni = new Map(squadre.map((s) => [s, tappe.map((t) => t.classifica.find((r) => r.squadra === s)!.posizione)]));
+const posFinale = new Map(prev?.squadre.map((p, i) => [p.squadra, i + 1]) ?? []);
+const prevDi = new Map(prev?.squadre.map((p) => [p.squadra, p]) ?? []);
+
+const r0 = (v: number) => Math.round(v);
+/** la linea centrale di un nastro: tratti orizzontali sui nodi e curve morbide tra una giornata e l'altra (il nastro è il tratto spesso NASTRO) */
+const curva = (x0: number, y0: number, x1: number, y1: number) => {
+  const m = r0((x0 + x1) / 2);
+  return `C${m},${r0(y0)} ${m},${r0(y1)} ${r0(x1)},${r0(y1)}`;
+};
+const percorso = (s: string) => {
+  const p = posizioni.get(s)!;
+  return `M${r0(xT(0))},${r0(yP(p[0]!))}h${NODO}` + p.slice(1).map((pos, k) => `${curva(xT(k) + NODO, yP(p[k]!), xT(k + 1), yP(pos))}h${NODO}`).join('');
+};
+const percorsoStima = (s: string) => {
+  const p = posizioni.get(s)!.at(-1)!;
+  return `M${r0(xUltima + NODO)},${r0(yP(p))}${curva(xUltima + NODO, yP(p), xF, yP(posFinale.get(s)!))}h${NODO}`;
+};
+/** i nodi (rettangolini) di una squadra in un solo tracciato */
+const rett = (x: number, yc: number, w: number, h: number) => `M${r0(x)},${r0(yc - h / 2)}h${w}v${h}h${-w}Z`;
+const nodi = (s: string) => posizioni.get(s)!.map((pos, k) => rett(xT(k), yP(pos), NODO, NASTRO)).join('')
+  + (prev ? rett(xF, yP(posFinale.get(s)!), NODO, NASTRO) : '');
+/** caselle della distribuzione raggruppate per intensità: un tracciato per livello */
+const celle = (s: string): [number, string][] => {
+  const f = prevDi.get(s)!;
+  const yc = yP(posFinale.get(s)!);
+  const per = new Map<number, string>();
+  f.distribuzione.forEach((q, i) => per.set(livello(q), (per.get(livello(q)) ?? '') + rett(xStrip + i * CELLA, yc, CELLA - 1, 12)));
+  return [...per].sort((a, b) => a[0] - b[0]);
+};
+/** classe di intensità di una casella della distribuzione */
+const livello = (p: number) => (p < 0.005 ? 0 : p < 0.05 ? 1 : p < 0.15 ? 2 : p < 0.3 ? 3 : p < 0.5 ? 4 : 5);
+// Nerviano disegnata per ultima (sopra)
+const ordine = [...squadre].sort((a, b) => Number(a === d.rif) - Number(b === d.rif));
+const titoloSquadra = (s: string) => {
+  const p = posizioni.get(s)!;
+  const f = prevDi.get(s);
+  return `${breve(s)}: ${p.map((x, k) => `${ordinale(tappe[k]!.giornata)} g. ${ordinale(x)}`).join(', ')}`
+    + (f ? `\nFine campionato (stima): in media ${f1(f.media)}ª, 80% tra ${ordinale(f.intervallo[0])} e ${ordinale(f.intervallo[1])}` : '');
+};
+const rif = prevDi.get(d.rif);
+const certo = prev?.restanti === 0;
+const migliorePerBrier = ct.modelli.length ? Math.min(...ct.modelli.map((m) => m.brier)) : 0;
+const percento = (v: number) => `${Math.round(v * 100)}%`;
+const tre = (v: number) => v.toFixed(3).replace('.', ',');
+const segnato = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tre(Math.abs(v))}`;
+---
+{tappe.length > 0 && (
+<figure class="figura flusso-classifica">
+  <div class="scorre" tabindex="0" role="group" aria-label="Grafico della classifica nel tempo (scorre in orizzontale)">
+    <svg class="grafico sankey" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-labelledby="fc-titolo fc-desc">
+      <title id="fc-titolo">Posizione in classifica di ogni squadra dopo ogni giornata{prev ? ' e posizione finale stimata' : ''}</title>
+      <desc id="fc-desc">Un nastro per squadra; {breve(d.rif)} è il nastro arancione più spesso. I dati sono nelle tabelle sotto il grafico.</desc>
+      {zone.map((z) => (
+        <rect class:list={['fascia', `f-${z.id}`]} x={L - 6} y={TOP + (z.da - 1) * RIGA} width={(prev ? xF + NODO : xUltima + NODO) - L + 12} height={(z.a - z.da + 1) * RIGA} />
+      ))}
+      {zone.map((z) => (
+        <rect class:list={['barra-zona', `f-${z.id}`]} x={2} y={TOP + (z.da - 1) * RIGA + 1} width={4} height={(z.a - z.da + 1) * RIGA - 2}><title>{z.zona}: {z.da === z.a ? ordinale(z.da) : `${ordinale(z.da)}–${ordinale(z.a)}`}</title></rect>
+      ))}
+      <text class="testa" x={L - 10} y={16} text-anchor="end">Giornata</text>
+      {tappe.map((t, k) => <text class="testa" x={xT(k) + NODO / 2} y={16} text-anchor="middle">{t.giornata}ª</text>)}
+      {prev && <line class="separa" x1={(xUltima + NODO + xF) / 2} x2={(xUltima + NODO + xF) / 2} y1={6} y2={H - 4} />}
+      {prev && <text class="testa forte" x={xF + NODO / 2} y={16} text-anchor="middle">Fine</text>}
+      {prev && <text class="testa" x={xF + NODO / 2} y={30} text-anchor="middle">stima</text>}
+      {prev && <text class="testa" x={xStrip} y={16}>Posizione finale</text>}
+      {prev && [1, Math.ceil(N / 2), N].map((p) => <text class="testa piccola" x={xStrip + (p - 0.5) * CELLA} y={31} text-anchor="middle">{p}</text>)}
+      {prev && <text class="testa" x={xInt} y={16}>80%</text>}
+      <g class="flussi">
+        {ordine.map((s) => {
+          const noi = s === d.rif;
+          const p = posizioni.get(s)!;
+          const f = prevDi.get(s);
+          return (
+            <a href={href(s)} class:list={['flusso', { noi }]}>
+              <title>{titoloSquadra(s)}</title>
+              <path class="nastro" d={percorso(s)} />
+              {prev && <path class="nastro stima" d={percorsoStima(s)} />}
+              <path class="nodo" d={nodi(s)} />
+              <text class="nome" x={L - 10} y={yP(p[0]!) + 4} text-anchor="end">{noi ? `▸ ${breve(s)}` : breve(s)}</text>
+              {f && <text class="nome" x={xNomi} y={yP(posFinale.get(s)!) + 4}>{breve(s)}</text>}
+              {f && celle(s).map(([l, dd]) => <path class={`cella l${l}`} d={dd} />)}
+              {f && <text class="intervallo" x={xInt} y={yP(posFinale.get(s)!) + 4}>{f.intervallo[0] === f.intervallo[1] ? ordinale(f.intervallo[0]) : `${f.intervallo[0]}ª–${f.intervallo[1]}ª`}</text>}
+            </a>
+          );
+        })}
+      </g>
+    </svg>
+  </div>
+  <figcaption class="nota">
+    Ogni nastro è una squadra: più è in alto, meglio è in classifica. {breve(d.rif)} è il nastro arancione, più spesso, con la freccia ▸. Le barrette colorate a sinistra segnano le zone (playoff, salvezza, playout, retrocessione).
+    La classifica di ogni giornata è ricostruita dai risultati con le regole FIP (punti, poi scontri diretti, poi differenza canestri) e conta la data in cui si è giocato: un recupero entra nella giornata in cui si gioca davvero.
+    {prev && " Nella colonna «Fine» le squadre sono in ordine di posizione media prevista; le caselle a destra vanno dalla 1ª all'ultima posizione, più scure dove la squadra finisce più spesso nelle simulazioni."}
+  </figcaption>
+  <details class="dati-grafico">
+    <summary>Mostra i dati del grafico</summary>
+    <div class="tabella-scorre" tabindex="0">
+      <table>
+        <caption class="sr-only">Posizione in classifica dopo ogni giornata</caption>
+        <thead><tr><th scope="col">Squadra</th>{tappe.map((t) => <th scope="col" class="num">{t.giornata}ª</th>)}{prev && <th scope="col" class="num">Fine (stima, media)</th>}</tr></thead>
+        <tbody>
+          {(prev ? prev.squadre.map((x) => x.squadra) : squadre).map((s) => (
+            <tr class:list={{ noi: s === d.rif }}>
+              <th scope="row">{breve(s)}</th>
+              {posizioni.get(s)!.map((p) => <td class="num">{p}</td>)}
+              {prev && <td class="num">{f1(prevDi.get(s)!.media)}</td>}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+)}
+
+{prev && (
+  <div class="stima-finale">
+    <h3 id="t-stima">Dove può finire: la stima</h3>
+    <p class="avviso"><strong>Stima, non certezza.</strong> {prev.simulazioni.toLocaleString('it-IT')} campionati simulati con le {prev.restanti} partite che mancano; le percentuali dicono quante volte succede nelle simulazioni, non cosa succederà. <a href={url('/partita-in-corso/come-funziona/#t-verdetto')}>Quanto sbagliano le stime del sito</a></p>
+    {rif && (
+      <p class="nostra"><strong>{breve(d.rif)}</strong>: in media {f1(rif.media)}ª, nell'80% dei casi tra la {ordinale(rif.intervallo[0])} e la {ordinale(rif.intervallo[1])}; {rif.zone.map((z) => `${z.zona.toLowerCase()} ${percentuale(z.prob, certo)}`).join(', ')}. {motivazioni(rif.motivi, breve, N).join(' ')}</p>
+    )}
+    <div class="tabella-scorre" tabindex="0">
+      <table data-ordinabile>
+        <caption class="sr-only">Posizione finale stimata di ogni squadra, con probabilità per zona e motivi</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-tipo="testo">Squadra</th>
+            <th scope="col" class="num" data-tipo="num">Oggi</th>
+            <th scope="col" class="num" data-tipo="num">Media</th>
+            <th scope="col" class="num" data-tipo="num">Più probabile</th>
+            <th scope="col" class="num">80% tra</th>
+            {zone.map((z) => <th scope="col" class="num" data-tipo="num">{z.zona}</th>)}
+            <th scope="col">Cosa muove la stima</th>
+          </tr>
+        </thead>
+        <tbody>
+          {prev.squadre.map((x) => (
+            <tr class:list={{ noi: x.squadra === d.rif }}>
+              <th scope="row"><a href={href(x.squadra)}>{breve(x.squadra)}</a></th>
+              <td class="num" data-valore={x.motivi.posizione}>{x.motivi.posizione}ª</td>
+              <td class="num" data-valore={x.media}>{f1(x.media)}</td>
+              <td class="num" data-valore={x.moda}>{x.moda}ª</td>
+              <td class="num">{x.intervallo[0]}ª–{x.intervallo[1]}ª</td>
+              {x.zone.map((z) => <td class="num" data-valore={z.prob}>{percentuale(z.prob, certo)}</td>)}
+              <td class="motivi">{motiviBrevi(x.motivi, breve).join(' · ')}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <details class="dati-grafico metodo">
+      <summary>Come è fatta la stima, e quali modelli sono stati provati</summary>
+      <p>
+        {ct.battuto
+          ? `Almeno un modello prevede le partite meglio, in modo statisticamente credibile, dell'ipotesi «tutte le squadre uguali».`
+          : `Detto subito: nessuno dei modelli provati prevede le partite meglio, in modo statisticamente credibile, dell'ipotesi più semplice («tutte le squadre uguali, conta solo il campo»). Con ${ct.scelto.partite} partite da prevedere le differenze tra i modelli stanno dentro il rumore. Per questo la stima conta soprattutto sui punti già in classifica e sulle partite che restano, le differenze di forza pesano poco e gli intervalli sono larghi.`}
+      </p>
+      <p>
+        Modello usato: <strong>{ct.scelto.nome.toLowerCase()}</strong>. {ct.scelto.descrizione}{' '}
+        Regola di scelta, decisa prima di guardare i risultati: restano in gara i modelli che non sono peggiori del più preciso in modo credibile;
+        tra questi vince il più facile da spiegare, poi quello con la fiducia più vicina alla realtà.
+        Ogni campionato simulato estrae anche una versione plausibile della forza di ogni squadra (la forza stimata è incerta), altrimenti gli intervalli verrebbero troppo stretti.
+        A pari punti decidono gli scontri diretti, come nella classifica vera; a parità dopo i 40' la partita va a una delle due a caso (il supplementare).
+      </p>
+      <p class="nota">Prova sulle partite già giocate («walk-forward»): ogni giornata, dalla {ordinale(PRIMA_GIORNATA_TEST)}, è prevista usando solo le partite giocate prima. Brier e log-loss: errore sulla probabilità di vittoria, più basso è meglio. Fiducia: probabilità media data alla favorita, da confrontare con quante volte ha vinto davvero. Copertura: quante volte lo scarto vero è finito nell'intervallo all'80% (ideale 80%). Tra parentesi l'intervallo bootstrap al 95% della differenza di Brier rispetto a «Tutte uguali»: se comprende lo zero, la differenza non è credibile.</p>
+      <div class="tabella-scorre" tabindex="0">
+        <table>
+          <caption class="sr-only">Modelli a confronto sulle partite già giocate</caption>
+          <thead>
+            <tr><th scope="col">Modello</th><th scope="col" class="num">Brier</th><th scope="col" class="num">Differenza (IC 95%)</th><th scope="col" class="num">Log-loss</th><th scope="col" class="num">Errore sullo scarto</th><th scope="col" class="num">Vince la favorita</th><th scope="col" class="num">Fiducia</th><th scope="col" class="num">Copertura</th></tr>
+          </thead>
+          <tbody>
+            {ct.modelli.map((m) => (
+              <tr class:list={{ noi: m.chiave === ct.scelto.chiave }}>
+                <th scope="row">{m.nome}{m.chiave === ct.scelto.chiave && ' (scelto)'}{m.brier === migliorePerBrier && ' · il più preciso'}</th>
+                <td class="num">{tre(m.brier)}</td>
+                <td class="num coppia">{m.chiave === ct.modelli[0]!.chiave ? 'riferimento' : `${segnato(m.vsBase.diff)} (${segnato(m.vsBase.da)}; ${segnato(m.vsBase.a)})`}</td>
+                <td class="num">{tre(m.logloss)}</td>
+                <td class="num">{m.mae == null ? '–' : `${f1(m.mae)} punti`}</td>
+                <td class="num">{percento(m.indovinate)}</td>
+                <td class="num">{percento(m.fiducia)}</td>
+                <td class="num">{m.copertura == null ? '–' : percento(m.copertura)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {ct.verifica.length > 0 && (
+        <>
+          <p class="nota">Prova della stima di posizione «a ritroso»: dalla giornata indicata si simulano le partite giocate dopo come se non si conoscessero, e si confronta con la classifica vera dopo la {ordinale(ct.verifica[0]!.a)} giornata. «Resta dov'è» è l'ipotesi che nessuno cambi posizione.</p>
+          <div class="tabella-scorre" tabindex="0">
+            <table>
+              <caption class="sr-only">Verifica a ritroso della stima di posizione</caption>
+              <thead><tr><th scope="col">Stima fatta dopo la</th><th scope="col" class="num">Errore medio di posizione</th><th scope="col" class="num">Con «resta dov'è»</th><th scope="col" class="num">Squadre dentro l'intervallo all'80%</th></tr></thead>
+              <tbody>
+                {ct.verifica.map((v) => (
+                  <tr><th scope="row">{ordinale(v.da)} giornata</th><td class="num">{f1(v.errore)}</td><td class="num">{f1(v.erroreFermo)}</td><td class="num">{Math.round(v.copertura * v.squadre)} su {v.squadre}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      <p class="nota">
+        Perché non un modello «a gol» (Poisson), comune nel calcio: nel basket i punti di una squadra variano molto più di quanto preveda una Poisson
+        (qui la varianza è {f1(ct.dispersione)} volte la media, una Poisson avrebbe 1). Non si usano modelli opachi (reti neurali, alberi):
+        con così poche partite imparerebbero il rumore e non si potrebbero spiegare.
+      </p>
+    </details>
+  </div>
+)}
+
+<style is:global>
+  /* globale ma limitato ai due contenitori: niente attributi data-astro-cid su centinaia di elementi SVG */
+  .flusso-classifica { margin: 0; }
+  .flusso-classifica .scorre { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 0.25rem; }
+  .flusso-classifica .scorre:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  /* larghezza fissa in px del viewBox: su telefono si scorre, il testo resta leggibile */
+  .flusso-classifica .sankey { width: auto; max-width: none; height: auto; }
+  .flusso-classifica .sankey text { font-size: 12px; }
+  .flusso-classifica .sankey .testa { fill: var(--testo-2); font-weight: 600; }
+  .flusso-classifica .sankey .testa.forte { fill: var(--inchiostro); font-weight: 800; }
+  .flusso-classifica .sankey .testa.piccola { font-size: 10px; font-weight: 500; }
+  .flusso-classifica .fascia { fill-opacity: 0.08; }
+  .flusso-classifica .f-playoff { fill: var(--zona-playoff); }
+  .flusso-classifica .f-salvezza { fill: var(--zona-salvezza); }
+  .flusso-classifica .f-playout { fill: var(--zona-playout); }
+  .flusso-classifica .f-retrocessione { fill: var(--zona-retrocessione); }
+  .flusso-classifica .separa { stroke: var(--bordo-forte); stroke-dasharray: 2 4; }
+  .flusso-classifica .nastro { fill: none; stroke: var(--grafico-punto); stroke-opacity: 0.3; stroke-width: 12px; }
+  .flusso-classifica .nastro.stima { stroke-opacity: 0.16; }
+  .flusso-classifica .barra-zona { fill-opacity: 1; }
+  .flusso-classifica .nodo { fill: var(--grafico-asse); }
+  .flusso-classifica .nome { fill: var(--testo); }
+  .flusso-classifica .intervallo { fill: var(--testo-2); font-variant-numeric: tabular-nums; }
+  .flusso-classifica .cella { fill: var(--inchiostro); }
+  .flusso-classifica .cella.l0 { fill-opacity: 0.05; }
+  .flusso-classifica .cella.l1 { fill-opacity: 0.18; }
+  .flusso-classifica .cella.l2 { fill-opacity: 0.35; }
+  .flusso-classifica .cella.l3 { fill-opacity: 0.55; }
+  .flusso-classifica .cella.l4 { fill-opacity: 0.75; }
+  .flusso-classifica .cella.l5 { fill-opacity: 1; }
+  /* Nerviano: colore, bordo e freccia, non solo il colore */
+  .flusso-classifica .noi .nastro { stroke: var(--accento); stroke-opacity: 1; stroke-width: 17px; }
+  .flusso-classifica .noi .nastro.stima { stroke-opacity: 0.45; }
+  .flusso-classifica .noi .nodo { fill: var(--inchiostro); }
+  .flusso-classifica .noi .nome { fill: var(--inchiostro); font-weight: 800; }
+  .flusso-classifica .noi .cella { fill: var(--accento); }
+  .flusso-classifica .noi .intervallo { fill: var(--inchiostro); font-weight: 700; }
+  /* passando sopra una squadra (o con il focus) le altre si fanno da parte */
+  .flusso-classifica .flussi:hover .flusso:not(:hover) .nastro, .flusso-classifica .flussi:focus-within .flusso:not(:focus-visible) .nastro { stroke-opacity: 0.12; }
+  .flusso-classifica .flusso:hover .nastro, .flusso-classifica .flusso:focus-visible .nastro { stroke-opacity: 0.9; }
+  .flusso-classifica .flusso:not(.noi):hover .nastro, .flusso-classifica .flusso:not(.noi):focus-visible .nastro { stroke: var(--testo-2); }
+  .flusso-classifica .flusso:focus-visible { outline: none; }
+  .flusso-classifica .flusso:focus-visible .nome { text-decoration: underline; }
+  @media (prefers-reduced-motion: no-preference) {
+    .flusso-classifica .nastro { transition: stroke-opacity 0.15s ease; }
+  }
+  .stima-finale { margin-top: 1.5rem; }
+  .stima-finale h3 { margin: 0 0 0.5rem; }
+  .stima-finale .nostra { max-width: 48rem; }
+  .stima-finale .motivi { min-width: 17rem; font-size: 0.9rem; color: var(--testo); }
+  .stima-finale .coppia { white-space: nowrap; }
+  .stima-finale .metodo p { max-width: 48rem; }
+</style>
