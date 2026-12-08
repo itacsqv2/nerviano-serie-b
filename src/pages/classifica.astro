@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import TabellaClassifica from '../components/TabellaClassifica.astro';
 import GraficoAttaccoDifesa from '../components/GraficoAttaccoDifesa.astro';
+import GraficoFlussoClassifica from '../components/GraficoFlussoClassifica.astro';
 import { dati } from '../lib/data.ts';
 import { dataEstesa } from '../lib/formato.ts';
 import { url } from '../lib/url.ts';
@@ -9,6 +10,7 @@ import { urlFipPerGiornata } from '../lib/fonti.ts';
 import { classificaCorrente, ultimaGiornata } from '../lib/viste.ts';
 import { calcolaClassifica } from '../lib/classifica.ts';
 import { movimenti } from '../lib/spettacolo.ts';
+import { classificaNelTempo } from '../lib/classifica-tempo-sito.ts';
 
 const d = dati();
 const ufficiosi = d.ufficiosi;
@@ -21,6 +23,7 @@ const precedente = ug > 1
   ? calcolaClassifica(d.partite.filter((p) => p.giornata < ug), d.squadre.map((s) => s.slug), { stati: ['omologata'], penalizzazioni: d.correzioni.penalizzazioni, zone, nomi: d.nomi })
   : [];
 const mov = precedente.length ? movimenti(precedente, d.classificaUfficiale) : undefined;
+const ct = classificaNelTempo(d);
 ---
 <Base titolo="Classifica" sezione="classifica" descrizione={`Classifica ufficiale FIP del Girone A di Serie B Interregionale ${d.stagione.stagione}, con zone playoff, salvezza e playout.`}>
   <header class="testa-pagina">
@@ -58,8 +61,14 @@ const mov = precedente.length ? movimenti(precedente, d.classificaUfficiale) : u
 
   <section class="sezione card" aria-labelledby="t-ad">
     <h2 id="t-ad">Attacco e difesa</h2>
-    <p class="intro">Punti segnati e subiti a partita da ogni squadra, nelle gare giocate in campo (esclusi i risultati a tavolino{ufficiosi.length ? ', compresi quelli non ancora omologati' : ''}). Tocca un punto per la scheda della squadra.</p>
-    <GraficoAttaccoDifesa righe={ufficiosi.length ? d.classificaProvvisoria : d.classificaUfficiale} />
+    <p class="intro">Punti segnati e subiti a partita da ogni squadra, nelle gare giocate in campo (esclusi i risultati a tavolino{ufficiosi.length ? ', compresi quelli non ancora omologati' : ''}), giornata dopo giornata: le bolle si spostano da sole, con il cursore si sceglie una giornata. Tocca un punto per la scheda della squadra.</p>
+    <GraficoAttaccoDifesa tappe={ct.tappe} />
+  </section>
+
+  <section class="sezione card" aria-labelledby="t-tempo">
+    <h2 id="t-tempo">La classifica nel tempo</h2>
+    <p class="intro">Come si sono spostate le squadre in classifica giornata dopo giornata{ct.previsione ? ', e dove potrebbero finire secondo una stima statistica' : ''}{ufficiosi.length ? ' (compresi i risultati non ancora omologati)' : ''}.</p>
+    <GraficoFlussoClassifica ct={ct} />
   </section>
 </Base>
 

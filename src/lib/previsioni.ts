@@ -70,7 +70,7 @@ export interface Modello {
 // ---------------------------------------------------------------- algebra minima
 
 /** Risolve A·x = b (A quadrata) con eliminazione di Gauss e pivot parziale. Restituisce anche l'inversa. */
-function risolvi(A: number[][], b: number[]): { x: number[]; inversa: number[][] } {
+export function risolvi(A: number[][], b: number[]): { x: number[]; inversa: number[][] } {
   const n = A.length;
   const M = A.map((r, i) => [...r, b[i]!, ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0))]);
   for (let c = 0; c < n; c++) {
@@ -231,7 +231,7 @@ export function generatore(seme: number): () => number {
 }
 
 /** Coppia di normali standard indipendenti (Box-Muller). */
-function normali(rnd: () => number): [number, number] {
+export function normali(rnd: () => number): [number, number] {
   const u = Math.max(rnd(), 1e-12);
   const v = rnd();
   const r = Math.sqrt(-2 * Math.log(u));
