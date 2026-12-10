@@ -32,7 +32,7 @@ Prima di ogni commit: `npm run check && npm test && npm run valida && npm run bu
 - Solo **fip.it** e **playbasket.it**, tutto passa da `scripts/aggiorna/http.ts`.
 - Rispettare robots.txt; User-Agent onesto da `sito.json` (mai imitare un browser); una richiesta alla volta per sito, ≥ 1,5 s di pausa; max 600 richieste.
 - Su 403, pagine anti-bot o redirect verso altri siti: **fermarsi**. Mai aggirare blocchi (niente UA falsi, proxy, browser headless, captcha).
-- Mai estrarre dati a mano dal browser. Mai scaricare foto o loghi. Mai chiamare modelli AI dalla pipeline.
+- Mai estrarre dati a mano dal browser. Mai scaricare foto o loghi. Mai chiamare modelli AI dalla pipeline. (Le schede di scouting le scrive Claude Code dopo la pipeline, non dentro: vedi sotto.)
 - Non leggere né salvare: arbitri, ufficiali di campo, provvedimenti, «Riferimento», date/anni di nascita, recapiti.
 - Non copiare articoli o cronache. Siti da non leggere mai in automatico: nervianobasket.it, basketnerviano.it, puntoebasket.it, varesenews, fippiemonte, pallacanestropavia, basketinside, legapallacanestro, social network.
 
@@ -47,6 +47,7 @@ Prima di ogni commit: `npm run check && npm test && npm run valida && npm run bu
 - In italiano, fattuali, basate **solo** sui dati dei JSON (mai su fonti esterne), con `dati_al` = data dei dati usati.
 - Tono neutro e descrittivo, soprattutto per i minorenni: nessun giudizio sulla persona.
 - `autore: "Claude"` → il sito mostra l'avviso «scritta con AI, senza aver visto le partite». Aggiornare `scritta_il` e `dati_al`.
+- Lo schedulato settimanale (`scripts/windows/aggiorna-settimanale.ps1`) le aggiorna con `claude -p` e `scripts/windows/prompt-schede.md`, in un commit separato dai dati. Se cambiano, la PR non si unisce da sola (salvo `-UnisciConSchede`); `-SenzaSchede` le salta.
 - `npm run valida` segnala le schede da rivedere (più vecchie di 21 giorni o con media cambiata di oltre il 30%).
 
 ## Procedura «aggiorna i dati»
@@ -54,7 +55,7 @@ Prima di ogni commit: `npm run check && npm test && npm run valida && npm run bu
 1. `git switch main && git pull`, poi `git switch -c dati/aggiornamento-AAAA-MM-GG`.
 2. `npm run aggiorna` (o `-- --completo` se la classifica non torna). Leggere il report (`.cache/report.md`): errori, avvisi, schede da rivedere.
 3. `npm run valida && npm run build`.
-4. Commit dei soli file di `data/auto/`, push e pull request con il report nella descrizione. Il merge su `main` lo fa Christian, tranne la PR dell'aggiornamento settimanale dal PC, che si unisce da sola (`-Unisci`) se i controlli sono verdi.
+4. Commit dei soli file di `data/auto/`, push e pull request con il report nella descrizione. Il merge su `main` lo fa Christian, tranne la PR dell'aggiornamento settimanale dal PC, che si unisce da sola (`-Unisci`) se i controlli sono verdi e non contiene schede riscritte.
 
 ## CSP e frontend
 
