@@ -47,7 +47,7 @@ Prima di ogni commit: `npm run check && npm test && npm run valida && npm run bu
 - In italiano, fattuali, basate **solo** sui dati dei JSON (mai su fonti esterne), con `dati_al` = data dei dati usati.
 - Tono neutro e descrittivo, soprattutto per i minorenni: nessun giudizio sulla persona.
 - `autore: "Claude"` → il sito mostra l'avviso «scritta con AI, senza aver visto le partite». Aggiornare `scritta_il` e `dati_al`.
-- Lo schedulato settimanale (`scripts/windows/aggiorna-settimanale.ps1`) le aggiorna con `claude -p` e `scripts/windows/prompt-schede.md`, in un commit separato dai dati. Se cambiano, la PR non si unisce da sola (salvo `-UnisciConSchede`); `-SenzaSchede` le salta.
+- Lo schedulato settimanale (`scripts/windows/aggiorna-settimanale.ps1`) le aggiorna con `claude -p` e `scripts/windows/prompt-schede.md`, in un commit separato dai dati. Con `-Unisci` da solo, se cambiano la PR resta aperta; con `-UnisciConSchede` si unisce comunque (è l'impostazione attuale); `-SenzaSchede` le salta.
 - `npm run valida` segnala le schede da rivedere (più vecchie di 21 giorni o con media cambiata di oltre il 30%).
 
 ## Procedura «aggiorna i dati»
@@ -55,7 +55,7 @@ Prima di ogni commit: `npm run check && npm test && npm run valida && npm run bu
 1. `git switch main && git pull`, poi `git switch -c dati/aggiornamento-AAAA-MM-GG`.
 2. `npm run aggiorna` (o `-- --completo` se la classifica non torna). Leggere il report (`.cache/report.md`): errori, avvisi, schede da rivedere.
 3. `npm run valida && npm run build`.
-4. Commit dei soli file di `data/auto/`, push e pull request con il report nella descrizione. Il merge su `main` lo fa Christian, tranne la PR dell'aggiornamento settimanale dal PC, che si unisce da sola (`-Unisci`) se i controlli sono verdi e non contiene schede riscritte.
+4. Commit dei soli file di `data/auto/`, push e pull request con il report nella descrizione. Il merge su `main` lo fa Christian, tranne la PR dell'aggiornamento settimanale dal PC, che si unisce da sola (`-Unisci`) se i controlli sono verdi (schede incluse: l'attività è installata con `-Unisci -UnisciConSchede`).
 
 ## CSP e frontend
 
