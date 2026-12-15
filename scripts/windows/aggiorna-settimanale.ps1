@@ -94,7 +94,7 @@ try {
 
   # Evita di accumulare PR: se un aggiornamento dati precedente è ancora aperto, non ne apre un altro.
   if (-not $Prova) {
-    $aperte = & gh pr list --state open --search 'head:dati/aggiornamento' --json number, headRefName | ConvertFrom-Json
+    $aperte = & gh pr list --state open --search 'head:dati/aggiornamento' --json 'number,headRefName' | ConvertFrom-Json
     $aperte = @($aperte | Where-Object { $_.headRefName -like 'dati/aggiornamento-*' })
     if ($aperte.Count -gt 0) {
       Scrivi ("Esiste già una PR di aggiornamento dati aperta (#{0}): la unisci o la chiudi, poi si riparte." -f $aperte[0].number)
@@ -189,7 +189,7 @@ try {
     $fine = (Get-Date).AddMinutes(15)
     do {
       Start-Sleep -Seconds 15
-      $stato = & gh pr view $numero --json mergeStateStatus, statusCheckRollup | ConvertFrom-Json
+      $stato = & gh pr view $numero --json 'mergeStateStatus,statusCheckRollup' | ConvertFrom-Json
       $cr = @($stato.statusCheckRollup | Where-Object { $_.name -eq 'Controlli e build' })
       $finiti = ($cr.Count -gt 0) -and (@($cr | Where-Object { $_.status -ne 'COMPLETED' }).Count -eq 0)
     } until ($finiti -or (Get-Date) -gt $fine)
