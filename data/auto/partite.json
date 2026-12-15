@@ -1627,7 +1627,7 @@
     "ospite": "sennori",
     "pt_casa": 81,
     "pt_ospite": 78,
-    "stato": "ufficioso",
+    "stato": "omologata",
     "palestra": "PalaPirastu",
     "citta": "Cagliari",
     "pb": {
@@ -1656,7 +1656,7 @@
       "gtt": 1,
       "mn": 2
     },
-    "tabellino": "incongruente"
+    "tabellino": "completo"
   },
   {
     "id": "000600",
@@ -1669,7 +1669,7 @@
     "ospite": "monferrato",
     "pt_casa": 79,
     "pt_ospite": 61,
-    "stato": "ufficioso",
+    "stato": "omologata",
     "palestra": "PALARAVIZZA",
     "citta": "Pavia",
     "pb": {
@@ -1677,7 +1677,7 @@
       "gtt": 1,
       "mn": 6
     },
-    "tabellino": "parziale"
+    "tabellino": "completo"
   },
   {
     "id": "000597",
@@ -1698,7 +1698,7 @@
       "gtt": 1,
       "mn": 3
     },
-    "tabellino": "parziale"
+    "tabellino": "incongruente"
   },
   {
     "id": "000598",
@@ -1711,7 +1711,7 @@
     "ospite": "gallarate",
     "pt_casa": 77,
     "pt_ospite": 90,
-    "stato": "ufficioso",
+    "stato": "omologata",
     "palestra": "C.G. mons. 'U. RONCHI'",
     "citta": "Saronno",
     "pb": {
@@ -1719,7 +1719,7 @@
       "gtt": 1,
       "mn": 4
     },
-    "tabellino": "parziale"
+    "tabellino": "completo"
   },
   {
     "id": "000599",
@@ -1740,7 +1740,7 @@
       "gtt": 1,
       "mn": 5
     },
-    "tabellino": "in_attesa"
+    "tabellino": "completo"
   },
   {
     "id": "000595",
@@ -1751,9 +1751,9 @@
     "ora": "21:00",
     "casa": "campus",
     "ospite": "bocconi",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 77,
+    "pt_ospite": 81,
+    "stato": "omologata",
     "palestra": "C.S. Campus - centrale",
     "citta": "Varese",
     "pb": {
@@ -1761,7 +1761,7 @@
       "gtt": 1,
       "mn": 7
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000607",
@@ -1772,9 +1772,9 @@
     "ora": "18:00",
     "casa": "crocetta",
     "ospite": "cagliari",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 62,
+    "pt_ospite": 77,
+    "stato": "omologata",
     "palestra": "PALA BALLIN",
     "citta": "Torino",
     "pb": {
@@ -1782,7 +1782,7 @@
       "gtt": 1,
       "mn": 5
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000606",
@@ -1793,9 +1793,9 @@
     "ora": "20:30",
     "casa": "academy",
     "ospite": "pavia",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 82,
+    "pt_ospite": 76,
+    "stato": "omologata",
     "palestra": "PALAZZETTO ARCISATE",
     "citta": "Arcisate",
     "pb": {
@@ -1803,7 +1803,7 @@
       "gtt": 1,
       "mn": 4
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000601",
@@ -1814,9 +1814,9 @@
     "ora": "21:00",
     "casa": "cermenate",
     "ospite": "gallarate",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 71,
+    "pt_ospite": 76,
+    "stato": "omologata",
     "palestra": "Palestra 'R. Malacarne'",
     "citta": "Cermenate",
     "pb": {
@@ -1824,7 +1824,7 @@
       "gtt": 1,
       "mn": 1
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000603",
@@ -1835,9 +1835,9 @@
     "ora": "21:00",
     "casa": "7laghi",
     "ospite": "saronno",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 80,
+    "pt_ospite": 81,
+    "stato": "omologata",
     "palestra": "Palestra Comunale",
     "citta": "Gazzada Schianno",
     "pb": {
@@ -1845,7 +1845,7 @@
       "gtt": 1,
       "mn": 2
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000605",
@@ -1856,9 +1856,9 @@
     "ora": "17:00",
     "casa": "college",
     "ospite": "campus",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 109,
+    "pt_ospite": 89,
+    "stato": "omologata",
     "palestra": "PALADONBOSCO",
     "citta": "Borgomanero",
     "pb": {
@@ -1866,7 +1866,7 @@
       "gtt": 1,
       "mn": 7
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000602",
@@ -1877,9 +1877,9 @@
     "ora": "18:00",
     "casa": "nerviano",
     "ospite": "monferrato",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 73,
+    "pt_ospite": 79,
+    "stato": "omologata",
     "palestra": "PALESTRA SC.ELEMENTARI",
     "citta": "Nerviano",
     "pb": {
@@ -1887,7 +1887,7 @@
       "gtt": 1,
       "mn": 6
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000604",
@@ -1898,9 +1898,9 @@
     "ora": "18:00",
     "casa": "bocconi",
     "ospite": "oleggio",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 69,
+    "pt_ospite": 65,
+    "stato": "omologata",
     "palestra": "Bocconi Sport Center",
     "citta": "Milano",
     "pb": {
@@ -1908,7 +1908,7 @@
       "gtt": 1,
       "mn": 3
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000612",
