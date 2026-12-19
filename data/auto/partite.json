@@ -1089,7 +1089,7 @@
       "gtt": 1,
       "mn": 2
     },
-    "tabellino": "parziale"
+    "tabellino": "completo"
   },
   {
     "id": "000572",
@@ -1131,7 +1131,7 @@
       "gtt": 1,
       "mn": 5
     },
-    "tabellino": "in_attesa"
+    "tabellino": "completo"
   },
   {
     "id": "000568",
@@ -1173,7 +1173,7 @@
       "gtt": 1,
       "mn": 1
     },
-    "tabellino": "assente"
+    "tabellino": "completo"
   },
   {
     "id": "000573",
@@ -1457,9 +1457,9 @@
     "ora": "20:00",
     "casa": "oleggio",
     "ospite": "cagliari",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 76,
+    "pt_ospite": 78,
+    "stato": "ufficioso",
     "palestra": "Palazzetto",
     "citta": "Boffalora sopra Ticino",
     "pb": {
@@ -1467,7 +1467,7 @@
       "gtt": 1,
       "mn": 2
     },
-    "tabellino": null
+    "tabellino": "completo"
   },
   {
     "id": "000587",
@@ -2210,7 +2210,7 @@
     "fase": "ritorno",
     "turno": 1,
     "data": "2027-01-09",
-    "ora": "18:00",
+    "ora": "17:00",
     "casa": "cagliari",
     "ospite": "monferrato",
     "pt_casa": null,
@@ -2436,6 +2436,27 @@
     "tabellino": null
   },
   {
+    "id": "000632",
+    "giornata": 17,
+    "fase": "ritorno",
+    "turno": 2,
+    "data": "2027-01-17",
+    "ora": "17:00",
+    "casa": "sennori",
+    "ospite": "crocetta",
+    "pt_casa": null,
+    "pt_ospite": null,
+    "stato": "da_giocare",
+    "palestra": "Palestra Montigeddu",
+    "citta": "Sennori",
+    "pb": {
+      "gtn": 2,
+      "gtt": 2,
+      "mn": 6
+    },
+    "tabellino": null
+  },
+  {
     "id": "000633",
     "giornata": 17,
     "fase": "ritorno",
@@ -2453,27 +2474,6 @@
       "gtn": 2,
       "gtt": 2,
       "mn": 7
-    },
-    "tabellino": null
-  },
-  {
-    "id": "000632",
-    "giornata": 17,
-    "fase": "ritorno",
-    "turno": 2,
-    "data": "2027-01-17",
-    "ora": "17:30",
-    "casa": "sennori",
-    "ospite": "crocetta",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
-    "palestra": "Palestra Montigeddu",
-    "citta": "Sennori",
-    "pb": {
-      "gtn": 2,
-      "gtt": 2,
-      "mn": 6
     },
     "tabellino": null
   },

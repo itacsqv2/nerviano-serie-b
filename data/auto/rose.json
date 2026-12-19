@@ -435,16 +435,16 @@
     "giocatore": 114507,
     "squadra": "cagliari",
     "numero": "1",
-    "punti": 80,
-    "media": 6.7,
+    "punti": 95,
+    "media": 7.3,
     "in_rosa": true
   },
   {
     "giocatore": 82425,
     "squadra": "cagliari",
     "numero": "3",
-    "punti": 71,
-    "media": 5.9,
+    "punti": 75,
+    "media": 5.8,
     "in_rosa": true
   },
   {
@@ -459,16 +459,16 @@
     "giocatore": 22445,
     "squadra": "cagliari",
     "numero": "10",
-    "punti": 155,
-    "media": 12.9,
+    "punti": 170,
+    "media": 13.1,
     "in_rosa": true
   },
   {
     "giocatore": 69187,
     "squadra": "cagliari",
     "numero": "12",
-    "punti": 173,
-    "media": 14.4,
+    "punti": 199,
+    "media": 15.3,
     "in_rosa": true
   },
   {
@@ -483,8 +483,8 @@
     "giocatore": 146973,
     "squadra": "cagliari",
     "numero": "20",
-    "punti": 14,
-    "media": 2.3,
+    "punti": 15,
+    "media": 2.1,
     "in_rosa": true
   },
   {
@@ -499,16 +499,16 @@
     "giocatore": 52324,
     "squadra": "cagliari",
     "numero": "33",
-    "punti": 186,
-    "media": 15.5,
+    "punti": 197,
+    "media": 15.2,
     "in_rosa": true
   },
   {
     "giocatore": 192931,
     "squadra": "cagliari",
     "numero": "34",
-    "punti": 158,
-    "media": 13.2,
+    "punti": 164,
+    "media": 12.6,
     "in_rosa": true
   },
   {
@@ -1467,8 +1467,8 @@
     "giocatore": 185766,
     "squadra": "oleggio",
     "numero": "2",
-    "punti": 74,
-    "media": 6.7,
+    "punti": 87,
+    "media": 7.3,
     "in_rosa": true
   },
   {
@@ -1507,15 +1507,15 @@
     "giocatore": 153941,
     "squadra": "oleggio",
     "numero": "10",
-    "punti": 136,
-    "media": 11.3,
+    "punti": 146,
+    "media": 11.2,
     "in_rosa": true
   },
   {
     "giocatore": 214742,
     "squadra": "oleggio",
     "numero": "11",
-    "punti": 50,
+    "punti": 54,
     "media": 4.2,
     "in_rosa": true
   },
@@ -1523,24 +1523,24 @@
     "giocatore": 175521,
     "squadra": "oleggio",
     "numero": "15",
-    "punti": 4,
-    "media": 0.7,
+    "punti": 7,
+    "media": 1,
     "in_rosa": true
   },
   {
     "giocatore": 214741,
     "squadra": "oleggio",
     "numero": "16",
-    "punti": 141,
-    "media": 14.1,
+    "punti": 150,
+    "media": 13.6,
     "in_rosa": true
   },
   {
     "giocatore": 191286,
     "squadra": "oleggio",
     "numero": "20",
-    "punti": 66,
-    "media": 6,
+    "punti": 70,
+    "media": 5.8,
     "in_rosa": true
   },
   {
@@ -1555,23 +1555,23 @@
     "giocatore": 42656,
     "squadra": "oleggio",
     "numero": "22",
-    "punti": 110,
-    "media": 9.2,
+    "punti": 112,
+    "media": 8.6,
     "in_rosa": true
   },
   {
     "giocatore": 194084,
     "squadra": "oleggio",
     "numero": "23",
-    "punti": 28,
-    "media": 3.1,
+    "punti": 37,
+    "media": 3.7,
     "in_rosa": true
   },
   {
     "giocatore": 194085,
     "squadra": "oleggio",
     "numero": "25",
-    "punti": 100,
+    "punti": 108,
     "media": 8.3,
     "in_rosa": true
   },
@@ -1579,7 +1579,7 @@
     "giocatore": 178855,
     "squadra": "oleggio",
     "numero": "32",
-    "punti": 31,
+    "punti": 34,
     "media": 2.6,
     "in_rosa": true
   },
@@ -1587,8 +1587,8 @@
     "giocatore": 45474,
     "squadra": "oleggio",
     "numero": "58",
-    "punti": 125,
-    "media": 10.4,
+    "punti": 136,
+    "media": 10.5,
     "in_rosa": true
   },
   {
