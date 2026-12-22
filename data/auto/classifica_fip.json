@@ -2,151 +2,151 @@
   {
     "posizione": 1,
     "squadra": "monferrato",
-    "punti": 18,
-    "g": 12,
-    "v": 9,
+    "punti": 20,
+    "g": 13,
+    "v": 10,
     "p": 3,
-    "pf": 944,
-    "ps": 866
+    "pf": 1023,
+    "ps": 921
   },
   {
     "posizione": 2,
     "squadra": "pavia",
-    "punti": 16,
-    "g": 12,
-    "v": 8,
+    "punti": 18,
+    "g": 13,
+    "v": 9,
     "p": 4,
-    "pf": 1017,
-    "ps": 916
+    "pf": 1102,
+    "ps": 980
   },
   {
     "posizione": 3,
     "squadra": "bocconi",
     "punti": 16,
-    "g": 12,
+    "g": 13,
     "v": 8,
-    "p": 4,
-    "pf": 942,
-    "ps": 861
+    "p": 5,
+    "pf": 1006,
+    "ps": 946
   },
   {
     "posizione": 4,
-    "squadra": "gallarate",
-    "punti": 14,
-    "g": 12,
-    "v": 7,
+    "squadra": "7laghi",
+    "punti": 16,
+    "g": 13,
+    "v": 8,
     "p": 5,
-    "pf": 859,
-    "ps": 858
+    "pf": 1021,
+    "ps": 895
   },
   {
     "posizione": 5,
-    "squadra": "7laghi",
-    "punti": 14,
-    "g": 12,
-    "v": 7,
+    "squadra": "gallarate",
+    "punti": 16,
+    "g": 13,
+    "v": 8,
     "p": 5,
-    "pf": 941,
-    "ps": 841
+    "pf": 952,
+    "ps": 939
   },
   {
     "posizione": 6,
     "squadra": "saronno",
     "punti": 14,
-    "g": 12,
+    "g": 13,
     "v": 7,
-    "p": 5,
-    "pf": 945,
-    "ps": 1002
+    "p": 6,
+    "pf": 1015,
+    "ps": 1086
   },
   {
     "posizione": 7,
     "squadra": "cagliari",
-    "punti": 12,
-    "g": 12,
-    "v": 6,
+    "punti": 14,
+    "g": 13,
+    "v": 7,
     "p": 6,
-    "pf": 950,
-    "ps": 910
+    "pf": 1028,
+    "ps": 986
   },
   {
     "posizione": 8,
-    "squadra": "nerviano",
+    "squadra": "oleggio",
     "punti": 12,
-    "g": 12,
+    "g": 14,
     "v": 6,
-    "p": 6,
-    "pf": 957,
-    "ps": 958
+    "p": 8,
+    "pf": 1105,
+    "ps": 1071
   },
   {
     "posizione": 9,
-    "squadra": "crocetta",
+    "squadra": "nerviano",
     "punti": 12,
-    "g": 12,
+    "g": 13,
     "v": 6,
-    "p": 6,
-    "pf": 891,
-    "ps": 912
+    "p": 7,
+    "pf": 1032,
+    "ps": 1050
   },
   {
     "posizione": 10,
-    "squadra": "academy",
+    "squadra": "crocetta",
     "punti": 12,
-    "g": 12,
+    "g": 13,
     "v": 6,
-    "p": 6,
-    "pf": 922,
-    "ps": 935
+    "p": 7,
+    "pf": 946,
+    "ps": 991
   },
   {
     "posizione": 11,
-    "squadra": "oleggio",
-    "punti": 10,
-    "g": 12,
-    "v": 5,
+    "squadra": "academy",
+    "punti": 12,
+    "g": 13,
+    "v": 6,
     "p": 7,
-    "pf": 937,
-    "ps": 918
+    "pf": 992,
+    "ps": 1015
   },
   {
     "posizione": 12,
-    "squadra": "college",
-    "punti": 8,
-    "g": 12,
-    "v": 4,
+    "squadra": "sennori",
+    "punti": 10,
+    "g": 13,
+    "v": 5,
     "p": 8,
-    "pf": 989,
-    "ps": 1059
+    "pf": 971,
+    "ps": 1058
   },
   {
     "posizione": 13,
-    "squadra": "campus",
+    "squadra": "college",
     "punti": 8,
-    "g": 12,
+    "g": 13,
     "v": 4,
-    "p": 8,
-    "pf": 1002,
-    "ps": 1065
+    "p": 9,
+    "pf": 1070,
+    "ps": 1152
   },
   {
     "posizione": 14,
-    "squadra": "sennori",
+    "squadra": "cermenate",
     "punti": 8,
-    "g": 12,
+    "g": 13,
     "v": 4,
-    "p": 8,
-    "pf": 891,
-    "ps": 988
+    "p": 9,
+    "pf": 999,
+    "ps": 1083
   },
   {
     "posizione": 15,
-    "squadra": "cermenate",
-    "punti": 6,
-    "g": 12,
-    "v": 3,
+    "squadra": "campus",
+    "punti": 8,
+    "g": 13,
+    "v": 4,
     "p": 9,
-    "pf": 915,
-    "ps": 1013
+    "pf": 1056,
+    "ps": 1145
   }
 ]

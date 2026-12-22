@@ -2230,5 +2230,14 @@
     "eta": 26,
     "eta_fascia": null,
     "allenatore": false
+  },
+  {
+    "id": 235676,
+    "cognome": "Rimdal",
+    "nome": "Viggo",
+    "ruolo": "Guardia",
+    "eta": 19,
+    "eta_fascia": null,
+    "allenatore": false
   }
 ]
