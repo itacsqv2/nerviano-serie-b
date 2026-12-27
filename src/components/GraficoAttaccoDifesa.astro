@@ -94,6 +94,7 @@ const ordineDisegno = [...squadre].sort((a, b) => Number(a === d.rif) - Number(b
       return (
         <a href={href(s)} data-squadra={s} class:list={{ assente: !p }}>
           <title>{p ? titolo(ultimaTappa!, s) : breve(s)}</title>
+          <circle class="tocco" cx={p?.[0] ?? 0} cy={p?.[1] ?? 0} r="18" />
           <circle class:list={['punto', { noi }]} cx={p?.[0] ?? 0} cy={p?.[1] ?? 0} r={noi ? 8 : 5.5} />
           <text class:list={['etichetta-bolla', { 'etichetta-dato': noi, nascosta: !p || p.length < 4 }]} x={p?.[2] ?? 0} y={p?.[3] ?? 0} text-anchor={p && p.length > 4 ? ANCORE[p[4]!] : 'start'}>{breve(s)}</text>
         </a>
@@ -126,7 +127,7 @@ const ordineDisegno = [...squadre].sort((a, b) => Number(a === d.rif) - Number(b
   <script type="application/json" data-bolle-dati set:html={datiJson.replace(/</g, '\\u003c')} />
   <details class="dati-grafico">
     <summary>Mostra i dati del grafico</summary>
-    <div class="tabella-scorre" tabindex="0">
+    <div class="tabella-scorre" tabindex="0" role="region" aria-label="Tabella dei punti segnati e subiti, scorre in orizzontale">
       <table data-ordinabile>
         <caption class="sr-only">Punti segnati e subiti a partita per squadra dopo la {ordinale(ultimaTappa.giornata)} giornata</caption>
         <thead><tr><th scope="col" data-tipo="testo">Squadra</th><th scope="col" class="num" data-tipo="num">Segnati</th><th scope="col" class="num" data-tipo="num">Subiti</th></tr></thead>
@@ -136,7 +137,7 @@ const ordineDisegno = [...squadre].sort((a, b) => Number(a === d.rif) - Number(b
       </table>
     </div>
     <p class="nota">Giornata per giornata: punti segnati / subiti a partita accumulati fino a quella giornata.</p>
-    <div class="tabella-scorre" tabindex="0">
+    <div class="tabella-scorre" tabindex="0" role="region" aria-label="Tabella dei punti giornata per giornata, scorre in orizzontale">
       <table>
         <caption class="sr-only">Punti segnati e subiti a partita, giornata per giornata</caption>
         <thead><tr><th scope="col">Squadra</th>{tappe.map((t) => <th scope="col" class="num">{ordinale(t.giornata)}</th>)}</tr></thead>
@@ -172,6 +173,8 @@ const ordineDisegno = [...squadre].sort((a, b) => Number(a === d.rif) - Number(b
   .bolle .scia { fill: none; stroke: var(--accento); stroke-width: 2; stroke-dasharray: 3 3; stroke-linejoin: round; opacity: 0.8; }
   .bolle.senza-scia .scia { display: none; }
   .bolle .assente { visibility: hidden; }
+  /* bersaglio invisibile più grande del punto, per il dito (segue il punto: src/client/bolle.ts) */
+  .bolle .tocco { fill: transparent; stroke: none; }
   .bolle .nascosta { visibility: hidden; }
   @media (prefers-reduced-motion: no-preference) {
     .bolle .etichetta-bolla { transition: opacity 0.15s ease; }

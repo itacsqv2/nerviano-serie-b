@@ -34,6 +34,7 @@ Prima di ogni commit: `npm run check && npm test && npm run valida && npm run bu
 - Su 403, pagine anti-bot o redirect verso altri siti: **fermarsi**. Mai aggirare blocchi (niente UA falsi, proxy, browser headless, captcha).
 - Mai estrarre dati a mano dal browser. Mai scaricare foto o loghi. Mai chiamare modelli AI dalla pipeline. (Le schede di scouting le scrive Claude Code dopo la pipeline, non dentro: vedi sotto.)
 - Non leggere né salvare: arbitri, ufficiali di campo, provvedimenti, «Riferimento», date/anni di nascita, recapiti.
+- PlayBasket attacca l'anno di nascita ai nomi segnaposto («giocatore #10 guardia'08»): `togliSegni` (`src/lib/nomi.ts`) lo toglie in lettura, nei nomi già salvati e nel sito.
 - Non copiare articoli o cronache. Siti da non leggere mai in automatico: nervianobasket.it, basketnerviano.it, puntoebasket.it, varesenews, fippiemonte, pallacanestropavia, basketinside, legapallacanestro, social network.
 
 ## Privacy e minori

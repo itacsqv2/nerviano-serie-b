@@ -56,7 +56,8 @@ function attiva(fig: HTMLElement): void {
   const squadre = [...fig.querySelectorAll<SVGAElement>('a[data-squadra]')].map((a) => ({
     a,
     s: a.dataset.squadra!,
-    cerchio: a.querySelector('circle')!,
+    cerchio: a.querySelector('circle.punto')!,
+    tocco: a.querySelector('circle.tocco'),
     testo: a.querySelector('text')!,
     tooltip: a.querySelector('title')!,
   }));
@@ -102,6 +103,8 @@ function attiva(fig: HTMLElement): void {
       if (!p) continue;
       q.cerchio.setAttribute('cx', String(p[0]));
       q.cerchio.setAttribute('cy', String(p[1]));
+      q.tocco?.setAttribute('cx', String(p[0]));
+      q.tocco?.setAttribute('cy', String(p[1]));
       ora.set(q.s, [p[0], p[1]]);
       const n = f.numeri[q.s];
       q.tooltip.textContent = n
@@ -173,6 +176,8 @@ ${n[2]}ª in classifica, vinte ${n[3]} e perse ${n[4]}`
         const cy = a[1] + (p[1] - a[1]) * k;
         q.cerchio.setAttribute('cx', cx.toFixed(1));
         q.cerchio.setAttribute('cy', cy.toFixed(1));
+        q.tocco?.setAttribute('cx', cx.toFixed(1));
+        q.tocco?.setAttribute('cy', cy.toFixed(1));
         if (q.s === rif) testa = [cx, cy];
       }
       scriviScia(Math.max(0, i - 1), testa);

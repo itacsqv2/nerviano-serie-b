@@ -8,7 +8,7 @@ import {
   arricchisciRiga, doppioTesseramento, exNerviano, livello, ranghi, rigaCorrente, sintesi, statoEProvenienza,
   type RigaCarrieraCalc, type Stato,
 } from './giocatori.ts';
-import { capitalizza, normalizzaNome, slugGiocatore, stagionePrecedente } from './nomi.ts';
+import { capitalizza, normalizzaNome, slugGiocatore, stagionePrecedente, togliSegni } from './nomi.ts';
 
 export interface PartitaSito extends Partita {
   nota: string | null;
@@ -178,8 +178,9 @@ export function costruisciDataset(d: DatiGrezzi) {
   for (const g of d.giocatori) {
     if (nascosti.has(g.id)) continue;
     const corr = corrG.get(g.id);
-    const cognome = corr?.cognome ?? g.cognome;
-    const nome = corr?.nome ?? g.nome;
+    // togliSegni: nessun anno di nascita nei nomi, anche se data/auto non è ancora stato rigenerato
+    const cognome = togliSegni(corr?.cognome ?? g.cognome);
+    const nome = togliSegni(corr?.nome ?? g.nome);
     const rosa = rosaDi.get(g.id);
     if (!rosa) throw new Error(`Giocatore ${g.id} senza squadra in rose.json`);
     const s = sq(rosa.squadra);

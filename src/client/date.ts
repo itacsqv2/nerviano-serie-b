@@ -6,7 +6,9 @@
  *   [{ data, modello }] (modello = id del <template> con la scheda della partita).
  * - [data-prossima]: contenitore della scheda «prossima partita», sostituita se la data di build è superata.
  * - [data-tra="AAAA-MM-GG"]: testo «oggi», «domani», «tra N giorni».
- * - tr[data-data] in [data-evidenzia-prossima]: riceve la classe «prossima» la prima riga futura.
+ * - [data-data] in [data-evidenzia-prossima]: riceve la classe «prossima» il primo elemento futuro (riga, cella o
+ *   gruppo SVG). Se il contenitore ha la palla che saltella ([data-salti], vedi scena.ts) e gli elementi hanno
+ *   data-x, anche la palla si ferma sulla nuova prossima partita.
  */
 const oggi = (): string =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -43,6 +45,17 @@ export function attivaDate(): void {
   for (const tab of document.querySelectorAll<HTMLElement>('[data-evidenzia-prossima]')) {
     const righe = [...tab.querySelectorAll<HTMLElement>('[data-data]')];
     for (const r of righe) r.classList.remove('prossima');
-    righe.find((r) => r.dataset.data! >= o && !r.dataset.giocata)?.classList.add('prossima');
+    const prossima = righe.find((r) => r.dataset.data! >= o && !r.dataset.giocata);
+    prossima?.classList.add('prossima');
+    const palla = tab.querySelector<SVGGElement>('[data-salti]');
+    if (palla && prossima?.dataset.x) {
+      const xs: number[] = [];
+      for (const el of tab.querySelectorAll<HTMLElement>('[data-x]')) {
+        xs.push(Number(el.dataset.x));
+        if (el === prossima) break;
+      }
+      palla.dataset.salti = JSON.stringify(xs);
+      palla.querySelector('.sx')?.setAttribute('transform', `translate(${xs.at(-1)} 0)`);
+    }
   }
 }
