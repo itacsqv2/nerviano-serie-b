@@ -24,7 +24,7 @@ for (const sfondo of ['sfondo', 'superficie', 'superficie-2']) {
   for (const t of ['inchiostro', 'testo', 'testo-2', 'accento-testo', 'vittoria', 'sconfitta', 'avviso', 'zona-playoff', 'zona-salvezza', 'zona-playout', 'zona-retrocessione']) {
     COPPIE.push([t, sfondo, 4.5]);
   }
-  COPPIE.push(['focus', sfondo, 3], ['bordo-forte', sfondo, 3], ['grafico-asse', sfondo, 3], ['accento', sfondo, 3]);
+  COPPIE.push(['focus', sfondo, 3], ['bordo-forte', sfondo, 3], ['grafico-asse', sfondo, 3], ['grafico-punto', sfondo, 3], ['accento', sfondo, 3]);
 }
 COPPIE.push(
   ['testata-testo', 'testata-sfondo', 4.5],

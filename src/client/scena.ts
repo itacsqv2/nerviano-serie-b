@@ -180,10 +180,11 @@ export function attivaScene(): void {
       for (const v of voci) {
         const el = v.target as HTMLElement;
         el.classList.toggle('fuori', !v.isIntersecting);
-        if (v.isIntersecting && v.intersectionRatio >= 0.5) el.classList.add('via');
+        // metà dell'elemento, oppure metà dello schermo se l'elemento è più alto (zoom al 400%)
+        if (v.isIntersecting && (v.intersectionRatio >= 0.5 || v.intersectionRect.height >= innerHeight * 0.5)) el.classList.add('via');
       }
     },
-    { threshold: [0, 0.5] },
+    { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5] },
   );
   for (const s of scene) visibili.observe(s);
 }

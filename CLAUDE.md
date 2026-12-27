@@ -64,6 +64,17 @@ Prima di ogni commit: `npm run check && npm test && npm run valida && npm run bu
 - JS client in `src/client/` (miglioramento progressivo: la pagina funziona anche senza).
 - Ogni grafico ha la tabella dati equivalente.
 
+## Accessibilità (WCAG 2.2 AA)
+
+- Niente informazione affidata al solo colore: vinta/persa hanno sempre la lettera, «prossima» ha il testo.
+- Le sigle delle tabelle hanno una legenda visibile (il `title` di `abbr` non si vede su telefono né da tastiera).
+- I riquadri che scorrono (`.tabella-scorre`) hanno `tabindex="0" role="region" aria-label`.
+- Ciò che cambia senza ricaricare la pagina (filtri, ricerca, segnapunti) si annuncia in un elemento `role="status"` sempre presente, scrivendo solo quando il testo cambia. Per i filtri: `data-conteggio` (vedi `src/client/filtri.ts`).
+- Un comando non deve sparire o disattivarsi sotto il focus: `aria-disabled` al posto di `disabled`, oppure spostare il focus.
+- Le animazioni automatiche hanno la pausa, non partono da sole con «riduci movimento» e non dipendono da soglie che a zoom 400% non scattano.
+- Focus sempre visibile (contrasto ≥ 3:1 anche sui fondi neri); la pagina non scorre in orizzontale a 320 px.
+- Pagine figlie (giocatore, partita): `sezione` + `figlia` su `Base` e il componente `Briciole`.
+
 ## Git
 
 - Lavoro su branch, mai push su `main` senza OK di Christian (il merge pubblica su Vercel). Eccezione autorizzata: PR di `data/auto/` dell'aggiornamento settimanale.

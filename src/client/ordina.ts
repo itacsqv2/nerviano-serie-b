@@ -1,6 +1,8 @@
 /**
  * Tabelle ordinabili: <table data-ordinabile>, con <th data-tipo="num|testo"> nelle colonne ordinabili.
  * Ogni cella può indicare il valore da usare con data-valore.
+ * Il primo clic ordina i testi dalla A alla Z e i numeri dal più alto; data-primo="asc" fa partire dal più basso
+ * (per esempio il numero di maglia o la posizione).
  */
 export function attivaOrdinamento(): void {
   for (const tabella of document.querySelectorAll<HTMLTableElement>('table[data-ordinabile]')) {
@@ -15,7 +17,9 @@ export function attivaOrdinamento(): void {
       bottone.append(...th.childNodes);
       th.append(bottone);
       bottone.addEventListener('click', () => {
-        const verso = th.getAttribute('aria-sort') === 'descending' ? 'ascending' : 'descending';
+        const primo = th.dataset.primo === 'asc' || th.dataset.tipo === 'testo' ? 'ascending' : 'descending';
+        const ora = th.getAttribute('aria-sort');
+        const verso = !ora ? primo : ora === 'descending' ? 'ascending' : 'descending';
         for (const altro of intestazioni) altro.removeAttribute('aria-sort');
         th.setAttribute('aria-sort', verso);
         const num = th.dataset.tipo === 'num';

@@ -115,6 +115,8 @@ main.contenitore { padding-block: 1.5rem 3rem; }
 }
 .led .etichetta, .led .nota, .led .sotto { color: var(--led-testo-2); }
 .led a { color: inherit; }
+/* sul nero del tabellone il colore dei link al passaggio del mouse deve restare leggibile */
+.led .squadra a:hover { color: var(--led); }
 .led :focus-visible { outline-color: var(--led); }
 .cifre {
   font-family: var(--font-titoli); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 0.95;
@@ -169,6 +171,12 @@ th button.ordina {
   all: unset; cursor: pointer; display: inline-flex; gap: 0.25rem; align-items: center;
 }
 th button.ordina:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* le intestazioni sono sul nero dell'arena: il contorno del focus prende l'ambra della testata */
+thead th button.ordina:focus-visible { outline-color: var(--testata-accento); }
+/* le colonne ordinabili si riconoscono anche prima di usarle; bersaglio di almeno 24 px */
+th button.ordina { min-height: 1.75rem; min-width: 1.75rem; }
+th.num button.ordina { justify-content: flex-end; }
+th:not([aria-sort]) button.ordina::after { content: '↕'; content: '↕' / ''; font-size: 0.8em; opacity: 0.7; }
 th[aria-sort='ascending'] button.ordina::after { content: '▲'; font-size: 0.7em; }
 th[aria-sort='descending'] button.ordina::after { content: '▼'; font-size: 0.7em; }
 
@@ -207,6 +215,9 @@ td.pos::before { content: ''; position: absolute; left: 0; top: 0.3rem; bottom: 
   border-right: 1px solid var(--bordo);
 }
 .segmenti button:last-child { border-right: 0; }
+/* il contenitore taglia ciò che esce: il contorno del focus sta dentro il pulsante */
+.segmenti button:focus-visible { outline-offset: -3px; }
+.segmenti button[aria-pressed='true']:focus-visible { outline-color: var(--testata-testo); }
 .segmenti button[aria-pressed='true'] { background: var(--testata-sfondo); color: var(--testata-accento); font-weight: 700; }
 select, input[type='search'] {
   font: inherit; color: var(--testo); background: var(--superficie); border: 1px solid var(--bordo-forte);
@@ -215,6 +226,7 @@ select, input[type='search'] {
 .solo-js { display: none; }
 .js .solo-js { display: revert; }
 .js .filtri.solo-js { display: flex; }
+.js .segmenti.solo-js { display: inline-flex; gap: 0; }
 
 /* ---------------------------------------------------------------- elenchi di partite */
 .partite { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
@@ -235,6 +247,8 @@ select, input[type='search'] {
 .grafico .liv-a2 { fill: var(--livello-a2); }
 .grafico .liv-a { fill: var(--livello-a); }
 .grafico .liv-giovanili { fill: var(--livello-giovanili); }
+/* i livelli più chiari si staccano poco dal fondo: un contorno sottile li rende visibili senza cambiare la rampa */
+.grafico [class*='liv-'] { stroke: var(--grafico-asse); stroke-width: 1; }
 .grafico a:focus-visible { outline: none; }
 .grafico a:focus-visible .punto, .grafico a:hover .punto { stroke: var(--inchiostro); }
 .legenda { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.85rem; color: var(--testo-2); margin: 0.5rem 0 0; padding: 0; list-style: none; }
@@ -275,7 +289,7 @@ html.anima-pronta [data-anima]:not(.animato) [data-accendi] { opacity: 0.15; }
 
   /* micro-interazioni: le card si sollevano appena, i pulsanti si schiacciano come un palleggio */
   .partite > .partita, .striscia .cella, .card.giocatore { transition: transform 0.18s ease-out; }
-  .partite > .partita:hover, .partite > .partita:focus-within, .card.giocatore:hover, .striscia .cella:has(a):hover { transform: translateY(-2px); }
+  .partite > .partita:has(a.ris):hover, .partite > .partita:focus-within, .card.giocatore:has(.nome a):hover, .striscia .cella:has(a):hover { transform: translateY(-2px); }
   .segmenti button, .tondo, button.ordina { transition: transform 0.12s ease-out; }
   .segmenti button:active, .tondo:active { transform: scale(0.92); }
 }

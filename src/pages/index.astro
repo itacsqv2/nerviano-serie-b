@@ -91,7 +91,7 @@ const serieAperta = inSerie.size > 0 && serie.inCorso === serie.migliore.length;
           data-data={g.riposo ? undefined : g.partita!.data}
           data-giocata={g.esito ? '1' : undefined}
         >
-          <span class="g">G{g.giornata}{!g.riposo && <> · {g.casa ? 'casa' : 'fuori'}</>}</span>
+          <span class="g"><span>G{g.giornata}{!g.riposo && <> · {g.casa ? 'casa' : 'fuori'}</>}</span>{g.esito && <span class="vp" aria-hidden="true">{g.esito}</span>}{!g.esito && !g.riposo && <span class="solo-prossima">Prossima</span>}</span>
           {g.riposo
             ? <span class="avv">Riposo</span>
             : <span class="avv">{d.sq(g.avversaria!).breve}</span>}
@@ -102,8 +102,8 @@ const serieAperta = inSerie.size > 0 && serie.inCorso === serie.migliore.length;
       ))}
     </ol>
     <ul class="legenda">
-      <li><span class="campione v" aria-hidden="true"></span> Vinta</li>
-      <li><span class="campione p" aria-hidden="true"></span> Persa</li>
+      <li><span class="campione v" aria-hidden="true"></span> Vinta (V)</li>
+      <li><span class="campione p" aria-hidden="true"></span> Persa (P)</li>
       <li><span class="campione prossima" aria-hidden="true"></span> Prossima</li>
       <li><span class="campione futura" aria-hidden="true"></span> Da giocare</li>
       {inSerie.size > 0 && <li><span class="campione v serie" aria-hidden="true"></span> Miglior serie di vittorie</li>}
@@ -220,7 +220,12 @@ const serieAperta = inSerie.size > 0 && serie.inCorso === serie.migliore.length;
   .cella.p { background: var(--sconfitta-sfondo); border-color: transparent; border-top-color: var(--sconfitta); }
   .cella.riposo { border-style: dashed; border-top-width: 1px; padding-top: calc(0.45rem + 3px); color: var(--testo-2); }
   .cella.prossima { background: var(--superficie); border-color: var(--accento); border-top-color: var(--accento); box-shadow: 0 0 0 1px var(--accento); }
-  .cella .g { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--testo-2); }
+  .cella .g { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.3rem; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--testo-2); }
+  /* vinta o persa si legge dalla lettera, non solo dal colore */
+  .cella .vp { font-weight: 700; color: var(--inchiostro); }
+  /* «Prossima» è scritto in ogni cella da giocare e si vede solo in quella evidenziata (la sposta src/client/date.ts) */
+  .cella:not(.prossima) .solo-prossima { display: none; }
+  .cella .solo-prossima { font-weight: 700; color: var(--accento-testo); }
   .cella .avv { font-weight: 600; color: var(--inchiostro); line-height: 1.2; overflow-wrap: anywhere; }
   .cella.riposo .avv { color: var(--testo-2); font-weight: 400; }
   .cella .ris { margin-top: auto; font-family: var(--font-titoli); font-weight: 900; font-size: 1.35rem; color: var(--inchiostro); font-variant-numeric: tabular-nums; text-decoration: none; }

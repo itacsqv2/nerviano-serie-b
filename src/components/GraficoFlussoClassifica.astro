@@ -89,7 +89,7 @@ const segnato = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tre(Math.ab
 {tappe.length > 0 && (
 <figure class="figura flusso-classifica">
   <div class="scorre" tabindex="0" role="group" aria-label="Grafico della classifica nel tempo (scorre in orizzontale)">
-    <svg class="grafico sankey" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-labelledby="fc-titolo fc-desc">
+    <svg class="grafico sankey" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="group" aria-labelledby="fc-titolo fc-desc">
       <title id="fc-titolo">Posizione in classifica di ogni squadra dopo ogni giornata{prev ? ' e posizione finale stimata' : ''}</title>
       <desc id="fc-desc">Un nastro per squadra; {breve(d.rif)} è il nastro arancione più spesso. I dati sono nelle tabelle sotto il grafico.</desc>
       {zone.map((z) => (
@@ -294,7 +294,7 @@ const segnato = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tre(Math.ab
   .flusso-classifica .flusso:hover .nastro, .flusso-classifica .flusso:focus-visible .nastro { stroke-opacity: 0.9; }
   .flusso-classifica .flusso:not(.noi):hover .nastro, .flusso-classifica .flusso:not(.noi):focus-visible .nastro { stroke: var(--testo-2); }
   .flusso-classifica .flusso:focus-visible { outline: none; }
-  .flusso-classifica .flusso:focus-visible .nome { text-decoration: underline; }
+  .flusso-classifica .flusso:focus-visible .nome { text-decoration: underline; font-weight: 800; }
   @media (prefers-reduced-motion: no-preference) {
     .flusso-classifica .nastro { transition: stroke-opacity 0.15s ease; }
   }

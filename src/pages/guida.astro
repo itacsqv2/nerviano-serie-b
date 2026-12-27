@@ -87,7 +87,7 @@ const GLOSSARIO: [string, string][] = [
       </div>
       <div>
         <dt>Differenza canestri</dt>
-        <dd>Punti segnati meno punti subiti da una squadra in tutte le partite giocate. Nelle tabelle è la colonna «Diff»: più è alta, meglio la squadra ha giocato (+25 vuol dire 25 punti in più degli avversari, in totale).</dd>
+        <dd>Punti segnati meno punti subiti da una squadra in tutte le partite giocate. Nelle tabelle è la colonna «+/−»: più è alta, meglio la squadra ha giocato (+25 vuol dire 25 punti in più degli avversari, in totale).</dd>
       </div>
       <div>
         <dt>Punti di un giocatore</dt>
@@ -118,7 +118,7 @@ const GLOSSARIO: [string, string][] = [
         {sintesi.map((s) => <><dt>{s.etichetta}</dt><dd><strong>{s.valore}</strong> · {s.nota}</dd></>)}
       </dl>
       {d.storia.playoff.length > 0 && (
-        <div class="tabella-scorre">
+        <div class="tabella-scorre" tabindex="0" role="region" aria-label="Le partite dei playoff">
           <table>
             <caption>Le partite dei playoff</caption>
             <thead><tr><th scope="col">Turno</th><th scope="col">Data</th><th scope="col">Casa</th><th scope="col" class="num">Punti casa</th><th scope="col" class="num">Punti ospite</th><th scope="col">Ospite</th></tr></thead>

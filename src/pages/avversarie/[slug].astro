@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import Badge from '../../components/Badge.astro';
 import Squadra from '../../components/Squadra.astro';
+import Briciole from '../../components/Briciole.astro';
 import Esito from '../../components/Esito.astro';
 import CardGiocatore from '../../components/CardGiocatore.astro';
 import { dati } from '../../lib/data.ts';
@@ -31,7 +32,7 @@ const sfide = sfideConRif(d, slug);
 const partite = d.partite.filter((p) => p.casa === slug || p.ospite === slug).sort((a, b) => a.giornata - b.giornata);
 ---
 <Base titolo={s.breve} sezione="avversarie" descrizione={`${s.nome}: rosa, giocatori chiave, partite e sfide con ${nomeRif} nella stagione ${d.stagione.stagione}.`}>
-  <nav class="briciole nota" aria-label="Percorso"><a href={url('/avversarie/')}>Avversarie</a> › {s.breve}</nav>
+  <Briciole voci={[{ testo: 'Avversarie', href: url('/avversarie/') }, { testo: s.breve }]} />
   <header class="testa-pagina">
     <span class="numero-fantasma" aria-hidden="true">{s.sigla}</span>
     <div class="riga testa">
@@ -96,7 +97,7 @@ const partite = d.partite.filter((p) => p.casa === slug || p.ospite === slug).so
           <caption class="sr-only">Rosa di {s.breve}: tocca le intestazioni per ordinare</caption>
           <thead>
             <tr>
-              <th scope="col" class="num" data-tipo="num">#</th>
+              <th scope="col" class="num" data-tipo="num" data-primo="asc">#</th>
               <th scope="col" data-tipo="testo">Giocatore</th>
               <th scope="col" data-tipo="testo">Ruolo</th>
               <th scope="col" class="num" data-tipo="num">Età</th>
@@ -130,7 +131,7 @@ const partite = d.partite.filter((p) => p.casa === slug || p.ospite === slug).so
     <div class="tabella-scorre" tabindex="0" role="region" aria-label={`Partite di ${s.breve}`}>
       <table>
         <caption class="sr-only">Partite di {s.breve}</caption>
-        <thead><tr><th scope="col" class="num">G</th><th scope="col">Data</th><th scope="col">Dove</th><th scope="col">Avversaria</th><th scope="col" class="num">Risultato</th><th scope="col">Esito</th></tr></thead>
+        <thead><tr><th scope="col" class="num"><abbr title="Giornata">G</abbr></th><th scope="col">Data</th><th scope="col">Dove</th><th scope="col">Avversaria</th><th scope="col" class="num">Risultato</th><th scope="col">Esito</th></tr></thead>
         <tbody>
           {partite.map((p) => {
             const casa = p.casa === slug;
@@ -155,7 +156,6 @@ const partite = d.partite.filter((p) => p.casa === slug || p.ospite === slug).so
 </Base>
 
 <style>
-  .briciole { margin-bottom: 0.75rem; }
   .testa { align-items: center; }
   .testa p { margin: 0 0 0.25rem; }
   h1 { margin: 0; }

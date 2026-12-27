@@ -1,0 +1,19 @@
+---
+/** Briciole di pane: il percorso dalla sezione alla pagina corrente, come elenco ordinato (l'ultima voce è la pagina). */
+interface Props { voci: { testo: string; href?: string }[] }
+const { voci } = Astro.props;
+---
+<nav class="briciole nota" aria-label="Percorso">
+  <ol>
+    {voci.map((v, i) => (
+      <li>{v.href ? <a href={v.href}>{v.testo}</a> : <span aria-current={i === voci.length - 1 ? 'page' : undefined}>{v.testo}</span>}</li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .briciole { margin-bottom: 0.75rem; }
+  ol { display: flex; flex-wrap: wrap; gap: 0.15rem 0.4rem; list-style: none; margin: 0; padding: 0; }
+  /* il separatore è decorativo: sta nel CSS, così lo screen reader non lo legge */
+  li + li::before { content: '›'; content: '›' / ''; margin-right: 0.4rem; color: var(--testo-2); }
+</style>

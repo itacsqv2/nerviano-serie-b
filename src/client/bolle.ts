@@ -65,7 +65,8 @@ function attiva(fig: HTMLElement): void {
   for (const q of squadre) ora.set(q.s, [Number(q.cerchio.getAttribute('cx')), Number(q.cerchio.getAttribute('cy'))]);
 
   let attuale = fotogrammi.length - 1;
-  let automatico = true;
+  // con «riduci movimento» il grafico non scorre da solo: parte solo se lo si avvia
+  let automatico = !ridotto();
   let sopra = false;
   let dentro = false;
   let visibile = false;
@@ -187,6 +188,8 @@ ${n[2]}ª in classifica, vinte ${n[3]} e perse ${n[4]}`
 
   gioca.addEventListener('click', () => {
     automatico = !automatico;
+    // l'avvio esplicito vince sulla pausa «mouse sopra» o «focus dentro» (tornano al prossimo ingresso)
+    if (automatico) { sopra = false; dentro = false; }
     aggiornaComandi();
     if (automatico && !raf) {
       // da fermo sull'ultima giornata si ricomincia dalla prima

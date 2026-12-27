@@ -88,7 +88,7 @@ const perse = scarti.filter((x) => x != null && x < 0).length;
         <caption class="sr-only">Calendario di {nomeRif}, giornata per giornata</caption>
         <thead>
           <tr>
-            <th scope="col" class="num">G</th>
+            <th scope="col" class="num"><abbr title="Giornata">G</abbr></th>
             <th scope="col">Data</th>
             <th scope="col">Ora</th>
             <th scope="col">Dove</th>
@@ -114,13 +114,13 @@ const perse = scarti.filter((x) => x != null && x < 0).length;
               <th scope="row">{g.riposo ? 'Turno di riposo' : <Squadra squadra={g.avversaria!} />}</th>
               <td>{g.partita ? campo(g.partita) : ''}</td>
               <td class="num">{g.esito && g.partita ? <a href={urlPartita(g.partita.id)}>{punteggio(g.fatti, g.subiti)}{g.partita.stato === 'ufficioso' && ' *'}</a> : ''}</td>
-              <td>{!g.riposo && <Esito esito={g.esito} />}</td>
+              <td>{!g.riposo && <Esito esito={g.esito} />}{!g.riposo && !g.esito && <span class="tag accento solo-prossima">Prossima</span>}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-    <p class="nota" data-vuoto="cal" hidden>Nessuna partita con questo filtro.</p>
+    <p class="nota" role="status" data-conteggio="cal" data-uno="partita" data-molti="partite" data-nessuno="Nessuna partita con questo filtro."></p>
     {ufficiosi && <p class="nota">* Risultato ufficioso, in attesa di omologazione.</p>}
   </section>
 
@@ -147,21 +147,24 @@ const perse = scarti.filter((x) => x != null && x < 0).length;
       const partite = partiteGiornata(d, g);
       const riposano = riposa(d, g);
       return (
-        <section class="giornata" data-gruppo="gir" data-giornata={`tutte ${g}`} data-squadre={['tutte', ...partite.flatMap((p) => [p.casa, p.ospite]), ...riposano].join(' ')} aria-labelledby={`g-${g}`}>
+        <section class="giornata" data-contenitore="gir" aria-labelledby={`g-${g}`}>
           <h3 id={`g-${g}`}><span class="g-num" aria-hidden="true">{g}</span><span class="sr-only">Giornata {g}</span><span class="g-nome">{nomeGiornata(g)}</span> <a class="fonte" href={urlFipPerGiornata(d.stagione, g)}>fonte FIP</a></h3>
           <ul class="partite">
-            {partite.map((p) => <CardPartita p={p} />)}
+            {partite.map((p) => <CardPartita p={p} gruppo="gir" />)}
           </ul>
-          {riposano.length > 0 && <p class="nota">Riposa: {riposano.map((s) => d.sq(s).breve).join(', ')}.</p>}
+          {riposano.length > 0 && <p class="nota" data-gruppo="gir" data-non-conta data-giornata={`tutte ${g}`} data-squadre={['tutte', ...riposano].join(' ')}>Riposa: {riposano.map((s) => d.sq(s).breve).join(', ')}.</p>}
         </section>
       );
     })}
-    <p class="nota" data-vuoto="gir" hidden>Nessuna partita con questi filtri.</p>
+    <p class="nota" role="status" data-conteggio="gir" data-uno="partita" data-molti="partite" data-nessuno="Nessuna partita con questi filtri."></p>
   </section>
 </Base>
 
 <style>
   .nowrap { white-space: nowrap; }
+  /* «Prossima» è scritto in ogni riga da giocare e si vede solo in quella evidenziata (la sposta src/client/date.ts) */
+  tr:not(.prossima) .solo-prossima { display: none; }
+  .solo-prossima { margin-left: 0.4rem; }
   tr.prossima { box-shadow: inset 5px 0 0 var(--accento); background: var(--superficie-2); }
 
   /* linea di fondo campo */
@@ -184,7 +187,7 @@ const perse = scarti.filter((x) => x != null && x < 0).length;
   .fondo-campo figcaption { margin-top: 0.4rem; }
   tr.prossima th, tr.prossima td { font-weight: 600; }
   .passo { font: inherit; font-size: 1.2rem; min-width: 2.5rem; min-height: 2.5rem; border: 1px solid var(--bordo-forte); background: var(--superficie); color: var(--testo); border-radius: var(--raggio); cursor: pointer; }
-  .passo:disabled { opacity: 0.4; cursor: default; }
+  .passo[aria-disabled='true'] { opacity: 0.4; cursor: default; }
   .giornata { margin-block: 1.25rem; }
   .giornata { padding-top: 0.5rem; border-top: 2px solid var(--bordo); }
   .giornata h3 { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; }

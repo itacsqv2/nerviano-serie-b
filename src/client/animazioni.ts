@@ -113,7 +113,8 @@ export function attivaAnimazioni(): void {
         anima(v.target as HTMLElement);
       }
     },
-    { threshold: 0.25 },
+    // appena la scatola entra nello schermo: una quota dell'elemento non si raggiunge mai se è più alto dello schermo (zoom al 400%)
+    { threshold: 0, rootMargin: '0px 0px -15% 0px' },
   );
   for (const s of scatole) osservatore.observe(s);
 }

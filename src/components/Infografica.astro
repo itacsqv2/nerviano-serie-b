@@ -269,7 +269,7 @@ const volteMedia = migliore && cb.media ? migliore.punti / cb.media : null;
 
   <details class="dati-grafico">
     <summary>Mostra i dati dell'infografica</summary>
-    <div class="tabella-scorre">
+    <div class="tabella-scorre" tabindex="0" role="region" aria-label="Presenze e punti partita per partita">
       <table>
         <caption>Presenze e punti partita per partita, con {s.breve}</caption>
         <thead><tr><th scope="col">G</th><th scope="col">Avversaria</th><th scope="col" class="num">Punti</th></tr></thead>
@@ -286,7 +286,7 @@ const volteMedia = migliore && cb.media ? migliore.punti / cb.media : null;
       </table>
     </div>
     {st.length > 0 && (
-      <div class="tabella-scorre">
+      <div class="tabella-scorre" tabindex="0" role="region" aria-label="Carriera stagione per stagione">
         <table>
           <caption>Carriera stagione per stagione (squadra con più partite)</caption>
           <thead><tr><th scope="col">Stagione</th><th scope="col">Squadra</th><th scope="col">Livello</th><th scope="col" class="num">Partite</th><th scope="col" class="num">Media</th></tr></thead>
@@ -299,7 +299,7 @@ const volteMedia = migliore && cb.media ? migliore.punti / cb.media : null;
       </div>
     )}
     {assi && (
-      <div class="tabella-scorre">
+      <div class="tabella-scorre" tabindex="0" role="region" aria-label="Profilo nel girone">
         <table>
           <caption>Profilo nel girone: posizione da 0 (valore più basso) a 100 (più alto), su {profilo.confronto} giocatori</caption>
           <thead><tr><th scope="col">Asse</th><th scope="col">Valore</th><th scope="col" class="num">Posizione</th><th scope="col">Che cosa misura</th></tr></thead>
