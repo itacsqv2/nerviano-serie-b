@@ -84,6 +84,10 @@ describe('PlayBasket', () => {
     expect(nomeGiocatore('giocatore #10 ala forte’00', null)).toEqual({ cognome: 'giocatore', nome: '#10 ala forte' });
     expect(nomeGiocatore("D'Amico Luca", null)).toEqual({ cognome: "D'Amico", nome: 'Luca' });
   });
+  it("toglie la fascia d'età attaccata ai nomi segnaposto", () => {
+    expect(nomeGiocatore('giocatore #8 ala piccolaU19', null)).toEqual({ cognome: 'giocatore', nome: '#8 ala piccola' });
+    expect(nomeGiocatore('giocatore #8', null)).toEqual({ cognome: 'giocatore', nome: '#8' });
+  });
 });
 
 describe('decodifica', () => {
