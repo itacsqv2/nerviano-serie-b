@@ -8,8 +8,11 @@ export const pulisci = (s: string | null | undefined): string => (s ?? '').repla
  */
 export const togliAnno = (s: string): string => s.replace(/\s*['’‘`´]\d{2}(?!\d)/g, '');
 
-/** Toglie segni accessori come «©» (es. «Martinoni Niccolò©») e l'eventuale anno di nascita. */
-export const togliSegni = (s: string): string => pulisci(togliAnno(s.replace(/[©®*†]/g, '')));
+/** Toglie la fascia d'età attaccata in fondo ai nomi segnaposto («giocatore #8 ala piccolaU19»): sta già in eta_fascia. */
+export const togliFascia = (s: string): string => s.replace(/(?<=\p{Ll})U\d{2}\s*$/u, '');
+
+/** Toglie segni accessori come «©» (es. «Martinoni Niccolò©») e l'eventuale anno di nascita o fascia d'età. */
+export const togliSegni = (s: string): string => pulisci(togliFascia(togliAnno(s.replace(/[©®*†]/g, ''))));
 
 /**
  * Separa «Cognome Nome» (rosa PlayBasket) usando «Nome Cognome» (titolo della pagina carriera).
