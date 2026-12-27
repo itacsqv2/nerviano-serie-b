@@ -13189,6 +13189,12 @@
   },
   {
     "partita": "000613",
+    "giocatore": 224411,
+    "squadra": "crocetta",
+    "punti": 0
+  },
+  {
+    "partita": "000613",
     "giocatore": 228121,
     "squadra": "crocetta",
     "punti": 2
