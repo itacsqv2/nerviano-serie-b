@@ -31,16 +31,6 @@
   },
   {
     "posizione": 4,
-    "squadra": "7laghi",
-    "punti": 16,
-    "g": 13,
-    "v": 8,
-    "p": 5,
-    "pf": 1021,
-    "ps": 895
-  },
-  {
-    "posizione": 5,
     "squadra": "gallarate",
     "punti": 16,
     "g": 13,
@@ -50,14 +40,24 @@
     "ps": 939
   },
   {
+    "posizione": 5,
+    "squadra": "7laghi",
+    "punti": 16,
+    "g": 13,
+    "v": 8,
+    "p": 5,
+    "pf": 1021,
+    "ps": 895
+  },
+  {
     "posizione": 6,
     "squadra": "saronno",
-    "punti": 14,
-    "g": 13,
-    "v": 7,
+    "punti": 16,
+    "g": 14,
+    "v": 8,
     "p": 6,
-    "pf": 1015,
-    "ps": 1086
+    "pf": 1087,
+    "ps": 1157
   },
   {
     "posizione": 7,
@@ -113,11 +113,11 @@
     "posizione": 12,
     "squadra": "sennori",
     "punti": 10,
-    "g": 13,
+    "g": 14,
     "v": 5,
-    "p": 8,
-    "pf": 971,
-    "ps": 1058
+    "p": 9,
+    "pf": 1042,
+    "ps": 1130
   },
   {
     "posizione": 13,
