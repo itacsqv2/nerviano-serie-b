@@ -10,8 +10,12 @@ import type { Persona } from '../lib/dataset.ts';
 import { dati } from '../lib/data.ts';
 import { testoSu } from '../lib/colori.ts';
 
-interface Props { persona: Persona; grande?: boolean; credito?: boolean }
-const { persona: p, grande = false, credito = false } = Astro.props;
+interface Props {
+  persona: Persona; grande?: boolean; credito?: boolean;
+  /** accanto c'è già il nome scritto: l'avatar non va letto una seconda volta dallo screen reader */
+  decorativo?: boolean;
+}
+const { persona: p, grande = false, credito = false, decorativo = false } = Astro.props;
 const file = import.meta.glob<{ default: ImageMetadata }>('../assets/giocatori/*.webp', { eager: true });
 const foto = p.foto ? file[`../assets/giocatori/${p.foto.file}`]?.default : undefined;
 const c = dati().sq(p.squadra).colori;
@@ -24,11 +28,13 @@ const MAGLIA = 'M19 4H31Q40 15 49 4H61Q62 19 74 25V95Q74 98 71 98H9Q6 98 6 95V25
 ---
 {foto && p.foto ? (
   <figure class:list={['avatar', { grande }]}>
-    <Picture src={foto} formats={['avif', 'webp']} widths={grande ? [320, 640] : [160, 320]} sizes={grande ? '(min-width: 40rem) 16rem, 60vw' : '5rem'} alt={`Foto di ${p.nomeCompleto}`} loading="lazy" />
+    <Picture src={foto} formats={['avif', 'webp']} widths={grande ? [320, 640] : [160, 320]} sizes={grande ? '(min-width: 40rem) 16rem, 60vw' : '5rem'} alt={decorativo ? '' : `Foto di ${p.nomeCompleto}`} loading="lazy" />
     {credito && <figcaption class="nota">{p.foto.credito}</figcaption>}
   </figure>
 ) : (
-  <svg class:list={['avatar', 'svg', { grande }]} viewBox="0 0 80 100" role="img" aria-label={`${p.nomeCompleto}${p.numero ? `, numero ${p.numero}` : ''}: foto non disponibile`}>
+  <svg class:list={['avatar', 'svg', { grande }]} viewBox="0 0 80 100" focusable="false"
+    role={decorativo ? undefined : 'img'} aria-hidden={decorativo ? 'true' : undefined}
+    aria-label={decorativo ? undefined : `${p.nomeCompleto}${p.numero ? `, numero ${p.numero}` : ''}: foto non disponibile`}>
     {c
       ? <path d={MAGLIA} fill={c.primario} stroke={c.secondario} stroke-width="2.5" stroke-linejoin="round" />
       : <path class="fondo" d={MAGLIA} stroke-width="2" stroke-linejoin="round" />}

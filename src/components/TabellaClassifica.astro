@@ -72,6 +72,9 @@ const zonaCls = (z: string | null) => (z ? `zona-${z.toLowerCase()}` : '');
       ))}
     </tbody>
   </table>
+  {!breve && (
+    <p class="sigle"><b>Pt</b> punti in classifica · <b>G</b> partite giocate · <b>V</b> vinte · <b>P</b> perse · <b>PF</b> punti fatti · <b>PS</b> punti subiti · <b>+/−</b> differenza canestri</p>
+  )}
 </div>
 
 <style>
@@ -97,6 +100,9 @@ const zonaCls = (z: string | null) => (z ? `zona-${z.toLowerCase()}` : '');
   .pos-diff { color: var(--led-su); }
   .neg-diff { color: var(--led-giu); }
   abbr { text-decoration: none; }
+  /* legenda delle sigle sempre visibile: il «title» delle abbreviazioni non si vede su telefono né da tastiera */
+  .sigle { margin: 0; padding: 0.6rem 0.75rem; font-size: 0.82rem; color: var(--led-testo-2); border-top: 1px solid var(--testata-bordo); }
+  .sigle b { color: var(--testata-testo); }
   /* posizione stretta e vicina al nome, con la barretta della zona a sinistra */
   .pos-th, td.pos { width: 1%; white-space: nowrap; text-align: center; padding-inline: 0.9rem 0.4rem; }
   /* frecce-palla: chi sale ha la palla verde che punta su, chi scende la rossa che punta giù */

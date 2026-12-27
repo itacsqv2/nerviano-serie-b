@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import Base from '../../layouts/Base.astro';
 import Avatar from '../../components/Avatar.astro';
 import Squadra from '../../components/Squadra.astro';
+import Briciole from '../../components/Briciole.astro';
 import Esito from '../../components/Esito.astro';
 import Scouting from '../../components/Scouting.astro';
 import Infografica from '../../components/Infografica.astro';
@@ -59,8 +60,12 @@ const ultime = [...p.presenzePartite].sort((a, b) => a.partita.data.localeCompar
 const precedenti = noi || p.allenatore ? [] : sfideConRif(d, p.squadra);
 const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`);
 ---
-<Base titolo={p.nomeCompleto} descrizione={`${p.nomeCompleto}, ${meta.join(', ')}, ${s.breve}: numeri della stagione ${d.stagione.stagione}, carriera e scheda.`}>
-  <nav class="briciole nota" aria-label="Percorso"><a href={url(noi ? '/nerviano/' : '/avversarie/')}>{noi ? nomeRif : 'Avversarie'}</a>{!noi && <> › <a href={url(`/avversarie/${p.squadra}/`)}>{s.breve}</a></>} › {p.nomeCompleto}</nav>
+<Base titolo={`${p.nomeCompleto}, ${s.breve}`} sezione={noi ? 'nerviano' : 'avversarie'} figlia descrizione={`${p.nomeCompleto}, ${meta.join(', ')}, ${s.breve}: numeri della stagione ${d.stagione.stagione}, carriera e scheda.`}>
+  <Briciole voci={[
+    { testo: noi ? nomeRif : 'Avversarie', href: url(noi ? '/nerviano/' : '/avversarie/') },
+    ...(noi ? [] : [{ testo: s.breve, href: url(`/avversarie/${p.squadra}/`) }]),
+    { testo: p.nomeCompleto },
+  ]} />
 
   <header class="intestazione">
     {p.numero && <span class="numero-fantasma" aria-hidden="true" data-entrata>{p.numero}</span>}
@@ -120,10 +125,10 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
                 <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="leg-noi" width="10" height="10" rx="2" /></svg>Contro {nomeRif}</li>
               </ul>
             )}
-            <div slot="dati" class="tabella-scorre">
+            <div slot="dati" class="tabella-scorre" tabindex="0" role="region" aria-label="Punti partita per partita">
               <table>
                 <caption class="sr-only">Punti partita per partita</caption>
-                <thead><tr><th scope="col">G</th><th scope="col">Data</th><th scope="col">Avversaria</th><th scope="col">Esito</th><th scope="col" class="num">Risultato</th><th scope="col" class="num">Punti</th></tr></thead>
+                <thead><tr><th scope="col"><abbr title="Giornata">G</abbr></th><th scope="col">Data</th><th scope="col">Avversaria</th><th scope="col">Esito</th><th scope="col" class="num">Risultato</th><th scope="col" class="num">Punti</th></tr></thead>
                 <tbody>
                   {p.presenzePartite.map((x) => (
                     <tr class:list={{ noi: x.avversaria === d.rif }}>
@@ -158,13 +163,13 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
               <li>
                 <span class="nota">G{g.giornata} · {dataBreve(g.partita!.data)} · {g.casa ? `a ${d.sq(d.rif).citta}` : `a ${s.citta}`}</span>
                 {g.esito
-                  ? <span><Esito esito={g.esito === 'V' ? 'P' : 'V'} /> <a href={urlPartita(g.partita!.id)}>{nomeRif} {punteggio(g.fatti, g.subiti)}</a> · {x ? `${x.punti} punti` : 'senza tabellino'}</span>
+                  ? <span><Esito esito={g.esito === 'V' ? 'P' : 'V'} /> <a href={urlPartita(g.partita!.id)}>{s.breve} {punteggio(g.subiti, g.fatti)}</a> · {x ? `${x.punti} punti` : 'senza tabellino'}</span>
                   : <span>da giocare{g.partita!.ora && `, alle ${g.partita!.ora}`}</span>}
               </li>
             );
           })}
         </ul>
-        {p.ptsVsNerviano != null && <p class="nota">Esito dal punto di vista di {s.breve}.</p>}
+        <p class="nota">Esito e punteggio dal punto di vista di {s.breve}.</p>
       </section>
     )}
   </div>
@@ -227,7 +232,6 @@ const oggetto = encodeURIComponent(`Segnalazione su ${p.nomeCompleto} (${p.id})`
 </Base>
 
 <style>
-  .briciole { margin-bottom: 0.75rem; }
   /* numero di maglia gigante, solo contorno, dietro al nome */
   .intestazione {
     position: relative; isolation: isolate; overflow: hidden;

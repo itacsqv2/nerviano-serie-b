@@ -51,7 +51,8 @@ function attivaReel(reel: HTMLElement): void {
   const scene = slides.map((el) => SCENE.find((s) => s.id === el.dataset.reelSlide)!);
 
   let attuale = 0;
-  let automatico = true;
+  // con «riduci movimento» la sequenza non scorre da sola: parte solo se la si avvia
+  let automatico = !ridotto();
   /** l'utente ha premuto pausa: anche l'animazione della scena resta ferma finché non sceglie altro */
   let inPausa = false;
   let sopra = false;
@@ -125,6 +126,8 @@ function attivaReel(reel: HTMLElement): void {
   }
 
   function vai(i: number, daUtente: boolean): void {
+    // scelta dall'utente: la sequenza si ferma su quella scena (e la regione torna ad annunciare i cambi)
+    if (daUtente) automatico = false;
     const prima = attuale;
     attuale = (i + slides.length) % slides.length;
     aggiornaSlide(slides[prima]!, prima === attuale);
@@ -145,6 +148,8 @@ function attivaReel(reel: HTMLElement): void {
 
   gioca.addEventListener('click', () => {
     automatico = !automatico;
+    // l'avvio esplicito vince sulla pausa «mouse sopra» o «focus dentro» (tornano al prossimo ingresso)
+    if (automatico) { sopra = false; dentro = false; }
     inPausa = !automatico;
     aggiornaComandi();
     if (automatico && !animazioni.length) partiScena();

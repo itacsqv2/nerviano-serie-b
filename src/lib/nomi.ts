@@ -2,8 +2,14 @@
 
 export const pulisci = (s: string | null | undefined): string => (s ?? '').replace(/\s+/g, ' ').trim();
 
-/** Toglie segni accessori come «©» (es. «Martinoni Niccolò©»). */
-export const togliSegni = (s: string): string => pulisci(s.replace(/[©®*†]/g, ''));
+/**
+ * Toglie l'anno di nascita che PlayBasket attacca ai nomi segnaposto («giocatore #10 guardia'08»):
+ * gli anni di nascita non si leggono né si salvano (CLAUDE.md, regole di scraping).
+ */
+export const togliAnno = (s: string): string => s.replace(/\s*['’‘`´]\d{2}(?!\d)/g, '');
+
+/** Toglie segni accessori come «©» (es. «Martinoni Niccolò©») e l'eventuale anno di nascita. */
+export const togliSegni = (s: string): string => pulisci(togliAnno(s.replace(/[©®*†]/g, '')));
 
 /**
  * Separa «Cognome Nome» (rosa PlayBasket) usando «Nome Cognome» (titolo della pagina carriera).

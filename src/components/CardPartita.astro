@@ -7,18 +7,27 @@ import { urlPartita } from '../lib/url.ts';
 import { campo } from '../lib/viste.ts';
 import Squadra from './Squadra.astro';
 
-interface Props { p: PartitaSito }
-const { p } = Astro.props;
+interface Props {
+  p: PartitaSito;
+  /** gruppo di filtri (src/client/filtri.ts) a cui la card appartiene: si filtra per giornata e per squadra */
+  gruppo?: string;
+}
+const { p, gruppo } = Astro.props;
 const d = dati();
 const giocata = p.pt_casa != null && p.pt_ospite != null;
 const vinceCasa = giocata && p.pt_casa! > p.pt_ospite!;
 ---
-<li class:list={['card', 'partita', { noi: p.casa === d.rif || p.ospite === d.rif }]}>
+<li
+  class:list={['card', 'partita', { noi: p.casa === d.rif || p.ospite === d.rif }]}
+  data-gruppo={gruppo}
+  data-giornata={gruppo ? `tutte ${p.giornata}` : undefined}
+  data-squadre={gruppo ? `tutte ${p.casa} ${p.ospite}` : undefined}
+>
   <p class="nota">{dataBreve(p.data)}{p.ora && ` · ${p.ora}`}{p.stato === 'ufficioso' && ' · risultato ufficioso'}</p>
   <p class="sfida">
     <span class:list={{ vinta: giocata && vinceCasa, persa: giocata && !vinceCasa }}><Squadra squadra={p.casa} /></span>
     {giocata
-      ? <a class="ris" href={urlPartita(p.id)}>{punteggio(p.pt_casa, p.pt_ospite)}{p.stato === 'ufficioso' && '*'}<span class="sr-only">, dettagli della partita</span></a>
+      ? <a class="ris" href={urlPartita(p.id)}>{punteggio(p.pt_casa, p.pt_ospite)}{p.stato === 'ufficioso' && '*'}<span class="sr-only">, {d.sq(p.casa).breve}–{d.sq(p.ospite).breve}: dettagli della partita</span></a>
       : <span class="ris vs">vs</span>}
     <span class:list={['ospite', { vinta: giocata && !vinceCasa, persa: giocata && vinceCasa }]}><Squadra squadra={p.ospite} /></span>
   </p>
@@ -29,12 +38,14 @@ const vinceCasa = giocata && p.pt_casa! > p.pt_ospite!;
   .partita { padding: 0.75rem 1rem; }
   .partita.noi { border: 2px solid var(--accento); }
   .partita p { margin: 0; }
-  .partita .sfida { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; margin-block: 0.3rem; }
+  .partita .sfida { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.5rem; margin-block: 0.3rem; }
+  .sfida > span { min-width: 0; overflow-wrap: anywhere; }
   .ospite { justify-self: end; text-align: right; }
   .vinta { font-weight: 700; }
   .persa { color: var(--testo-2); }
   .ris { font-family: var(--font-titoli); font-weight: 700; font-size: 1.25rem; color: var(--inchiostro); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  a.ris { text-decoration: none; }
-  a.ris:hover, a.ris:focus-visible { text-decoration: underline; }
+  /* il punteggio porta al tabellino: sottolineato, perché si capisca che è un link */
+  a.ris { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+  a.ris:hover, a.ris:focus-visible { text-decoration-thickness: 2px; }
   .vs { color: var(--testo-2); font-weight: 600; }
 </style>

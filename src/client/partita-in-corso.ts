@@ -41,7 +41,11 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
   const $ = <T extends Element = HTMLElement>(sel: string, dentro: ParentNode = document) => dentro.querySelector<T>(sel);
   const $$ = <T extends Element = HTMLElement>(sel: string, dentro: ParentNode = document) => [...dentro.querySelectorAll<T>(sel)];
   const v = (nome: string) => $$(`[data-v="${nome}"]`, radice);
-  const scrivi = (nome: string, testo: string) => v(nome).forEach((el) => (el.textContent = testo));
+  // si scrive solo se il testo cambia: riscrivere un testo uguale in una regione «live» lo farebbe rileggere allo screen reader
+  const metti = (el: Element | null, testo: string) => {
+    if (el && el.textContent !== testo) el.textContent = testo;
+  };
+  const scrivi = (nome: string, testo: string) => v(nome).forEach((el) => metti(el, testo));
   const conSegno = (x: number | null) => (x == null ? '—' : `${x > 0 ? '+' : x < 0 ? '−' : ''}${f1(Math.abs(x)).replace(',0', '')}`);
 
   const pc = (x: number) => (x < 0.01 ? "meno dell'1%" : x > 0.99 ? 'più del 99%' : `${Math.round(x * 100)}%`);
@@ -100,6 +104,7 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
       return;
     }
     cambia(statoVuoto(scelta.value));
+    pulisciModulo();
   });
 
   // ---------------------------------------------------------------- inserimento del punteggio
@@ -123,8 +128,13 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const nuova = { quarto: quartoScelto, minuto: Number(fMinuto.value.replace(',', '.')), noi: Number(fNoi.value), loro: Number(fLoro.value) };
+    for (const c of [fMinuto, fNoi, fLoro]) segnaErrore(c, false);
     if (fNoi.value === '' || fLoro.value === '') {
       scrivi('errore', 'Inserisci il punteggio di tutte e due le squadre.');
+      // i campi vuoti sono segnati come errati e il focus va sul primo
+      const vuoti = [fNoi, fLoro].filter((c) => c.value === '');
+      for (const c of vuoti) segnaErrore(c, true);
+      vuoti[0]!.focus();
       return;
     }
     const errore = controllaRilevazione(nuova, stato.rilevazioni);
@@ -133,16 +143,37 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
     // a fine quarto si passa al successivo, così falli e sospensioni seguono la partita
     const prossimo = nuova.minuto >= durataQuarto(nuova.quarto) && nuova.quarto < 6 ? nuova.quarto + 1 : nuova.quarto;
     const prima = stato.rilevazioni;
-    cambia({ ...stato, rilevazioni: [...stato.rilevazioni, nuova], quarto: Math.max(stato.quarto, nuova.quarto), finita: false });
+    // a fine 4° quarto (o di un supplementare) si va avanti solo se il punteggio è pari
+    const quartoFalli = nuova.quarto >= 4 && nuova.noi !== nuova.loro ? nuova.quarto : prossimo;
+    cambia({ ...stato, rilevazioni: [...stato.rilevazioni, nuova], quarto: Math.max(stato.quarto, quartoFalli), finita: false });
     festeggia(quartoVinto(prima, stato.rilevazioni));
     if (prossimo !== nuova.quarto) scegliQuarto(prossimo);
   });
+
+  const segnaErrore = (campo: HTMLInputElement, errato: boolean) => {
+    if (errato) {
+      campo.setAttribute('aria-invalid', 'true');
+      campo.setAttribute('aria-describedby', 'errore-punteggio');
+    } else {
+      campo.removeAttribute('aria-invalid');
+      campo.removeAttribute('aria-describedby');
+    }
+  };
+  /** modulo come all'inizio: niente punti, errori o esultanze rimasti dalla partita di prima */
+  function pulisciModulo(): void {
+    form.reset();
+    scegliQuarto(1);
+    scrivi('errore', '');
+    for (const c of [fMinuto, fNoi, fLoro]) segnaErrore(c, false);
+    festeggia(null);
+  }
 
   // esultanza sobria: un quarto appena chiuso con Nerviano avanti nel parziale (il canestro con «ciuff» e una riga)
   function festeggia(q: { quarto: number; scarto: number } | null): void {
     const box = $<HTMLElement>('[data-v="festa-quarto"]', radice);
     if (!box) return;
     box.hidden = !q;
+    scrivi('festa-annuncio', q ? `${nomeQuarto(q.quarto)} vinto da ${dati.rif.breve}: +${q.scarto}` : '');
     if (!q) return;
     scrivi('festa-testo', `${nomeQuarto(q.quarto)} vinto da ${dati.rif.breve}: +${q.scarto}`);
     const tiro = $<HTMLElement>('.tiro', box);
@@ -165,18 +196,25 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
     switch (b.dataset.azione) {
       case 'quarto-meno': cambia({ ...stato, quarto: Math.max(1, stato.quarto - 1) }); break;
       case 'quarto-piu': cambia({ ...stato, quarto: Math.min(6, stato.quarto + 1) }); break;
-      case 'annulla-lettura': cambia({ ...stato, rilevazioni: stato.rilevazioni.slice(0, -1) }); break;
+      case 'annulla-lettura':
+        cambia({ ...stato, rilevazioni: stato.rilevazioni.slice(0, -1) });
+        festeggia(null);
+        // senza più punteggi il pulsante sparisce: il focus torna al modulo invece di perdersi
+        if (!haDati()) fNoi.focus();
+        break;
       case 'fine':
         cambia({ ...stato, finita: true });
         $('[data-v="riepilogo"]', radice)?.focus();
         break;
-      case 'riprendi': cambia({ ...stato, finita: false }); break;
+      case 'riprendi':
+        cambia({ ...stato, finita: false });
+        // il pulsante appena premuto è sparito con il riepilogo: il focus va su «Fine partita»
+        $<HTMLButtonElement>('[data-azione="fine"]', radice)?.focus();
+        break;
       case 'azzera':
         if (confirm('Azzerare punteggi, falli e sospensioni di questa partita?')) {
           cambia(statoVuoto(stato.partita));
-          scegliQuarto(1);
-          form.reset();
-          scrivi('errore', '');
+          pulisciModulo();
         }
         break;
     }
@@ -298,13 +336,11 @@ function avvia(radice: HTMLElement, dati: DatiPagina): void {
       const lato = box.dataset.lato as Lato;
       const bo = bonus(stato.falli[lato], stato.quarto);
       const f = $('[data-v-lato="falli"]', box);
-      if (f) f.textContent = String(bo.falli);
-      const bonusEl = $('[data-v-lato="bonus"]', box);
-      if (bonusEl) bonusEl.hidden = !bo.inBonus;
-      const t = $('[data-v-lato="timeout"]', box);
-      if (t) t.textContent = `${stato.timeout[lato][fr] ?? 0}/${timeoutDisponibili(fr)}`;
-      const fz = $('[data-v-lato="frazione"]', box);
-      if (fz) fz.textContent = nomeFrazione(fr);
+      metti(f, String(bo.falli));
+      // il contenitore del bonus c'è sempre (role="status"): cambia solo il testo, così viene annunciato
+      metti($('[data-v-lato="bonus"]', box), bo.inBonus ? 'Bonus: tiri liberi' : '');
+      metti($('[data-v-lato="timeout"]', box), `${stato.timeout[lato][fr] ?? 0}/${timeoutDisponibili(fr)}`);
+      metti($('[data-v-lato="frazione"]', box), nomeFrazione(fr));
     }
 
     // riepilogo

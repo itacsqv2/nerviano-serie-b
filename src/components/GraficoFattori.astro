@@ -81,7 +81,7 @@ const totale = barra(0, atteso - media);
   </ol>
   <details class="dati-grafico">
     <summary>Mostra i dati del grafico</summary>
-    <div class="tabella-scorre">
+    <div class="tabella-scorre" tabindex="0" role="region" aria-label={titolo}>
       <table>
         <caption class="sr-only">{titolo}</caption>
         <thead><tr><th scope="col">Fattore</th><th scope="col" class="num">Punti</th><th scope="col">Cosa vuol dire</th></tr></thead>

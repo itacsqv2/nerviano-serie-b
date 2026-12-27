@@ -36,7 +36,7 @@ const maxMedia = Math.max(1, ...elenco.map((p) => p.stagione.media ?? 0));
           <li class="led">
             {i === 0 && <Tiro taglia="piccolo" suLed class="canestro-primo" />}
             <span class="rango cifre" aria-hidden="true">{i + 1}</span>
-            <Avatar persona={p} />
+            <Avatar persona={p} decorativo />
             <div class="chi">
               <a href={urlGiocatore(p.slug)}>{p.nomeCompleto}</a>
               <span class="etichetta">{d.sq(p.squadra).breve} · {p.stagione.partite} partite</span>
@@ -73,7 +73,7 @@ const maxMedia = Math.max(1, ...elenco.map((p) => p.stagione.media ?? 0));
       <caption class="sr-only">Marcatori del girone per media punti</caption>
       <thead>
         <tr>
-          <th scope="col" class="num" data-tipo="num">#</th>
+          <th scope="col" class="num" data-tipo="num" data-primo="asc">#</th>
           <th scope="col" data-tipo="testo">Giocatore</th>
           <th scope="col" data-tipo="testo">Squadra</th>
           <th scope="col" data-tipo="testo">Ruolo</th>
@@ -81,7 +81,7 @@ const maxMedia = Math.max(1, ...elenco.map((p) => p.stagione.media ?? 0));
           <th scope="col" class="num" data-tipo="num">Partite</th>
           <th scope="col" class="num" data-tipo="num">Punti</th>
           <th scope="col" class="num" data-tipo="num" aria-sort="descending">Media</th>
-          <th scope="col" class="num" data-tipo="num">Max</th>
+          <th scope="col" class="num" data-tipo="num"><abbr title="Massimo di punti in una partita">Max</abbr></th>
         </tr>
       </thead>
       <tbody>
@@ -107,7 +107,7 @@ const maxMedia = Math.max(1, ...elenco.map((p) => p.stagione.media ?? 0));
       </tbody>
     </table>
   </div>
-  <p class="nota" data-vuoto="mar" hidden>Nessun giocatore con questi filtri.</p>
+  <p class="nota" role="status" data-conteggio="mar" data-uno="giocatore" data-molti="giocatori" data-nessuno="Nessun giocatore con questi filtri."></p>
 </Base>
 
 <style>

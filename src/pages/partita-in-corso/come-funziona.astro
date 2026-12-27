@@ -70,7 +70,7 @@ const formaServe = base && conForma ? batte(conForma.modello, base.modello) : fa
       <h2 id="t-errori">Quanto sbaglia, partita per partita</h2>
       <p>Prova «lascia fuori una partita»: per ognuna delle {base.partite} partite giocate si rifà tutto il calcolo senza quella partita e si confronta la stima con il risultato vero.
         Usa anche le partite giocate dopo, quindi è un po' più ottimista di una vera stima fatta il giorno prima.</p>
-      <div class="tabella-scorre">
+      <div class="tabella-scorre" tabindex="0" role="region" aria-label="Errori medi sulle partite giocate">
         <table class="errori">
           <caption class="sr-only">Errori medi sulle {base.partite} partite giocate</caption>
           <thead><tr><th scope="col">Metodo</th><th scope="col" class="num">Totale</th><th scope="col" class="num">Scarto</th><th scope="col" class="num">Vincitore</th><th scope="col" class="num">Interv.</th></tr></thead>
@@ -91,7 +91,7 @@ const formaServe = base && conForma ? batte(conForma.modello, base.modello) : fa
       <p class="nota">La forma recente {formaServe ? 'migliorerebbe le stime, ma è ancora spenta finché non lo conferma un campione più grande' : "non migliora le stime su tutto (meglio su una cosa, peggio su un'altra): per questo nel calcolo vale zero"}.</p>
       <details class="dati-grafico">
         <summary>Tutte le {base.partite} partite</summary>
-        <div class="tabella-scorre">
+        <div class="tabella-scorre" tabindex="0" role="region" aria-label="Stime e risultati veri, partita per partita">
           <table>
             <caption class="sr-only">Stima del modello, stima con le medie delle squadre e risultato vero di ogni partita</caption>
             <thead><tr><th scope="col">Partita</th><th scope="col" class="num">Risultato</th><th scope="col" class="num">Modello</th><th scope="col" class="num">Medie squadre</th></tr></thead>
@@ -132,7 +132,7 @@ const formaServe = base && conForma ? batte(conForma.modello, base.modello) : fa
     <section class="card" aria-labelledby="t-voti">
       <h2 id="t-voti">I voti di oggi</h2>
       <p>Media del girone <strong>{f1(modello.media)}</strong> punti a squadra · vantaggio di giocare in casa <strong>{conSegno(modello.campo)}</strong> punti di scarto · da {modello.partite} partite.</p>
-      <div class="tabella-scorre">
+      <div class="tabella-scorre" tabindex="0" role="region" aria-label="Voti di attacco e difesa">
         <table>
           <caption>Voti di attacco e difesa (in punti rispetto alla media; per la difesa, meno è meglio)</caption>
           <thead><tr><th scope="col">Squadra</th><th scope="col" class="num">Partite</th><th scope="col" class="num">Attacco</th><th scope="col" class="num">Difesa</th><th scope="col" class="num">Saldo</th></tr></thead>

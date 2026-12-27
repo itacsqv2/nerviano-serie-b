@@ -17,7 +17,7 @@ import { ordinaCarriere, ordinaGiocatori, ordinaPartite, ordinaRose, ordinaTabel
 import { validaDati, type Carriere, type DatiGrezzi, type Giocatore, type Partita, type Rosa, type Squadra, type Tabellino } from '../../src/schemas/index.ts';
 import { controlla } from '../../src/lib/controlli.ts';
 import { giorniTra, oggiRoma } from '../../src/lib/formato.ts';
-import { distanza, normalizzaNome } from '../../src/lib/nomi.ts';
+import { distanza, normalizzaNome, togliSegni } from '../../src/lib/nomi.ts';
 import { GIORNI_ATTESA_TABELLINO, migliore, statoTabellino } from '../../src/lib/tabellini.ts';
 import { urlFipGiornata, urlPbGiocatore, urlPbLega, urlPbPartita, urlPbRosa } from '../../src/lib/fonti.ts';
 import { ClientHttp, ErroreFonte, userAgentDa } from './http.ts';
@@ -61,7 +61,8 @@ async function main(): Promise<number> {
   // copie di lavoro dei dati automatici
   let partite: Partita[] = structuredClone(prima.partite);
   let classificaFip = structuredClone(prima.classifica_fip);
-  const giocatori = new Map<number, Giocatore>(prima.giocatori.map((g) => [g.id, structuredClone(g)]));
+  // i nomi già salvati si ripuliscono a ogni giro (togliSegni toglie anche un eventuale anno di nascita)
+  const giocatori = new Map<number, Giocatore>(prima.giocatori.map((g) => [g.id, { ...structuredClone(g), cognome: togliSegni(g.cognome), nome: togliSegni(g.nome) }]));
   let rose: Rosa[] = structuredClone(prima.rose);
   let tabellini: Tabellino[] = structuredClone(prima.tabellini);
   const carriere: Carriere = structuredClone(prima.carriere);

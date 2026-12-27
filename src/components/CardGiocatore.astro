@@ -17,7 +17,7 @@ const dettagli = [p.ruolo ?? 'Ruolo non indicato', eta, p.altezza ? `${p.altezza
 const stato = p.exNerviano ? 'Ex Nerviano' : p.stato;
 ---
 <li class:list={['card', 'giocatore', { appesa }]}>
-  <Avatar persona={p} />
+  <Avatar persona={p} decorativo />
   <div class="corpo">
     <p class="nome">
       {p.numero && <span class="maglia" aria-hidden="true">{p.numero}</span>}
@@ -41,6 +41,11 @@ const stato = p.exNerviano ? 'Ex Nerviano' : p.stato;
   .corpo { min-width: 0; }
   .nome { font-weight: 600; color: var(--inchiostro); display: flex; align-items: baseline; gap: 0.4rem; flex-wrap: wrap; }
   .nome a { color: inherit; }
+  /* tutta la card porta alla scheda: il link del nome si estende sull'intera card */
+  .giocatore { position: relative; }
+  .nome a::after { content: ''; position: absolute; inset: 0; }
+  .giocatore:has(.nome a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .nome a:focus-visible { outline: none; }
   .maglia { font-family: var(--font-titoli); font-weight: 700; font-size: 1.35rem; color: var(--accento-testo); font-variant-numeric: tabular-nums; }
   .numeri { display: flex; flex-direction: column; align-items: flex-end; text-align: right; }
   .media { font-family: var(--font-titoli); font-weight: 900; font-size: 1.9rem; line-height: 1; color: var(--inchiostro); }

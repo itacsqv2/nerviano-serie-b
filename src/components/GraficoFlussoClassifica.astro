@@ -89,7 +89,7 @@ const segnato = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tre(Math.ab
 {tappe.length > 0 && (
 <figure class="figura flusso-classifica">
   <div class="scorre" tabindex="0" role="group" aria-label="Grafico della classifica nel tempo (scorre in orizzontale)">
-    <svg class="grafico sankey" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-labelledby="fc-titolo fc-desc">
+    <svg class="grafico sankey" viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="group" aria-labelledby="fc-titolo fc-desc">
       <title id="fc-titolo">Posizione in classifica di ogni squadra dopo ogni giornata{prev ? ' e posizione finale stimata' : ''}</title>
       <desc id="fc-desc">Un nastro per squadra; {breve(d.rif)} è il nastro arancione più spesso. I dati sono nelle tabelle sotto il grafico.</desc>
       {zone.map((z) => (
@@ -116,6 +116,8 @@ const segnato = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tre(Math.ab
               <title>{titoloSquadra(s)}</title>
               <path class="nastro" d={percorso(s)} />
               {prev && <path class="nastro stima" d={percorsoStima(s)} />}
+              <path class="filo" d={percorso(s)} />
+              {prev && <path class="filo stima" d={percorsoStima(s)} />}
               <path class="nodo" d={nodi(s)} />
               <text class="nome" x={L - 10} y={yP(p[0]!) + 4} text-anchor="end">{noi ? `▸ ${breve(s)}` : breve(s)}</text>
               {f && <text class="nome" x={xNomi} y={yP(posFinale.get(s)!) + 4}>{breve(s)}</text>}
@@ -134,7 +136,7 @@ const segnato = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tre(Math.ab
   </figcaption>
   <details class="dati-grafico">
     <summary>Mostra i dati del grafico</summary>
-    <div class="tabella-scorre" tabindex="0">
+    <div class="tabella-scorre" tabindex="0" role="region" aria-label="Tabella delle posizioni giornata per giornata, scorre in orizzontale">
       <table>
         <caption class="sr-only">Posizione in classifica dopo ogni giornata</caption>
         <thead><tr><th scope="col">Squadra</th>{tappe.map((t) => <th scope="col" class="num">{t.giornata}ª</th>)}{prev && <th scope="col" class="num">Fine (stima, media)</th>}</tr></thead>
@@ -149,6 +151,25 @@ const segnato = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tre(Math.ab
         </tbody>
       </table>
     </div>
+    {prev && (
+      <>
+        <p class="nota">Posizione finale: quante volte, nelle simulazioni, ogni squadra finisce in ciascuna posizione (le caselle a destra del grafico).</p>
+        <div class="tabella-scorre" tabindex="0" role="region" aria-label="Tabella delle probabilità di posizione finale, scorre in orizzontale">
+          <table>
+            <caption class="sr-only">Probabilità di ogni posizione finale, squadra per squadra</caption>
+            <thead><tr><th scope="col">Squadra</th>{squadre.map((_, i) => <th scope="col" class="num">{i + 1}ª</th>)}</tr></thead>
+            <tbody>
+              {prev.squadre.map((x) => (
+                <tr class:list={{ noi: x.squadra === d.rif }}>
+                  <th scope="row">{breve(x.squadra)}</th>
+                  {x.distribuzione.map((q) => <td class="num">{q < 0.005 && !certo ? '–' : percentuale(q, certo)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
   </details>
 </figure>
 )}
@@ -160,7 +181,7 @@ const segnato = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tre(Math.ab
     {rif && (
       <p class="nostra"><strong>{breve(d.rif)}</strong>: in media {f1(rif.media)}ª, nell'80% dei casi tra la {ordinale(rif.intervallo[0])} e la {ordinale(rif.intervallo[1])}; {rif.zone.map((z) => `${z.zona.toLowerCase()} ${percentuale(z.prob, certo)}`).join(', ')}. {motivazioni(rif.motivi, breve, N).join(' ')}</p>
     )}
-    <div class="tabella-scorre" tabindex="0">
+    <div class="tabella-scorre" tabindex="0" role="region" aria-label="Tabella della stima di posizione finale, scorre in orizzontale">
       <table data-ordinabile>
         <caption class="sr-only">Posizione finale stimata di ogni squadra, con probabilità per zona e motivi</caption>
         <thead>
@@ -205,7 +226,7 @@ const segnato = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tre(Math.ab
         A pari punti decidono gli scontri diretti, come nella classifica vera; a parità dopo i 40' la partita va a una delle due a caso (il supplementare).
       </p>
       <p class="nota">Prova sulle partite già giocate («walk-forward»): ogni giornata, dalla {ordinale(PRIMA_GIORNATA_TEST)}, è prevista usando solo le partite giocate prima. Brier e log-loss: errore sulla probabilità di vittoria, più basso è meglio. Fiducia: probabilità media data alla favorita, da confrontare con quante volte ha vinto davvero. Copertura: quante volte lo scarto vero è finito nell'intervallo all'80% (ideale 80%). Tra parentesi l'intervallo bootstrap al 95% della differenza di Brier rispetto a «Tutte uguali»: se comprende lo zero, la differenza non è credibile.</p>
-      <div class="tabella-scorre" tabindex="0">
+      <div class="tabella-scorre" tabindex="0" role="region" aria-label="Tabella dei modelli a confronto, scorre in orizzontale">
         <table>
           <caption class="sr-only">Modelli a confronto sulle partite già giocate</caption>
           <thead>
@@ -230,7 +251,7 @@ const segnato = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tre(Math.ab
       {ct.verifica.length > 0 && (
         <>
           <p class="nota">Prova della stima di posizione «a ritroso»: dalla giornata indicata si simulano le partite giocate dopo come se non si conoscessero, e si confronta con la classifica vera dopo la {ordinale(ct.verifica[0]!.a)} giornata. «Resta dov'è» è l'ipotesi che nessuno cambi posizione.</p>
-          <div class="tabella-scorre" tabindex="0">
+          <div class="tabella-scorre" tabindex="0" role="region" aria-label="Tabella della verifica a ritroso, scorre in orizzontale">
             <table>
               <caption class="sr-only">Verifica a ritroso della stima di posizione</caption>
               <thead><tr><th scope="col">Stima fatta dopo la</th><th scope="col" class="num">Errore medio di posizione</th><th scope="col" class="num">Con «resta dov'è»</th><th scope="col" class="num">Squadre dentro l'intervallo all'80%</th></tr></thead>
@@ -271,6 +292,11 @@ const segnato = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tre(Math.ab
   .flusso-classifica .separa { stroke: var(--bordo-forte); stroke-dasharray: 2 4; }
   .flusso-classifica .nastro { fill: none; stroke: var(--grafico-punto); stroke-opacity: 0.3; stroke-width: 12px; }
   .flusso-classifica .nastro.stima { stroke-opacity: 0.16; }
+  /* il filo al centro del nastro: a tinta piena, perché il nastro trasparente da solo ha poco contrasto */
+  .flusso-classifica .filo { fill: none; stroke: var(--grafico-punto); stroke-width: 1.5px; }
+  .flusso-classifica .filo.stima { stroke-dasharray: 4 3; }
+  .flusso-classifica .noi .filo { stroke: none; }
+  .flusso-classifica .flusso:not(.noi):hover .filo, .flusso-classifica .flusso:not(.noi):focus-visible .filo { stroke: var(--inchiostro); }
   .flusso-classifica .barra-zona { fill-opacity: 1; }
   .flusso-classifica .nodo { fill: var(--grafico-asse); }
   .flusso-classifica .nome { fill: var(--testo); }
@@ -294,7 +320,7 @@ const segnato = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${tre(Math.ab
   .flusso-classifica .flusso:hover .nastro, .flusso-classifica .flusso:focus-visible .nastro { stroke-opacity: 0.9; }
   .flusso-classifica .flusso:not(.noi):hover .nastro, .flusso-classifica .flusso:not(.noi):focus-visible .nastro { stroke: var(--testo-2); }
   .flusso-classifica .flusso:focus-visible { outline: none; }
-  .flusso-classifica .flusso:focus-visible .nome { text-decoration: underline; }
+  .flusso-classifica .flusso:focus-visible .nome { text-decoration: underline; font-weight: 800; }
   @media (prefers-reduced-motion: no-preference) {
     .flusso-classifica .nastro { transition: stroke-opacity 0.15s ease; }
   }
