@@ -2076,7 +2076,7 @@
       "gtt": 1,
       "mn": 2
     },
-    "tabellino": "in_attesa"
+    "tabellino": "completo"
   },
   {
     "id": "000617",
@@ -2087,9 +2087,9 @@
     "ora": "21:00",
     "casa": "gallarate",
     "ospite": "campus",
-    "pt_casa": null,
-    "pt_ospite": null,
-    "stato": "da_giocare",
+    "pt_casa": 83,
+    "pt_ospite": 66,
+    "stato": "omologata",
     "palestra": "PALESTRA COMUNALE",
     "citta": "Gallarate",
     "pb": {
@@ -2097,7 +2097,7 @@
       "gtt": 1,
       "mn": 3
     },
-    "tabellino": null
+    "tabellino": "in_attesa"
   },
   {
     "id": "000619",

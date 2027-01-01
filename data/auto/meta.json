@@ -1,10 +1,10 @@
 {
   "fonti": {
     "fip": {
-      "aggiornato": "2026-12-27"
+      "aggiornato": "2027-01-01"
     },
     "playbasket": {
-      "aggiornato": "2026-12-27"
+      "aggiornato": "2027-01-01"
     }
   },
   "conteggi": {
@@ -12,7 +12,7 @@
     "classifica_fip": 15,
     "giocatori": 249,
     "rose": 249,
-    "tabellini": 2235,
+    "tabellini": 2257,
     "carriere": 2252
   }
 }

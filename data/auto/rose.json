@@ -1731,8 +1731,8 @@
     "giocatore": 153104,
     "squadra": "saronno",
     "numero": "0",
-    "punti": 32,
-    "media": 2.9,
+    "punti": 34,
+    "media": 2.8,
     "in_rosa": true
   },
   {
@@ -1747,8 +1747,8 @@
     "giocatore": 194063,
     "squadra": "saronno",
     "numero": "4",
-    "punti": 31,
-    "media": 2.6,
+    "punti": 33,
+    "media": 2.5,
     "in_rosa": true
   },
   {
@@ -1787,23 +1787,23 @@
     "giocatore": 184249,
     "squadra": "saronno",
     "numero": "14",
-    "punti": 206,
-    "media": 15.8,
+    "punti": 224,
+    "media": 16,
     "in_rosa": true
   },
   {
     "giocatore": 163063,
     "squadra": "saronno",
     "numero": "15",
-    "punti": 71,
-    "media": 5.5,
+    "punti": 74,
+    "media": 5.3,
     "in_rosa": true
   },
   {
     "giocatore": 181332,
     "squadra": "saronno",
     "numero": "16",
-    "punti": 67,
+    "punti": 73,
     "media": 6.1,
     "in_rosa": true
   },
@@ -1811,8 +1811,8 @@
     "giocatore": 153116,
     "squadra": "saronno",
     "numero": "23",
-    "punti": 89,
-    "media": 6.8,
+    "punti": 98,
+    "media": 7,
     "in_rosa": true
   },
   {
@@ -1827,8 +1827,8 @@
     "giocatore": 216908,
     "squadra": "saronno",
     "numero": "94",
-    "punti": 129,
-    "media": 9.9,
+    "punti": 132,
+    "media": 9.4,
     "in_rosa": true
   },
   {
@@ -1843,16 +1843,16 @@
     "giocatore": 98388,
     "squadra": "saronno",
     "numero": null,
-    "punti": 91,
-    "media": 11.4,
+    "punti": 115,
+    "media": 12.8,
     "in_rosa": true
   },
   {
     "giocatore": 191504,
     "squadra": "saronno",
     "numero": null,
-    "punti": 57,
-    "media": 6.3,
+    "punti": 62,
+    "media": 6.2,
     "in_rosa": true
   },
   {
@@ -1867,7 +1867,7 @@
     "giocatore": 130824,
     "squadra": "sennori",
     "numero": "4",
-    "punti": 155,
+    "punti": 166,
     "media": 11.9,
     "in_rosa": true
   },
@@ -1875,40 +1875,40 @@
     "giocatore": 150087,
     "squadra": "sennori",
     "numero": "5",
-    "punti": 141,
-    "media": 11.8,
+    "punti": 149,
+    "media": 11.5,
     "in_rosa": true
   },
   {
     "giocatore": 136101,
     "squadra": "sennori",
     "numero": "6",
-    "punti": 77,
-    "media": 9.6,
+    "punti": 80,
+    "media": 8.9,
     "in_rosa": true
   },
   {
     "giocatore": 181588,
     "squadra": "sennori",
     "numero": "7",
-    "punti": 124,
-    "media": 9.5,
+    "punti": 130,
+    "media": 9.3,
     "in_rosa": true
   },
   {
     "giocatore": 37782,
     "squadra": "sennori",
     "numero": "12",
-    "punti": 77,
-    "media": 5.9,
+    "punti": 84,
+    "media": 6,
     "in_rosa": true
   },
   {
     "giocatore": 146921,
     "squadra": "sennori",
     "numero": "13",
-    "punti": 65,
-    "media": 5.4,
+    "punti": 68,
+    "media": 5.2,
     "in_rosa": true
   },
   {
@@ -1923,8 +1923,8 @@
     "giocatore": 15299,
     "squadra": "sennori",
     "numero": "15",
-    "punti": 87,
-    "media": 6.7,
+    "punti": 91,
+    "media": 6.5,
     "in_rosa": true
   },
   {
@@ -1939,16 +1939,16 @@
     "giocatore": 148104,
     "squadra": "sennori",
     "numero": "33",
-    "punti": 92,
-    "media": 7.1,
+    "punti": 111,
+    "media": 7.9,
     "in_rosa": true
   },
   {
     "giocatore": 119706,
     "squadra": "sennori",
     "numero": "45",
-    "punti": 83,
-    "media": 6.4,
+    "punti": 93,
+    "media": 6.6,
     "in_rosa": true
   },
   {
@@ -1964,7 +1964,7 @@
     "squadra": "sennori",
     "numero": null,
     "punti": 2,
-    "media": 1,
+    "media": 0.7,
     "in_rosa": true
   },
   {
