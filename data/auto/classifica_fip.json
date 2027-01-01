@@ -11,6 +11,16 @@
   },
   {
     "posizione": 2,
+    "squadra": "gallarate",
+    "punti": 18,
+    "g": 14,
+    "v": 9,
+    "p": 5,
+    "pf": 1035,
+    "ps": 1005
+  },
+  {
+    "posizione": 3,
     "squadra": "pavia",
     "punti": 18,
     "g": 13,
@@ -20,7 +30,7 @@
     "ps": 980
   },
   {
-    "posizione": 3,
+    "posizione": 4,
     "squadra": "bocconi",
     "punti": 16,
     "g": 13,
@@ -30,27 +40,7 @@
     "ps": 946
   },
   {
-    "posizione": 4,
-    "squadra": "gallarate",
-    "punti": 16,
-    "g": 13,
-    "v": 8,
-    "p": 5,
-    "pf": 952,
-    "ps": 939
-  },
-  {
     "posizione": 5,
-    "squadra": "7laghi",
-    "punti": 16,
-    "g": 13,
-    "v": 8,
-    "p": 5,
-    "pf": 1021,
-    "ps": 895
-  },
-  {
-    "posizione": 6,
     "squadra": "saronno",
     "punti": 16,
     "g": 14,
@@ -58,6 +48,16 @@
     "p": 6,
     "pf": 1087,
     "ps": 1157
+  },
+  {
+    "posizione": 6,
+    "squadra": "7laghi",
+    "punti": 16,
+    "g": 13,
+    "v": 8,
+    "p": 5,
+    "pf": 1021,
+    "ps": 895
   },
   {
     "posizione": 7,
@@ -143,10 +143,10 @@
     "posizione": 15,
     "squadra": "campus",
     "punti": 8,
-    "g": 13,
+    "g": 14,
     "v": 4,
-    "p": 9,
-    "pf": 1056,
-    "ps": 1145
+    "p": 10,
+    "pf": 1122,
+    "ps": 1228
   }
 ]

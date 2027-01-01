@@ -13,7 +13,7 @@
     "cognome": "Maspero",
     "nome": "Giacomo",
     "ruolo": "Centro",
-    "eta": 34,
+    "eta": 35,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -22,7 +22,7 @@
     "cognome": "Quarisa",
     "nome": "Andrea",
     "ruolo": "Ala forte",
-    "eta": 34,
+    "eta": 35,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -40,7 +40,7 @@
     "cognome": "Portannese",
     "nome": "Marco",
     "ruolo": "Guardia",
-    "eta": 37,
+    "eta": 38,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -58,7 +58,7 @@
     "cognome": "Ammannato",
     "nome": "Marco",
     "ruolo": "Ala forte",
-    "eta": 38,
+    "eta": 39,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -67,7 +67,7 @@
     "cognome": "Benzoni",
     "nome": "Daniele Mario",
     "ruolo": "Ala forte",
-    "eta": 46,
+    "eta": 47,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -76,7 +76,7 @@
     "cognome": "Musso",
     "nome": "Victorio Gustavo",
     "ruolo": "Play",
-    "eta": 42,
+    "eta": 43,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -94,7 +94,7 @@
     "cognome": "Locci",
     "nome": "Daniele",
     "ruolo": "Ala piccola",
-    "eta": 32,
+    "eta": 33,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -103,7 +103,7 @@
     "cognome": "Hidalgo Quiroz",
     "nome": "Shaquille",
     "ruolo": "Guardia",
-    "eta": 32,
+    "eta": 33,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -112,7 +112,7 @@
     "cognome": "Potì",
     "nome": "Alessandro Giuseppe",
     "ruolo": "Guardia",
-    "eta": 35,
+    "eta": 36,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -121,7 +121,7 @@
     "cognome": "Martinoni",
     "nome": "Niccolò",
     "ruolo": "Ala forte",
-    "eta": 37,
+    "eta": 38,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -148,7 +148,7 @@
     "cognome": "Antonietti",
     "nome": "Luca",
     "ruolo": "Ala forte",
-    "eta": 32,
+    "eta": 33,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -166,7 +166,7 @@
     "cognome": "Airaghi",
     "nome": "Matteo",
     "ruolo": "Ala forte",
-    "eta": 30,
+    "eta": 31,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -184,7 +184,7 @@
     "cognome": "Merella",
     "nome": "Enrico",
     "ruolo": "Play",
-    "eta": 30,
+    "eta": 31,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -193,7 +193,7 @@
     "cognome": "Fontana",
     "nome": "Edoardo",
     "ruolo": "Guardia",
-    "eta": 28,
+    "eta": 29,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -202,7 +202,7 @@
     "cognome": "Antelli",
     "nome": "Michele",
     "ruolo": "Play",
-    "eta": 28,
+    "eta": 29,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -229,7 +229,7 @@
     "cognome": "Fumagalli",
     "nome": "Carlo",
     "ruolo": "Play",
-    "eta": 30,
+    "eta": 31,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -238,7 +238,7 @@
     "cognome": "Villa",
     "nome": "Francesco Maria",
     "ruolo": "Play",
-    "eta": 29,
+    "eta": 30,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -247,7 +247,7 @@
     "cognome": "Torriani",
     "nome": "Luca Maria",
     "ruolo": "Ala forte",
-    "eta": 29,
+    "eta": 30,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -256,7 +256,7 @@
     "cognome": "Perez",
     "nome": "Daniel Alexander",
     "ruolo": "Guardia",
-    "eta": 29,
+    "eta": 30,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -274,7 +274,7 @@
     "cognome": "De Gregori",
     "nome": "Tommaso",
     "ruolo": "Centro",
-    "eta": 28,
+    "eta": 29,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -283,7 +283,7 @@
     "cognome": "Albique",
     "nome": "Luca",
     "ruolo": "Centro",
-    "eta": 29,
+    "eta": 30,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -292,7 +292,7 @@
     "cognome": "Ghezzi",
     "nome": "Jacopo",
     "ruolo": "Centro",
-    "eta": 28,
+    "eta": 29,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -301,7 +301,7 @@
     "cognome": "Cabriolu",
     "nome": "Luigi",
     "ruolo": "Ala piccola",
-    "eta": 27,
+    "eta": 28,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -310,7 +310,7 @@
     "cognome": "Peri",
     "nome": "Davide",
     "ruolo": "Guardia",
-    "eta": 26,
+    "eta": 27,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -319,7 +319,7 @@
     "cognome": "Campeggi",
     "nome": "Riccardo Walter",
     "ruolo": "Ala forte",
-    "eta": 29,
+    "eta": 30,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -328,7 +328,7 @@
     "cognome": "Gallizzi",
     "nome": "Ezio",
     "ruolo": "Ala piccola",
-    "eta": 26,
+    "eta": 27,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -364,7 +364,7 @@
     "cognome": "Romanò",
     "nome": "Giovanni",
     "ruolo": "Ala piccola",
-    "eta": 28,
+    "eta": 29,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -382,7 +382,7 @@
     "cognome": "Ranitovic",
     "nome": "Dusan",
     "ruolo": "Ala forte",
-    "eta": 31,
+    "eta": 32,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -391,7 +391,7 @@
     "cognome": "Gaye",
     "nome": "Khadim",
     "ruolo": "Centro",
-    "eta": 29,
+    "eta": 30,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -400,7 +400,7 @@
     "cognome": "Manca",
     "nome": "Nicola",
     "ruolo": "Ala forte",
-    "eta": 26,
+    "eta": 27,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -409,7 +409,7 @@
     "cognome": "Neri",
     "nome": "Lorenzo",
     "ruolo": "Ala forte",
-    "eta": 25,
+    "eta": 26,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -418,7 +418,7 @@
     "cognome": "Tresso",
     "nome": "Davide",
     "ruolo": "Ala piccola",
-    "eta": 26,
+    "eta": 27,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -427,7 +427,7 @@
     "cognome": "Andreutti",
     "nome": "Elia",
     "ruolo": "Ala piccola",
-    "eta": 27,
+    "eta": 28,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -436,7 +436,7 @@
     "cognome": "Zanetti",
     "nome": "Matteo",
     "ruolo": "Ala piccola",
-    "eta": 25,
+    "eta": 26,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -445,7 +445,7 @@
     "cognome": "Nasini",
     "nome": "Pietro",
     "ruolo": "Play",
-    "eta": 26,
+    "eta": 27,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -454,7 +454,7 @@
     "cognome": "Fazzi",
     "nome": "Luca",
     "ruolo": "Play",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -463,7 +463,7 @@
     "cognome": "Mina",
     "nome": "Matteo",
     "ruolo": "Ala piccola",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -472,7 +472,7 @@
     "cognome": "Bonavida",
     "nome": "Giacomo",
     "ruolo": "Guardia",
-    "eta": 25,
+    "eta": 26,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -481,7 +481,7 @@
     "cognome": "Guarise",
     "nome": "Edoardo",
     "ruolo": "Guardia",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -490,7 +490,7 @@
     "cognome": "Caglio",
     "nome": "Simone",
     "ruolo": "Ala forte",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -499,7 +499,7 @@
     "cognome": "Castellino",
     "nome": "Nicolò",
     "ruolo": "Guardia",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -508,7 +508,7 @@
     "cognome": "Rosso",
     "nome": "Emanuele",
     "ruolo": "Ala piccola",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -517,7 +517,7 @@
     "cognome": "Triassi",
     "nome": "Alberto",
     "ruolo": "Guardia",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -526,7 +526,7 @@
     "cognome": "Valentini",
     "nome": "Antonio",
     "ruolo": "Play",
-    "eta": 27,
+    "eta": 28,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -535,7 +535,7 @@
     "cognome": "Lucchini",
     "nome": "Andrea Maria",
     "ruolo": "Ala piccola",
-    "eta": 26,
+    "eta": 27,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -544,7 +544,7 @@
     "cognome": "Buzzone",
     "nome": "Niccolò",
     "ruolo": "Guardia",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -553,7 +553,7 @@
     "cognome": "Cortese",
     "nome": "Eugenio Fabrizio P.",
     "ruolo": "Centro",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -562,7 +562,7 @@
     "cognome": "Sanna",
     "nome": "Luca",
     "ruolo": "Play",
-    "eta": 23,
+    "eta": 24,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -571,7 +571,7 @@
     "cognome": "Ballarin Chinellato",
     "nome": "Pietro",
     "ruolo": "Centro",
-    "eta": 22,
+    "eta": 23,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -580,7 +580,7 @@
     "cognome": "Cassinerio",
     "nome": "Matteo",
     "ruolo": "Ala piccola",
-    "eta": 23,
+    "eta": 24,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -589,7 +589,7 @@
     "cognome": "Torreggiani",
     "nome": "Leonardo",
     "ruolo": "Play",
-    "eta": 22,
+    "eta": 23,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -598,7 +598,7 @@
     "cognome": "Moscatelli",
     "nome": "Tommaso",
     "ruolo": "Play",
-    "eta": 22,
+    "eta": 23,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -607,7 +607,7 @@
     "cognome": "Redaelli",
     "nome": "Paolo",
     "ruolo": "Ala forte",
-    "eta": 22,
+    "eta": 23,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -616,7 +616,7 @@
     "cognome": "Borsani",
     "nome": "Guglielmo",
     "ruolo": "Ala forte",
-    "eta": 22,
+    "eta": 23,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -625,7 +625,7 @@
     "cognome": "Biaggini",
     "nome": "Alessandro",
     "ruolo": "Ala forte",
-    "eta": 22,
+    "eta": 23,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -634,7 +634,7 @@
     "cognome": "Biolchini",
     "nome": "Yuri",
     "ruolo": "Guardia",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -643,7 +643,7 @@
     "cognome": "Tapparo",
     "nome": "Matteo",
     "ruolo": "Ala piccola",
-    "eta": 22,
+    "eta": 23,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -652,7 +652,7 @@
     "cognome": "Macchi",
     "nome": "Matteo",
     "ruolo": "Guardia",
-    "eta": 22,
+    "eta": 23,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -661,7 +661,7 @@
     "cognome": "Ciccarelli",
     "nome": "Romeo",
     "ruolo": "Guardia",
-    "eta": 23,
+    "eta": 24,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -670,7 +670,7 @@
     "cognome": "Marchetti",
     "nome": "Filippo",
     "ruolo": "Guardia",
-    "eta": 23,
+    "eta": 24,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -688,7 +688,7 @@
     "cognome": "Pellegrini",
     "nome": "Gabriele",
     "ruolo": "Ala piccola",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -697,7 +697,7 @@
     "cognome": "Fabris",
     "nome": "Alessio",
     "ruolo": "Ala piccola",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -706,7 +706,7 @@
     "cognome": "Malaventura",
     "nome": "Niccolò",
     "ruolo": "Ala piccola",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -715,7 +715,7 @@
     "cognome": "Casu",
     "nome": "Enrico",
     "ruolo": "Play",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -724,7 +724,7 @@
     "cognome": "Molin",
     "nome": "Leonardo Ettore",
     "ruolo": "Ala forte",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -733,7 +733,7 @@
     "cognome": "Verga",
     "nome": "Phuwin Simone",
     "ruolo": "Guardia",
-    "eta": 23,
+    "eta": 24,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -742,7 +742,7 @@
     "cognome": "Fetah",
     "nome": "Avdiu",
     "ruolo": "Centro",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -751,7 +751,7 @@
     "cognome": "Clerici",
     "nome": "Filippo",
     "ruolo": "Guardia",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -760,7 +760,7 @@
     "cognome": "Ghidini",
     "nome": "Gabriele",
     "ruolo": "Play",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -769,7 +769,7 @@
     "cognome": "Meier",
     "nome": "Mattia",
     "ruolo": "Play",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -778,7 +778,7 @@
     "cognome": "Meroni",
     "nome": "Gregorio",
     "ruolo": "Play",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -787,7 +787,7 @@
     "cognome": "Carioni",
     "nome": "Matteo",
     "ruolo": "Ala forte",
-    "eta": 22,
+    "eta": 23,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -796,7 +796,7 @@
     "cognome": "Villa",
     "nome": "Mauro Joaquin",
     "ruolo": "Guardia",
-    "eta": 22,
+    "eta": 23,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -805,7 +805,7 @@
     "cognome": "Stentardo",
     "nome": "Francesco",
     "ruolo": "Ala forte",
-    "eta": 23,
+    "eta": 24,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -814,7 +814,7 @@
     "cognome": "Cabras",
     "nome": "Matteo",
     "ruolo": "Centro",
-    "eta": 24,
+    "eta": 25,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -823,7 +823,7 @@
     "cognome": "Corsi",
     "nome": "Jacopo",
     "ruolo": "Guardia",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -832,7 +832,7 @@
     "cognome": "Pili",
     "nome": "Simone",
     "ruolo": "Ala piccola",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -841,7 +841,7 @@
     "cognome": "Bellinaso",
     "nome": "Remigio",
     "ruolo": "Guardia",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -850,7 +850,7 @@
     "cognome": "Granai",
     "nome": "Giovanni",
     "ruolo": "Guardia",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -859,7 +859,7 @@
     "cognome": "Romagnoli",
     "nome": "Davide Francesco M.",
     "ruolo": "Ala piccola",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -868,7 +868,7 @@
     "cognome": "Brussino",
     "nome": "Gregorio",
     "ruolo": "Ala piccola",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -877,7 +877,7 @@
     "cognome": "Kamate",
     "nome": "Youssouf",
     "ruolo": "Centro",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -886,7 +886,7 @@
     "cognome": "Curatola",
     "nome": "Alessandro",
     "ruolo": "Ala piccola",
-    "eta": 23,
+    "eta": 24,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -895,7 +895,7 @@
     "cognome": "Pinzi",
     "nome": "Alessandro",
     "ruolo": "Guardia",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -904,7 +904,7 @@
     "cognome": "Poloni",
     "nome": "Giulio",
     "ruolo": "Play",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -913,7 +913,7 @@
     "cognome": "Lunardi",
     "nome": "Matteo",
     "ruolo": "Ala piccola",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -922,7 +922,7 @@
     "cognome": "Azzolini",
     "nome": "Marco",
     "ruolo": "Guardia",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -931,7 +931,7 @@
     "cognome": "Vandini",
     "nome": "Riccardo",
     "ruolo": "Play",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -940,7 +940,7 @@
     "cognome": "Rossi Bellora",
     "nome": "Leon",
     "ruolo": "Guardia",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -949,7 +949,7 @@
     "cognome": "Puggioni",
     "nome": "Stefano",
     "ruolo": "Play",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -958,7 +958,7 @@
     "cognome": "Iacorossi",
     "nome": "Vittorio",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -976,7 +976,7 @@
     "cognome": "Acciari",
     "nome": "Kevin",
     "ruolo": "Centro",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -994,7 +994,7 @@
     "cognome": "Fonio Fracchia",
     "nome": "Gabriele Renato",
     "ruolo": "Guardia",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1003,7 +1003,7 @@
     "cognome": "Romussi",
     "nome": "Giulio",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1012,7 +1012,7 @@
     "cognome": "Bigarella",
     "nome": "Fabio",
     "ruolo": "Centro",
-    "eta": 22,
+    "eta": 23,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1021,7 +1021,7 @@
     "cognome": "Bosio",
     "nome": "Stefano",
     "ruolo": "Ala piccola",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1030,7 +1030,7 @@
     "cognome": "De Giorgi",
     "nome": "Filippo",
     "ruolo": "Play",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1039,7 +1039,7 @@
     "cognome": "Panceri",
     "nome": "Andrea",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1048,7 +1048,7 @@
     "cognome": "Zimonjic",
     "nome": "Bogdan",
     "ruolo": "Guardia",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1057,7 +1057,7 @@
     "cognome": "Colombo",
     "nome": "Daniele Philip",
     "ruolo": "Play",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1066,7 +1066,7 @@
     "cognome": "Redaelli",
     "nome": "Pietro",
     "ruolo": "Guardia",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1075,7 +1075,7 @@
     "cognome": "Paparella",
     "nome": "Alessio",
     "ruolo": "Guardia",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1084,7 +1084,7 @@
     "cognome": "Slimani Virgilio",
     "nome": "Samuele",
     "ruolo": "Ala piccola",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1093,7 +1093,7 @@
     "cognome": "Youssef",
     "nome": "Guglielmo",
     "ruolo": "Guardia",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1102,7 +1102,7 @@
     "cognome": "Minnucci",
     "nome": "Alessandro",
     "ruolo": "Guardia",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1111,7 +1111,7 @@
     "cognome": "Pellegrino",
     "nome": "Nicolò",
     "ruolo": "Guardia",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1120,7 +1120,7 @@
     "cognome": "Giacomelli",
     "nome": "Tommaso",
     "ruolo": "Guardia",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1129,7 +1129,7 @@
     "cognome": "Dagri",
     "nome": "Matteo",
     "ruolo": "Guardia",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1147,7 +1147,7 @@
     "cognome": "Karem",
     "nome": "Omar",
     "ruolo": "Play",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1156,7 +1156,7 @@
     "cognome": "Cellino",
     "nome": "Francesco",
     "ruolo": "Ala piccola",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1165,7 +1165,7 @@
     "cognome": "Scola Rocchetti",
     "nome": "Tomas",
     "ruolo": "Ala piccola",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1174,7 +1174,7 @@
     "cognome": "Savio",
     "nome": "Filippo",
     "ruolo": "Ala piccola",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1183,7 +1183,7 @@
     "cognome": "Pisati",
     "nome": "Edoardo",
     "ruolo": "Centro",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1192,7 +1192,7 @@
     "cognome": "Badiane",
     "nome": "Laurent Youssouph",
     "ruolo": "Ala piccola",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1201,7 +1201,7 @@
     "cognome": "Guiducci",
     "nome": "Alberto",
     "ruolo": "Guardia",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1219,7 +1219,7 @@
     "cognome": "Flueras",
     "nome": "Andrei Ioan",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1228,7 +1228,7 @@
     "cognome": "Pavese",
     "nome": "Riccardo",
     "ruolo": "Centro",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1237,7 +1237,7 @@
     "cognome": "Demezzi",
     "nome": "Riccardo",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1246,7 +1246,7 @@
     "cognome": "Bargna",
     "nome": "Giacomo",
     "ruolo": "Ala piccola",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1255,7 +1255,7 @@
     "cognome": "Lastella",
     "nome": "Gabriele",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1264,7 +1264,7 @@
     "cognome": "Cellerini",
     "nome": "Jacopo",
     "ruolo": "Ala piccola",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1273,7 +1273,7 @@
     "cognome": "Sapiega",
     "nome": "Karolis",
     "ruolo": "Ala forte",
-    "eta": 27,
+    "eta": 28,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1282,7 +1282,7 @@
     "cognome": "Pacitto",
     "nome": "Mattia",
     "ruolo": "Play",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1291,7 +1291,7 @@
     "cognome": "Pirovano",
     "nome": "Edoardo",
     "ruolo": "Ala forte",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1300,7 +1300,7 @@
     "cognome": "Barbotti",
     "nome": "Francisco",
     "ruolo": "Ala forte",
-    "eta": 28,
+    "eta": 29,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1309,7 +1309,7 @@
     "cognome": "Di Franco",
     "nome": "Fabrizio",
     "ruolo": "Ala piccola",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1318,7 +1318,7 @@
     "cognome": "Molteni",
     "nome": "Matteo",
     "ruolo": "Play",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1327,7 +1327,7 @@
     "cognome": "Ferazzi",
     "nome": "Mattia",
     "ruolo": "Ala forte",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1336,7 +1336,7 @@
     "cognome": "Gualdi",
     "nome": "Nicolò",
     "ruolo": "Guardia",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1345,7 +1345,7 @@
     "cognome": "Chauveau",
     "nome": "Baptiste Henri Frans",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1354,7 +1354,7 @@
     "cognome": "Bonacci",
     "nome": "Daniele",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1363,7 +1363,7 @@
     "cognome": "Bertero",
     "nome": "Francesco",
     "ruolo": "Guardia",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1372,7 +1372,7 @@
     "cognome": "Balconi",
     "nome": "Vittorio",
     "ruolo": null,
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1417,7 +1417,7 @@
     "cognome": "Costaglione",
     "nome": "Federico",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1444,7 +1444,7 @@
     "cognome": "Sahud",
     "nome": "Juan Diego",
     "ruolo": "Ala piccola",
-    "eta": 32,
+    "eta": 33,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1453,7 +1453,7 @@
     "cognome": "Ghidini",
     "nome": "Mirko",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1462,7 +1462,7 @@
     "cognome": "Lachello",
     "nome": "Leone",
     "ruolo": "Play",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1471,7 +1471,7 @@
     "cognome": "Acunzo",
     "nome": "Thomas",
     "ruolo": "Centro",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1498,7 +1498,7 @@
     "cognome": "Alberti",
     "nome": "Paolo",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1507,7 +1507,7 @@
     "cognome": "Nantah",
     "nome": "Benjamen",
     "ruolo": "Play",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1543,7 +1543,7 @@
     "cognome": "Ewanke",
     "nome": "Ronny Brad",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1552,7 +1552,7 @@
     "cognome": "Veronesi",
     "nome": "Matteo",
     "ruolo": "Play",
-    "eta": 20,
+    "eta": 21,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1561,7 +1561,7 @@
     "cognome": "Guizzardi",
     "nome": "Alessandro",
     "ruolo": "Ala forte",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1570,7 +1570,7 @@
     "cognome": "Bandirali",
     "nome": "Luca Franco",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1579,7 +1579,7 @@
     "cognome": "Malattia",
     "nome": "Carloluca",
     "ruolo": "Ala piccola",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1588,7 +1588,7 @@
     "cognome": "Risi",
     "nome": "Martino",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1597,7 +1597,7 @@
     "cognome": "Reghenzani",
     "nome": "Mattia",
     "ruolo": "Ala piccola",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1615,7 +1615,7 @@
     "cognome": "Randazzo",
     "nome": "Klim",
     "ruolo": "Ala piccola",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1624,7 +1624,7 @@
     "cognome": "Charfi",
     "nome": "Amir",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1633,7 +1633,7 @@
     "cognome": "Prato",
     "nome": "Ivan Santino",
     "ruolo": "Ala piccola",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1642,7 +1642,7 @@
     "cognome": "Tyrtyshnyk",
     "nome": "Illia",
     "ruolo": "Guardia",
-    "eta": 28,
+    "eta": 29,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1741,7 +1741,7 @@
     "cognome": "Gresta",
     "nome": "Giorgio",
     "ruolo": "Guardia",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1750,7 +1750,7 @@
     "cognome": "Okoro",
     "nome": "Ebosetale Wisdom",
     "ruolo": "Centro",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1759,7 +1759,7 @@
     "cognome": "Nochovnyi",
     "nome": "Kostyantin",
     "ruolo": "Play",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1768,14 +1768,14 @@
     "cognome": "Busi",
     "nome": "Gioele",
     "ruolo": "Ala forte",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
   {
     "id": 195967,
     "cognome": "giocatore",
-    "nome": "#8 ala piccolaU19",
+    "nome": "#8 ala piccola",
     "ruolo": "Ala piccola",
     "eta": null,
     "eta_fascia": "U19",
@@ -1804,7 +1804,7 @@
     "cognome": "Rud",
     "nome": "Hlib",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1813,7 +1813,7 @@
     "cognome": "Di Sibio",
     "nome": "Robert",
     "ruolo": "Guardia",
-    "eta": 26,
+    "eta": 27,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1822,7 +1822,7 @@
     "cognome": "Akartuna",
     "nome": "Burak",
     "ruolo": "Play",
-    "eta": 21,
+    "eta": 22,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1858,7 +1858,7 @@
     "cognome": "Rovera",
     "nome": "Matteo",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1867,7 +1867,7 @@
     "cognome": "Puskas",
     "nome": "Kadosa Kan",
     "ruolo": "Play",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1894,7 +1894,7 @@
     "cognome": "Migliavacca",
     "nome": "Federico",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1903,7 +1903,7 @@
     "cognome": "Cividati",
     "nome": "Lorenzo",
     "ruolo": "Play",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1912,7 +1912,7 @@
     "cognome": "Piccoli",
     "nome": "Daniele",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1948,7 +1948,7 @@
     "cognome": "Franceschet",
     "nome": "Marco",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -1966,7 +1966,7 @@
     "cognome": "Sironi",
     "nome": "Luca",
     "ruolo": "Ala piccola",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -2011,7 +2011,7 @@
     "cognome": "Gulic",
     "nome": "Dorde",
     "ruolo": "Ala forte",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -2020,7 +2020,7 @@
     "cognome": "Niang",
     "nome": "Souleymane",
     "ruolo": "Centro",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -2029,7 +2029,7 @@
     "cognome": "giocatore",
     "nome": "#10 guardia",
     "ruolo": "Guardia",
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -2047,7 +2047,7 @@
     "cognome": "Porcu",
     "nome": "Luca",
     "ruolo": null,
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -2200,7 +2200,7 @@
     "cognome": "Mounbel",
     "nome": "Denis",
     "ruolo": null,
-    "eta": 18,
+    "eta": 19,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -2227,7 +2227,7 @@
     "cognome": "giocatore",
     "nome": "#10 ala forte",
     "ruolo": "Ala forte",
-    "eta": 26,
+    "eta": 27,
     "eta_fascia": null,
     "allenatore": false
   },
@@ -2236,7 +2236,7 @@
     "cognome": "Rimdal",
     "nome": "Viggo",
     "ruolo": "Guardia",
-    "eta": 19,
+    "eta": 20,
     "eta_fascia": null,
     "allenatore": false
   }
